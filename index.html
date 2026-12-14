@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inteligencia Empresarial para tu negocio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F8F9;--ink:#0D2536;--mut:#486271;--teal:#0F7C86;--teal-s:#D5EDEF;--amber:#D98A1B;--card:#fff;--line:#D0DFE4;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1A24;--ink:#E6F0F3;--mut:#9DB5C1;--teal:#4FC3CC;--teal-s:#12363F;--amber:#F0B14F;--card:#102532;--line:#23404F;--on:#06222A}}
+:root[data-theme="dark"]{--bg:#0A1A24;--ink:#E6F0F3;--mut:#9DB5C1;--teal:#4FC3CC;--teal-s:#12363F;--amber:#F0B14F;--card:#102532;--line:#23404F;--on:#06222A}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.25rem;font-weight:700}
+p{margin:0 0 1rem}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+section{padding:78px 0}
+.lead{color:var(--mut);max-width:62ch;font-size:1.08rem}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.logo b{color:var(--teal)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:14px 22px;font:700 1rem system-ui,sans-serif;background:var(--teal);color:var(--on);cursor:pointer;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:42px;align-items:center;padding:36px 0 70px}
+.hero p.lead{margin:20px 0 26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px -24px rgba(13,37,54,.45)}
+.panel h3{font-size:1.05rem;margin-bottom:4px}
+.small{font-size:.85rem;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer;transition:all .15s}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 12px;min-height:66px}
+.kpi span{display:block;font-size:.75rem;color:var(--mut)}
+.kpi b{font:800 1.15rem "Bricolage Grotesque",sans-serif}
+.kpi.off b{color:var(--mut);font-weight:500;font-size:.85rem}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:6px 0;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.bar{flex:1;border-radius:5px 5px 0 0;height:4%;transition:height .6s cubic-bezier(.2,.8,.2,1);background:var(--line)}
+.bar.v.on{background:var(--teal)}.bar.g.on{background:var(--amber)}
+.months{display:flex;gap:10px;font-size:.72rem;color:var(--mut)}.months span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.note{background:var(--teal-s);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px;min-height:46px}
+.alt-bg{background:var(--card);border-block:1px solid var(--line)}
+table.cmp{width:100%;min-width:640px;border-collapse:collapse}.cmp th{text-align:left;background:var(--ink);color:var(--bg);padding:14px 16px}.cmp td{padding:14px 16px;border-bottom:1px solid var(--line)}.cmp td:nth-child(2){color:var(--mut)}.cmp td:nth-child(3){background:var(--teal-s);font-weight:700}
+.tg{padding-left:18px;margin:8px 0;font-size:.95rem}.q{border-top:1px solid var(--line);padding-top:10px;font-size:.92rem;margin:10px 0 0}
+details{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0;background:var(--card);max-width:760px}summary{font-weight:700;cursor:pointer}details p{margin:10px 0 0;color:var(--mut)}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g5{grid-template-columns:repeat(5,1fr)}
+.item{border-left:4px solid var(--teal);padding:4px 0 4px 16px}
+.item p{color:var(--mut);margin:6px 0 0;font-size:.97rem}
+.cfg{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin-top:30px;align-items:start}
+.cfg label,.lab{font-weight:700;display:block;margin:20px 0 6px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.sw{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:.97rem}
+.sw input{width:20px;height:20px;accent-color:var(--teal)}
+.result{position:sticky;top:20px;background:var(--ink);color:var(--bg);border-radius:18px;padding:26px}
+.result h3{color:var(--bg);font-size:1.7rem;margin:6px 0}
+.result .price{font:800 1.9rem "Bricolage Grotesque",sans-serif;color:var(--amber)}
+.result ul{padding-left:18px;margin:12px 0;font-size:.93rem}
+.result .small{color:inherit;opacity:.75}
+.pk{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px;transition:border-color .2s}
+.pk.hl{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-s)}
+.pk .price{font:800 1.5rem "Bricolage Grotesque",sans-serif;margin:10px 0 2px}
+.pk .small{margin:0 0 10px}
+.tag{display:inline-block;background:var(--amber);color:#1b1200;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.steps{counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--on);font-weight:800;margin-bottom:10px}
+.step p{font-size:.92rem;color:var(--mut);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.stat{border-top:3px solid var(--amber);padding-top:8px}.stat b{font:800 2rem "Bricolage Grotesque",sans-serif;display:block}
+.stat span{font-size:.86rem;color:var(--mut)}
+form{display:grid;gap:12px;max-width:560px}
+input[type=text],input[type=email],select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:1rem system-ui,sans-serif}
+.hint{display:none;color:var(--amber);font-size:.88rem}
+footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px solid var(--line)}
+@media (max-width:860px){.hero,.cfg,.g2{grid-template-columns:1fr}.g3,.g4,.g5,.stats{grid-template-columns:1fr 1fr}.result{position:static}section{padding:56px 0}}
+@media (max-width:520px){.g3,.g4,.g5{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<nav><div class="logo">Inteligencia <b>Empresarial</b></div><a class="btn alt" href="#contacto">Agenda tu diagnóstico</a></nav>
+</header>
+
+<main>
+<section class="wrap hero" style="padding-top:36px">
+<div>
+<h1>Tu sistema te dice qué vendiste. Nosotros te decimos si ganaste.</h1>
+<p class="lead">Tu punto de venta ve las ventas. Nosotros las cruzamos con compras, inventarios, gastos y nómina, con cada número rastreable hasta su origen. Sin cambiar los sistemas que ya usas.</p>
+<a class="btn" href="#contacto">Empieza con el primer mes sin costo</a> <a class="btn alt" href="#configurador">Arma tu propuesta en 1 minuto</a>
+<p class="small" style="margin-top:14px">Prueba el tablero de la derecha: conecta una fuente y míralo cobrar vida.</p>
+</div>
+
+<div class="panel" aria-live="polite">
+<h3>Conecta tus fuentes</h3>
+<div class="small">Ejemplo ilustrativo con datos ficticios (miles de pesos).</div>
+<div class="chips" id="sources"></div>
+<div class="kpis" id="kpis"></div>
+<div class="bars" id="bars"></div>
+<div class="months"><span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
+<div class="legend"><span><i class="dot" style="background:var(--teal)"></i>Ventas</span><span><i class="dot" style="background:var(--amber)"></i>Gastos</span></div>
+<div class="note" id="note"></div>
+</div>
+</section>
+
+<section class="alt-bg" id="problema"><div class="wrap">
+<h2>¿Puedes responder esto hoy, sin armar un Excel?</h2>
+<p class="lead">No es falta de datos: es falta de una estructura que los convierta en conocimiento útil. Marca las preguntas que quisieras resolver.</p>
+<div class="chips" id="qs"></div>
+<div class="note" id="qnote" style="max-width:720px"></div>
+</div></section>
+
+<section class="wrap">
+<h2>Lo que un punto de venta por sí solo no resuelve</h2>
+<p class="lead">No reemplazamos tu POS: es una de tus fuentes. Lo que cada sistema muestra depende de cómo esté configurado.</p>
+<div style="overflow-x:auto;margin-top:24px"><table class="cmp"><thead><tr><th>Tu pregunta</th><th>Un POS por sí solo</th><th>Con Inteligencia Empresarial</th></tr></thead><tbody>
+<tr><td>¿Cuánto vendí?</td><td>Lo que registra su propio sistema</td><td>Ventas conciliadas contra caja</td></tr>
+<tr><td>¿Qué repongo y a quién?</td><td>Su inventario, sin tus compras externas</td><td>Inventario cruzado con solicitudes y proveedores</td></tr>
+<tr><td>¿Gané o solo moví efectivo?</td><td>Sin gastos ni nómina</td><td>Rentabilidad, cuando hay datos suficientes</td></tr>
+<tr><td>¿De dónde sale cada número?</td><td>Reportes cerrados</td><td>Origen y regla de cálculo documentados</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="wrap">
+<h2>Qué hacemos por ti</h2>
+<p class="lead">No vendemos solo gráficas. Entregamos una infraestructura de información para que conozcas cómo funciona tu negocio.</p>
+<div class="grid g3" style="margin-top:28px">
+<div class="item"><h3>Integración</h3><p>Excel, CSV, punto de venta, inventarios, compras, gastos y nóminas en un solo lugar.</p></div>
+<div class="item"><h3>Limpieza y normalización</h3><p>Unificamos fechas, nombres, categorías y unidades; detectamos duplicados y datos faltantes.</p></div>
+<div class="item"><h3>Trazabilidad</h3><p>Cada indicador tiene origen identificable y reglas de cálculo documentadas.</p></div>
+<div class="item"><h3>Visualización</h3><p>Dashboards de ventas, flujo de caja, compras, gastos y, con datos suficientes, rentabilidad.</p></div>
+<div class="item"><h3>Mantenimiento</h3><p>Tu información sigue actualizada y el sistema evoluciona con tu negocio.</p></div>
+<div class="item"><h3>Capacitación</h3><p>Aprendes a usar y leer tus tableros, con documentación de procesos.</p></div>
+</div>
+</section>
+
+<section class="alt-bg" id="configurador"><div class="wrap">
+<h2>Configura tu servicio</h2>
+<p class="lead">Ajusta tu operación y te mostramos el paquete que mejor encaja. El precio final se define después del diagnóstico.</p>
+<div class="cfg">
+<div>
+<label for="src">Fuentes de información: <span id="srcv">3</span></label>
+<input type="range" id="src" min="1" max="10" value="3">
+<div class="small">Excel, POS, inventarios, compras, gastos, nómina…</div>
+<div class="lab">Dashboards que necesitas: <span id="dbv">0</span></div>
+<div class="small" id="dblist">Marca preguntas arriba o elige aquí.</div>
+<div class="chips" id="dbs"></div>
+<div class="sw"><input type="checkbox" id="suc"><label for="suc" style="margin:0;font-weight:500">Tengo varias sucursales</label></div>
+<div class="sw"><input type="checkbox" id="adv"><label for="adv" style="margin:0;font-weight:500">Necesito modelos de rentabilidad, permisos por perfil o indicadores personalizados</label></div>
+</div>
+<div class="result" aria-live="polite">
+<div class="small">Te recomendamos</div>
+<h3 id="rn"></h3>
+<div class="price" id="ri"></div>
+<div class="small" id="rm"></div>
+<ul id="rl"></ul>
+<a class="btn" style="background:var(--amber);color:#1b1200" href="#contacto" id="rcta">Cotizar este paquete</a>
+<p class="small" style="margin:12px 0 0">Pesos mexicanos, antes de IVA.</p>
+</div>
+</div>
+</div></section>
+
+<section class="wrap" id="paquetes">
+<h2>Empieza casi gratis y crece a tu ritmo</h2>
+<p class="lead">Con cada paquete sabes exactamente qué te llevas y qué pregunta de tu negocio ya puedes contestar. Cuando necesites más fuentes, dashboards o sucursales, subes de paquete.</p>
+<div class="grid g4" style="margin-top:26px">
+<div class="pk" data-p="0"><span class="tag">Para empezar hoy</span><h3>Arranque Digital</h3><div class="price">$0 de implementación</div><p class="small">Mensualidad $990 · primer mes sin costo</p><ul class="tg"><li>Diagnóstico de calidad de tus datos</li><li>1 dashboard comercial validado</li><li>Capacitación básica</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿mis datos son confiables y cuánto vendo?</p></div>
+<div class="pk" data-p="1"><h3>Control Empresarial</h3><div class="price">$19,900–$29,900</div><p class="small">Mensualidad $2,500–$3,500</p><ul class="tg"><li>Hasta 2 fuentes unificadas</li><li>2 dashboards a tu operación</li><li>Limpieza inicial y soporte mensual limitado</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿mis ventas cuadran con mi caja?</p></div>
+<div class="pk" data-p="2"><span class="tag">Recomendado para crecer</span><h3>Inteligencia Empresarial</h3><div class="price">$35,000–$55,000</div><p class="small">Mensualidad $5,000–$8,000</p><ul class="tg"><li>Hasta 5 fuentes en una base central</li><li>4 dashboards con validaciones de calidad</li><li>Documentación y seguimiento mensual</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿qué repongo y qué proveedor me falla?</p></div>
+<div class="pk" data-p="3"><h3>Inteligencia Avanzada</h3><div class="price">$70,000–$130,000+</div><p class="small">Mensualidad $10,000–$18,000</p><ul class="tg"><li>Sucursales e integraciones especializadas</li><li>Modelos de rentabilidad</li><li>Permisos por perfil e indicadores a la medida</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿qué sucursal o producto deja más utilidad?</p></div>
+</div>
+<p class="small" style="margin-top:16px">La mensualidad incluye actualización, monitoreo, revisión de calidad, soporte y una sesión periódica de seguimiento. Licencias, infraestructura y proyectos adicionales se cotizan de forma expresa.</p>
+</section>
+
+<section class="alt-bg"><div class="wrap">
+<h2>Cómo trabajamos</h2>
+<div class="grid g5 steps" style="margin-top:24px">
+<div class="step"><h3>Diagnóstico</h3><p>Revisamos cómo registras tu información y su calidad.</p></div>
+<div class="step"><h3>Demostración</h3><p>Ves un dashboard de ejemplo y qué decisiones facilita.</p></div>
+<div class="step"><h3>Propuesta</h3><p>Alcance, fuentes, calendario, precio y condiciones.</p></div>
+<div class="step"><h3>Implementación</h3><p>Construimos y validamos los indicadores contigo.</p></div>
+<div class="step"><h3>Seguimiento</h3><p>Mantenemos tus datos al día y proponemos mejoras.</p></div>
+</div>
+</div></section>
+
+<section class="wrap">
+<div class="grid g2" style="gap:44px">
+<div>
+<h2>Tu información es tuya</h2>
+<ul class="lead" style="padding-left:20px">
+<li>Contrato de servicios y acuerdo de confidencialidad.</li>
+<li>Separación de la información entre clientes y control de accesos.</li>
+<li>Respaldos, recuperación y políticas de conservación y eliminación.</li>
+<li>Nunca usamos tus datos en demostraciones sin tu autorización.</li>
+</ul>
+</div>
+<div>
+<h2>Información confiable, no indicadores bonitos</h2>
+<p class="lead">Si tus datos no alcanzan para calcular algo correctamente, como la utilidad total, te lo decimos y trabajamos para completarlos.</p>
+<p class="small">Metodología construida y probada en un caso real en desarrollo del sector restaurantero (cifras reportadas en las auditorías del proyecto):</p>
+<div class="stats"><div class="stat"><b>235,145</b><span>filas estructuradas</span></div><div class="stat"><b>14</b><span>tablas PostgreSQL</span></div><div class="stat"><b>19</b><span>vistas analíticas</span></div><div class="stat"><b>4</b><span>tableros Tableau</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="wrap">
+<h2>Tus dudas, resueltas antes de empezar</h2>
+<details><summary>Mi POS ya tiene reportes</summary><p>Los aprovechamos: tu POS es una fuente más. No cambias ningún sistema; lo cruzamos con compras, gastos, nómina e inventario.</p></details>
+<details><summary>Mis datos están desordenados</summary><p>Es lo normal. Los limpiamos y, si hace falta, empezamos con una etapa de organización de datos.</p></details>
+<details><summary>¿Qué pasa con mi información?</summary><p>Es tuya: contrato y confidencialidad, accesos controlados y respaldos. Nunca la usamos en demostraciones sin tu autorización.</p></details>
+<details><summary>¿Cuánto cuesta probar?</summary><p>Arranque Digital: $0 de implementación y el primer mes sin costo.</p></details>
+</section>
+
+<section class="alt-bg" id="contacto"><div class="wrap">
+<h2>Agenda tu diagnóstico inicial</h2>
+<p class="lead">Revisamos cómo manejas hoy tu información, te mostramos una demostración y te entregamos una propuesta con alcance, calendario y precio.</p>
+<form id="f" style="margin-top:22px" novalidate>
+<input type="text" id="n" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre">
+<input type="text" id="e" placeholder="Nombre de tu negocio" aria-label="Nombre de tu negocio">
+<select id="g" aria-label="Giro"><option>Restaurante o cafetería</option><option>Comercio minorista</option><option>Distribuidor</option><option>Pequeño fabricante</option><option>Otro</option></select>
+<textarea id="m" rows="3" placeholder="¿Qué te gustaría saber de tu negocio? (opcional)" aria-label="Mensaje"></textarea>
+<div class="small" id="sum"></div>
+<div class="hint" id="h">Escribe tu nombre y el de tu negocio para continuar.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn">Enviar por WhatsApp</button><a class="btn alt" id="mail" href="mailto:Hugonator.centeno@icloud.com">Enviar por correo</a></div>
+</form>
+</div></section>
+</main>
+
+<footer class="wrap">
+<strong>Hugo Javier Centeno Salazar</strong> · Hugonator.centeno@icloud.com · WhatsApp +52 56 3284 1111<br>
+Precios en pesos mexicanos antes de IVA, sujetos a diagnóstico, alcance, licencias e infraestructura. Esta página es informativa y no constituye una oferta vinculante hasta contar con una cotización formal. Los datos del tablero de la portada son ficticios.
+</footer>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* ---- Hero interactivo ---- */
+var S=[["ventas","Ventas"],["inventario","Inventario"],["compras","Compras"],["gastos","Gastos"],["nomina","Nómina"]];
+var V=[62,70,66,78,85,91],G=[48,52,50,58,60,63];
+var on={};
+var msgs={ventas:"Ventas conectadas: ya ves tu evolución mensual de ingresos.",inventario:"Inventario conectado: detectamos 3 productos por reponer (ejemplo).",compras:"Compras conectadas: ves proveedores, partidas e incidencias.",gastos:"Gastos conectados: tu estructura de costos queda clasificada.",nomina:"Nómina conectada: ahora tu operación completa está en el tablero."};
+var last="";
+function chips(){var h="";S.forEach(function(s){h+='<button type="button" class="chip" aria-pressed="'+(!!on[s[0]])+'" data-s="'+s[0]+'">'+s[1]+'</button>'});$("sources").innerHTML=h}
+function kp(l,v,off){return '<div class="kpi'+(off?' off':'')+'"><span>'+l+'</span><b>'+v+'</b></div>'}
+function render(){
+ chips();
+ var v=on.ventas,g=on.gastos;
+ var b="";for(var i=0;i<6;i++){b+='<div class="col"><div class="bar v'+(v?' on':'')+'" style="height:'+(v?V[i]:4)+'%"></div><div class="bar g'+(g?' on':'')+'" style="height:'+(g?G[i]:4)+'%"></div></div>'}
+ $("bars").innerHTML=b;
+ var falta=[];["ventas","compras","gastos","nomina"].forEach(function(k){if(!on[k])falta.push(k)});
+ var k=kp("Ventas de noviembre",v?"$91 mil":"Sin conectar",!v)+kp("Gastos de noviembre",g?"$63 mil":"Sin conectar",!g)+
+ (falta.length?kp("Utilidad","Faltan datos",true):kp("Utilidad","Lista para calcular",false));
+ $("kpis").innerHTML=k;
+ var n=msgs[last]||"Toca una fuente para conectarla.";
+ if(falta.length&&Object.keys(on).some(function(x){return on[x]})){n+=" Para calcular utilidad aún faltan: "+falta.join(", ")+". Si no alcanzan los datos, no inventamos el número."}
+ else if(!falta.length){n+=" Con ventas, compras, gastos y nómina ya se puede calcular utilidad con reglas claras."}
+ $("note").textContent=n;
+}
+$("sources").addEventListener("click",function(e){var t=e.target.closest("[data-s]");if(!t)return;var s=t.dataset.s;on[s]=!on[s];last=on[s]?s:last;render()});
+render();
+
+/* ---- Preguntas -> dashboards ---- */
+var Q=[["¿Cuánto vendemos realmente?","Desempeño comercial"],["¿Qué productos dejan más ingresos?","Desempeño comercial"],["¿Cuáles son nuestros principales gastos?","Gastos y costos"],["¿Qué tenemos que reponer?","Abastecimiento"],["¿Qué proveedores nos dan problemas?","Abastecimiento"],["¿Cómo evoluciona el negocio mes a mes?","Flujo de caja"],["¿Generamos utilidades o solo movemos efectivo?","Rentabilidad"]];
+var D=["Desempeño comercial","Flujo de caja","Abastecimiento","Gastos y costos","Rentabilidad"];
+var qs={},dsel={};
+function qh(){var h="";Q.forEach(function(q,i){h+='<button type="button" class="chip" aria-pressed="'+(!!qs[i])+'" data-q="'+i+'">'+q[0]+'</button>'});$("qs").innerHTML=h}
+function dh(){var h="";D.forEach(function(d){h+='<button type="button" class="chip" aria-pressed="'+(!!dsel[d])+'" data-d="'+d+'">'+d+'</button>'});$("dbs").innerHTML=h}
+function derived(){var o={};Object.keys(qs).forEach(function(i){if(qs[i])o[Q[i][1]]=1});Object.keys(dsel).forEach(function(d){if(dsel[d])o[d]=1});return Object.keys(o)}
+function pk(){
+ var s=+$("src").value,d=derived().length,suc=$("suc").checked,adv=$("adv").checked;
+ return (suc||adv||s>5||d>4)?3:(s>2||d>2)?2:(s>1||d>1)?1:0;
+}
+var P=[
+{n:"Arranque Digital",i:"$0 de implementación",m:"Mensualidad $990 · primer mes sin costo",l:["Diagnóstico de calidad de tus datos","1 dashboard comercial validado","Capacitación básica"]},
+{n:"Control Empresarial",i:"$19,900–$29,900",m:"Mensualidad $2,500–$3,500",l:["Hasta 2 fuentes y 2 dashboards","Limpieza inicial y capacitación básica","Soporte mensual limitado"]},
+{n:"Inteligencia Empresarial",i:"$35,000–$55,000",m:"Mensualidad $5,000–$8,000",l:["Hasta 5 fuentes y 4 dashboards","Base de datos centralizada y validaciones","Actualizaciones automáticas cuando las fuentes lo permitan","Seguimiento mensual"]},
+{n:"Inteligencia Avanzada",i:"$70,000–$130,000+",m:"Mensualidad $10,000–$18,000",l:["Sucursales, más fuentes e integraciones especializadas","Modelos de rentabilidad y permisos por perfil","Indicadores personalizados"]}];
+function calc(){
+ var s=+$("src").value,x=derived(),p=pk();
+ $("srcv").textContent=s;$("dbv").textContent=x.length;
+ $("dblist").textContent=x.length?x.join(", "):"Marca preguntas arriba o elige aquí.";
+ $("rn").textContent=P[p].n;$("ri").textContent=P[p].i;$("rm").textContent=P[p].m;
+ $("rl").innerHTML=P[p].l.map(function(t){return "<li>"+t+"</li>"}).join("");
+ document.querySelectorAll(".pk").forEach(function(c){c.classList.toggle("hl",+c.dataset.p===p)});
+ var q=Object.keys(qs).filter(function(i){return qs[i]}).length;
+ $("qnote").textContent=q?("Con esas "+q+" pregunta"+(q>1?"s":"")+" necesitarías: "+derived().join(", ")+". Lo revisamos contigo en el diagnóstico."):"Elige una o varias para ver qué tablero las responde.";
+ var t="Mi configuración: "+s+" fuente(s), "+x.length+" dashboard(s)"+(x.length?" ("+x.join(", ")+")":"")+($("suc").checked?", varias sucursales":"")+($("adv").checked?", requerimientos avanzados":"")+". Paquete sugerido: "+P[p].n+".";
+ $("sum").textContent=t;return t;
+}
+$("qs").addEventListener("click",function(e){var t=e.target.closest("[data-q]");if(!t)return;qs[t.dataset.q]=!qs[t.dataset.q];qh();dh();calc()});
+$("dbs").addEventListener("click",function(e){var t=e.target.closest("[data-d]");if(!t)return;dsel[t.dataset.d]=!dsel[t.dataset.d];dh();calc()});
+["src","suc","adv"].forEach(function(i){$(i).addEventListener("input",calc)});
+qh();dh();calc();
+
+/* ---- Contacto ---- */
+function body(){return "Hola, soy "+$("n").value.trim()+" de "+$("e").value.trim()+" ("+$("g").value+"). Quiero agendar un diagnóstico inicial. "+calc()+($("m").value.trim()?" Me gustaría saber: "+$("m").value.trim():"")}
+$("f").addEventListener("input",function(){$("mail").href="mailto:Hugonator.centeno@icloud.com?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(body())});
+$("f").addEventListener("submit",function(e){e.preventDefault();
+ if(!$("n").value.trim()||!$("e").value.trim()){$("h").style.display="block";return}
+ $("h").style.display="none";
+ window.open("https://wa.me/525632841111?text="+encodeURIComponent(body()),"_blank","noopener");
+});
+})();
+</script>
+</body>
+</html>
