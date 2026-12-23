@@ -361,7 +361,7 @@ $("openLogin").addEventListener("click",showLogin);
 $("closeLogin").addEventListener("click",hideLogin);
 layer.addEventListener("click",function(e){if(e.target===layer)hideLogin()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&layer.classList.contains("open"))hideLogin()});
-var API_BASE=(window.IE_API_URL||"http://127.0.0.1:8000").replace(/\\/$/,"");
+var API_BASE=(window.IE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,"");
 var accessToken=null;
 var authorizedCompanies=[];
 var selectedCompanyId=null;
