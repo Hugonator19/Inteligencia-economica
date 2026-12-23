@@ -267,7 +267,7 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
     <div class="logo">Inteligencia <b>Empresarial</b></div>
     <h2 id="loginTitle">Acceso a tu empresa</h2>
     <p>Consulta tus indicadores, reportes y descubrimientos desde un solo lugar.</p>
-    <div class="login-warning"><strong>Acceso conectado en entorno de prueba.</strong><br>Utiliza únicamente la cuenta de prueba creada en tu backend local. No uses contraseñas de otros servicios.</div>
+    <div class="login-warning"><strong>Acceso privado de clientes.</strong><br>Inicia sesión con las credenciales que te proporcione el administrador de tu empresa. Nunca compartas tu contraseña.</div>
     <form id="loginPreview" novalidate>
       <label for="loginUser">Correo o usuario</label>
       <input id="loginUser" name="email" type="email" autocomplete="username" placeholder="usuario@empresa.com" required>
@@ -363,7 +363,7 @@ $("openLogin").addEventListener("click",showLogin);
 $("closeLogin").addEventListener("click",hideLogin);
 layer.addEventListener("click",function(e){if(e.target===layer)hideLogin()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&layer.classList.contains("open"))hideLogin()});
-var API_BASE=(window.IE_API_URL||"http://127.0.0.1:8000").replace(/\/$/,"");
+var API_BASE=(window.IE_API_URL||"").replace(/\/$/,"");
 var accessToken=null;
 var authorizedCompanies=[];
 var selectedCompanyId=null;
@@ -418,6 +418,7 @@ $("loginPreview").addEventListener("submit",async function(e){
  var password=$("loginPassword").value;
  $("loginStatus").textContent="Conectando con IE…";
  try{
+  if(!API_BASE){throw new Error("El portal todavía está esperando la conexión segura con el servidor. Inténtalo más tarde.");}
   var response=await fetch(API_BASE+"/api/v1/auth/login",{
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({email:email,password:password})
