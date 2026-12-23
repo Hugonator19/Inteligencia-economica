@@ -83,6 +83,20 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 form{display:grid;gap:12px;max-width:560px}
 input[type=text],input[type=email],select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:1rem system-ui,sans-serif}
 .hint{display:none;color:var(--amber);font-size:.88rem}
+.nav-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.login-layer{position:fixed;inset:0;z-index:1000;display:none;place-items:center;padding:20px;background:rgba(4,18,27,.72);backdrop-filter:blur(5px)}
+.login-layer.open{display:grid}
+.login-card{width:min(100%,440px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.3);position:relative}
+.login-card h2{font-size:1.8rem;margin:10px 0}
+.login-card p{color:var(--mut)}
+.login-card label{display:block;font-weight:700;margin:16px 0 6px}
+.login-card input{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:1rem system-ui,sans-serif}
+.login-close{position:absolute;right:16px;top:14px;border:0;background:transparent;color:var(--mut);font-size:1.7rem;cursor:pointer}
+.login-warning{background:var(--teal-s);border-radius:10px;padding:12px;font-size:.86rem;margin:16px 0}
+.login-status{min-height:24px;margin:12px 0 0!important;font-size:.9rem;color:var(--amber)!important}
+.login-submit{width:100%;margin-top:8px}
+@media(max-width:520px){nav{align-items:flex-start;gap:12px}.nav-actions{justify-content:flex-end}.nav-actions .btn{padding:10px 12px;font-size:.88rem}}
+
 footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px solid var(--line)}
 @media (max-width:860px){.hero,.cfg,.g2{grid-template-columns:1fr}.g3,.g4,.g5,.stats{grid-template-columns:1fr 1fr}.result{position:static}section{padding:56px 0}}
 @media (max-width:520px){.g3,.g4,.g5{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
@@ -91,7 +105,7 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
 </head>
 <body>
 <header class="wrap">
-<nav><div class="logo">Inteligencia <b>Empresarial</b></div><a class="btn alt" href="#contacto">Agenda tu diagnóstico</a></nav>
+<nav><div class="logo">Inteligencia <b>Empresarial</b></div><div class="nav-actions"><a class="btn alt" href="#contacto">Agenda tu diagnóstico</a><button class="btn" type="button" id="openLogin">Iniciar sesión</button></div></nav>
 </header>
 
 <main>
@@ -238,6 +252,26 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
 </div></section>
 </main>
 
+
+<div class="login-layer" id="loginLayer" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+  <div class="login-card">
+    <button class="login-close" type="button" id="closeLogin" aria-label="Cerrar">×</button>
+    <div class="logo">Inteligencia <b>Empresarial</b></div>
+    <h2 id="loginTitle">Acceso a tu empresa</h2>
+    <p>Consulta tus indicadores, reportes y descubrimientos desde un solo lugar.</p>
+    <div class="login-warning"><strong>Acceso privado en preparación.</strong><br>Esta pantalla es una vista previa. La autenticación y los permisos se habilitarán al conectar el backend. No introduzcas contraseñas reales.</div>
+    <form id="loginPreview" novalidate>
+      <label for="loginUser">Correo o usuario</label>
+      <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="usuario@empresa.com">
+      <label for="loginPassword">Contraseña</label>
+      <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••">
+      <button class="btn login-submit" type="submit">Continuar</button>
+      <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
+    </form>
+    <p class="small" style="margin:12px 0 0">Cuando el acceso esté activo, verás únicamente las empresas y módulos autorizados para tu perfil.</p>
+  </div>
+</div>
+
 <footer class="wrap">
 <strong>Hugo Javier Centeno Salazar</strong> · Hugonator.centeno@icloud.com · WhatsApp +52 56 3284 1111<br>
 Precios en pesos mexicanos antes de IVA, sujetos a diagnóstico, alcance, licencias e infraestructura. Esta página es informativa y no constituye una oferta vinculante hasta contar con una cotización formal. Los datos del tablero de la portada son ficticios.
@@ -312,6 +346,21 @@ $("f").addEventListener("submit",function(e){e.preventDefault();
  $("h").style.display="none";
  window.open("https://wa.me/525632841111?text="+encodeURIComponent(body()),"_blank","noopener");
 });
+
+/* ---- Acceso de clientes: interfaz preliminar, sin autenticación ---- */
+var layer=$("loginLayer");
+function showLogin(){layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
+function hideLogin(){layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";$("loginStatus").textContent="";$("loginPassword").value=""}
+$("openLogin").addEventListener("click",showLogin);
+$("closeLogin").addEventListener("click",hideLogin);
+layer.addEventListener("click",function(e){if(e.target===layer)hideLogin()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&layer.classList.contains("open"))hideLogin()});
+$("loginPreview").addEventListener("submit",function(e){
+ e.preventDefault();
+ $("loginStatus").textContent="El acceso todavía no está habilitado. Estamos preparando la conexión segura.";
+ $("loginPassword").value="";
+});
+
 })();
 </script>
 </body>
