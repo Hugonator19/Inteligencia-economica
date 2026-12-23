@@ -92,7 +92,7 @@ input[type=text],input[type=email],select,textarea{width:100%;padding:13px 14px;
 .login-card label{display:block;font-weight:700;margin:16px 0 6px}
 .login-card input{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:1rem system-ui,sans-serif}
 .login-close{position:absolute;right:16px;top:14px;border:0;background:transparent;color:var(--mut);font-size:1.7rem;cursor:pointer}
-.login-warning{background:var(--teal-s);border-radius:10px;padding:12px;font-size:.86rem;margin:16px 0}
+.login-warning{background:var(--teal-s);border-radius:10px;padding:12px;font-size:.86rem;margin:16px 0}.portal{min-height:65vh;padding:56px 0}.portal-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0}.company-choice{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}.portal-muted{color:var(--mut)}.portal-error{color:#b42318}.portal-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .login-status{min-height:24px;margin:12px 0 0!important;font-size:.9rem;color:var(--amber)!important}
 .login-submit{width:100%;margin-top:8px}
 @media(max-width:520px){nav{align-items:flex-start;gap:12px}.nav-actions{justify-content:flex-end}.nav-actions .btn{padding:10px 12px;font-size:.88rem}}
@@ -252,6 +252,12 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
 </div></section>
 </main>
 
+<section class="wrap portal" id="clientPortal" hidden>
+  <div class="portal-top"><div><p class="small">IE · PORTAL PRIVADO</p><h2 id="portalHeading">Tu empresa</h2></div><button class="btn alt" type="button" id="portalLogout">Cerrar sesión</button></div>
+  <div class="portal-card" id="companyPicker" hidden><h3>Selecciona una empresa</h3><p class="portal-muted">Solo aparecen las empresas autorizadas para tu cuenta.</p><div id="companyChoices"></div></div>
+  <div class="portal-card" id="companyHome" hidden><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">La identidad y el acceso de esta empresa están conectados. El siguiente paso es conectar los módulos de datos del motor IE para mostrar indicadores, reportes y descubrimientos.</p><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button></div>
+  <p id="portalStatus" role="status" aria-live="polite"></p>
+</section>
 
 <div class="login-layer" id="loginLayer" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
   <div class="login-card">
@@ -259,10 +265,10 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
     <div class="logo">Inteligencia <b>Empresarial</b></div>
     <h2 id="loginTitle">Acceso a tu empresa</h2>
     <p>Consulta tus indicadores, reportes y descubrimientos desde un solo lugar.</p>
-    <div class="login-warning"><strong>Acceso privado en preparación.</strong><br>Esta pantalla es una vista previa. La autenticación y los permisos se habilitarán al conectar el backend. No introduzcas contraseñas reales.</div>
+    <div class="login-warning"><strong>Acceso conectado en entorno de prueba.</strong><br>Utiliza únicamente la cuenta de prueba creada en tu backend local. No uses contraseñas de otros servicios.</div>
     <form id="loginPreview" novalidate>
       <label for="loginUser">Correo o usuario</label>
-      <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="usuario@empresa.com">
+      <input id="loginUser" name="email" type="email" autocomplete="username" placeholder="usuario@empresa.com" required>
       <label for="loginPassword">Contraseña</label>
       <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••">
       <button class="btn login-submit" type="submit">Continuar</button>
@@ -347,7 +353,7 @@ $("f").addEventListener("submit",function(e){e.preventDefault();
  window.open("https://wa.me/525632841111?text="+encodeURIComponent(body()),"_blank","noopener");
 });
 
-/* ---- Acceso de clientes: interfaz preliminar, sin autenticación ---- */
+/* ---- Acceso de clientes: API IE ---- */
 var layer=$("loginLayer");
 function showLogin(){layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
 function hideLogin(){layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";$("loginStatus").textContent="";$("loginPassword").value=""}
@@ -355,10 +361,82 @@ $("openLogin").addEventListener("click",showLogin);
 $("closeLogin").addEventListener("click",hideLogin);
 layer.addEventListener("click",function(e){if(e.target===layer)hideLogin()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&layer.classList.contains("open"))hideLogin()});
-$("loginPreview").addEventListener("submit",function(e){
+var API_BASE=(window.IE_API_URL||"http://127.0.0.1:8000").replace(/\\/$/,"");
+var accessToken=null;
+var authorizedCompanies=[];
+var selectedCompanyId=null;
+function portalStatus(message,isError){$("portalStatus").textContent=message||"";$("portalStatus").className=isError?"portal-error":"portal-muted"}
+function showClientPortal(){
+ $("clientPortal").hidden=false;
+ document.querySelector("main").hidden=true;
+ layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";
+ $("loginPassword").value="";$("loginStatus").textContent="";
+ window.scrollTo(0,0);
+}
+function renderCompanyChoices(){
+ var host=$("companyChoices");host.textContent="";
+ authorizedCompanies.forEach(function(company){
+  var button=document.createElement("button");
+  button.type="button";button.className="company-choice";
+  button.textContent=company.name+" · "+company.role;
+  button.addEventListener("click",function(){openCompany(company.id)});
+  host.appendChild(button);
+ });
+ $("companyPicker").hidden=false;$("companyHome").hidden=true;
+ $("portalHeading").textContent="Tus empresas";
+}
+async function openCompany(companyId){
+ portalStatus("Verificando permisos de acceso…");
+ try{
+  var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(companyId),{
+   headers:{Authorization:"Bearer "+accessToken}
+  });
+  if(!response.ok){if(response.status===404)throw new Error("No tienes acceso a esa empresa.");throw new Error("No se pudo verificar la empresa (HTTP "+response.status+").")}
+  var company=await response.json();
+  selectedCompanyId=company.id;
+  $("companyPicker").hidden=true;$("companyHome").hidden=false;
+  $("portalHeading").textContent="Panel de empresa";
+  $("companyName").textContent=company.name;
+  $("companyRole").textContent="Perfil autorizado: "+company.role;
+  $("changeCompany").hidden=authorizedCompanies.length<2;
+  portalStatus("");
+ }catch(error){portalStatus(error.message||"Error al consultar la empresa.",true)}
+}
+$("changeCompany").addEventListener("click",renderCompanyChoices);
+$("portalLogout").addEventListener("click",function(){
+ accessToken=null;authorizedCompanies=[];selectedCompanyId=null;
+ $("clientPortal").hidden=true;document.querySelector("main").hidden=false;
+ $("companyPicker").hidden=true;$("companyHome").hidden=true;
+ $("loginUser").value="";$("loginPassword").value="";
+ window.scrollTo(0,0);
+});
+$("loginPreview").addEventListener("submit",async function(e){
  e.preventDefault();
- $("loginStatus").textContent="El acceso todavía no está habilitado. Estamos preparando la conexión segura.";
- $("loginPassword").value="";
+ var email=$("loginUser").value.trim();
+ var password=$("loginPassword").value;
+ $("loginStatus").textContent="Conectando con IE…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/auth/login",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({email:email,password:password})
+  });
+  var payload=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(payload.detail||"No fue posible iniciar sesión (HTTP "+response.status+").");
+  accessToken=payload.access_token;
+  var companiesResponse=await fetch(API_BASE+"/api/v1/companies",{
+   headers:{Authorization:"Bearer "+accessToken}
+  });
+  var companiesPayload=await companiesResponse.json().catch(function(){return []});
+  if(!companiesResponse.ok)throw new Error("La sesión inició, pero no fue posible consultar tus empresas.");
+  authorizedCompanies=companiesPayload;
+  if(!authorizedCompanies.length)throw new Error("Tu usuario no tiene empresas activas asignadas.");
+  showClientPortal();
+  if(authorizedCompanies.length===1){await openCompany(authorizedCompanies[0].id)}
+  else{renderCompanyChoices();portalStatus("Selecciona la empresa en la que deseas trabajar.")}
+ }catch(error){
+  accessToken=null;
+  $("loginStatus").textContent=error.message||"No fue posible conectar con el servidor.";
+ }finally{$("loginPassword").value=""}
 });
 
 })();
