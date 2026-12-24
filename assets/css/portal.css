@@ -236,3 +236,19 @@
 .login-secondary-form h3{margin:18px 0 5px;color:#f5f9fc}
 .login-secondary-form .login-status{min-height:24px}
 @media(max-width:600px){.dash-onboarding{align-items:flex-start;flex-wrap:wrap}.dash-onboarding .btn{margin-left:0;width:100%}.company-identity{align-items:flex-start}.company-logo{width:58px;height:58px}}
+
+
+/* El color elegido tiñe también el cristal y la atmósfera del espacio. */
+.portal{
+ background:
+  radial-gradient(ellipse at 12% 4%,color-mix(in srgb,var(--glass-accent) 25%,transparent),transparent 34%),
+  radial-gradient(ellipse at 88% 24%,color-mix(in srgb,var(--glass-accent) 17%,#6e80b5 4%),transparent 32%),
+  radial-gradient(ellipse at 52% 100%,color-mix(in srgb,var(--glass-accent) 19%,transparent),transparent 42%),
+  linear-gradient(135deg,#07111d 0%,#101d2b 48%,#0a1421 100%);
+}
+.portal .portal-card,.portal .dash-detail{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--glass-accent) 10%,rgba(255,255,255,.095)),rgba(255,255,255,.025));
+}
+.portal .dash-module{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--glass-accent) 8%,rgba(255,255,255,.105)),rgba(255,255,255,.035));
+}
