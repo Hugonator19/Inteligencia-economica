@@ -210,3 +210,45 @@ details p{padding:0 40px 20px 0;color:var(--mute);max-width:65ch}
 }
 @media(max-width:360px){.marca img{height:25px}.cab-in{gap:6px}.cab-btn{padding-inline:10px;font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .sube{transform:none}}
+
+
+/* Franja de clientes: marquee editorial, sin testimonios ni logos inventados. */
+.clientes-franja{
+ position:relative;overflow:hidden;padding:42px 0 46px;
+ background:linear-gradient(110deg,#101d29 0%,#172b38 48%,#101d29 100%);
+ border-top:1px solid rgba(202,226,235,.12);
+ border-bottom:1px solid rgba(202,226,235,.12);
+ color:#eef5f8
+}
+.clientes-cab{width:min(1200px,calc(100% - 40px));margin:0 auto 24px;text-align:center}
+.clientes-kicker{display:block;color:#9ebbc7;font-size:.7rem;font-weight:700;letter-spacing:.19em;text-transform:uppercase;margin-bottom:8px}
+.clientes-cab h2{font-size:clamp(1.25rem,2.2vw,1.7rem);font-weight:500;letter-spacing:-.035em;color:#f0f6f8;margin:0}
+.clientes-viewport{overflow:hidden;width:100%;padding:14px 0 22px}
+.clientes-track{width:max-content;display:flex;align-items:center;gap:24px;padding:0 24px;animation:clientes-desplazamiento 24s linear infinite;will-change:transform}
+.cliente-chip{
+ min-width:340px;min-height:112px;padding:18px 28px;display:flex;align-items:center;gap:8px;flex-direction:column;justify-content:center;
+ border:1px solid rgba(214,235,243,.17);border-radius:18px;
+ background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+ box-shadow:0 14px 36px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.12);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+ transform:scale(1);transform-origin:center;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease;
+ cursor:default
+}
+.cliente-chip:hover,.cliente-chip:focus-visible{
+ transform:scale(1.09);z-index:2;position:relative;
+ border-color:rgba(192,228,239,.5);
+ background:linear-gradient(145deg,rgba(191,226,238,.19),rgba(255,255,255,.07));
+ box-shadow:0 22px 54px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.2);
+ outline:none
+}
+.cliente-marca-pendiente{font-size:.58rem;letter-spacing:.18em;color:#91aab5;font-weight:700}
+.cliente-nombre{font-size:1.13rem;line-height:1.2;font-weight:650;letter-spacing:-.025em;color:#f4f8fa;text-align:center}
+.cliente-giro{font-size:.78rem;color:#b4c8d0;letter-spacing:.025em}
+@keyframes clientes-desplazamiento{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.clientes-viewport:hover .clientes-track{animation-play-state:paused}
+@media(max-width:600px){
+ .clientes-franja{padding:32px 0 34px}
+ .cliente-chip{min-width:280px;min-height:102px;padding:16px 20px}
+ .clientes-track{gap:16px;animation-duration:19s}
+}
+@media(prefers-reduced-motion:reduce){.clientes-track{animation:none}.cliente-chip{transition:none}}
