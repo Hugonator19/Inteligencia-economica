@@ -173,3 +173,29 @@
  .portal-card{border-radius:20px}
 }
 @media(prefers-reduced-motion:reduce){.portal .dash-module,.portal .company-choice,.portal .btn{transition:none!important}}
+
+
+/* Modal de acceso: mismo lenguaje de cristal que el espacio privado. */
+.login-layer{
+ background:radial-gradient(ellipse at 50% 35%,rgba(76,123,157,.24),transparent 55%),rgba(3,9,16,.82);
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+}
+.login-card{
+ color:#edf5fb;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.055));
+ border:1px solid rgba(222,241,255,.22);border-radius:26px;
+ box-shadow:0 30px 100px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2);
+ -webkit-backdrop-filter:blur(32px) saturate(160%);backdrop-filter:blur(32px) saturate(160%)
+}
+.login-card h2{color:#f5f9fc;letter-spacing:-.045em}
+.login-card p,.login-card .small{color:#b3c4d1}
+.login-card label{color:#dce9f1}
+.login-card input{
+ color:#f0f7fb;background:rgba(4,13,23,.28);border:1px solid rgba(222,241,255,.22);
+ border-radius:13px
+}
+.login-card input::placeholder{color:#9eafbc}
+.login-card input:focus{outline:2px solid rgba(174,222,239,.48);outline-offset:2px}
+.login-close{color:#d4e3ed;border-radius:50%;background:rgba(255,255,255,.07)}
+.login-close:hover{background:rgba(255,255,255,.15);color:#fff}
+.login-card .login-status{color:#f2d49c}
+.login-card .login-submit{border-radius:999px;box-shadow:0 8px 28px rgba(91,158,188,.2)}
