@@ -357,3 +357,14 @@
 .sales-data-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px 12px;background:rgba(10,20,30,.55);font-size:.84rem}
 .sales-data-row strong{font-variant-numeric:tabular-nums;text-align:right}
 @media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-data-row{grid-template-columns:minmax(0,1fr) auto}.sales-data-row span:nth-child(2){display:none}}
+
+
+/* Gráficas del módulo de ventas: barras responsivas y legibles. */
+.sales-chart-card{margin:1.25rem 0;padding:1rem;border:1px solid rgba(120,185,208,.2);border-radius:14px;background:rgba(255,255,255,.025)}
+.sales-chart-card h5{margin:0 0 .9rem;font-size:1rem}
+.sales-chart-row{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(80px,2fr) minmax(88px,.8fr);align-items:center;gap:.65rem;margin:.55rem 0}
+.sales-chart-label{font-size:.82rem;overflow-wrap:anywhere}
+.sales-chart-track{display:block;height:10px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+.sales-chart-fill{display:block;height:100%;border-radius:99px;background:var(--glass-accent,#78B9D0)}
+.sales-chart-value{font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.sales-chart-row{grid-template-columns:minmax(74px,1fr) minmax(54px,1.3fr) minmax(78px,.8fr);gap:.4rem}.sales-chart-label,.sales-chart-value{font-size:.72rem}}
