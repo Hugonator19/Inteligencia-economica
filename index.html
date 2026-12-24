@@ -385,7 +385,7 @@ function renderPlatformCompanies(){
  platformCompanies.forEach(function(company){
   var button=document.createElement("button");
   button.type="button";button.className="company-choice";
-  button.textContent=company.name+" · "+(company.is_active?"Activa":"Inactiva")+" · "+company.member_count+" usuario(s)";
+  button.textContent=company.name+" · "+(company.is_active?"Activa":"Inactiva")+" · "+company.member_count+" usuario(s) · SQL: "+(company.data_source_status||"sin configurar");
   button.disabled=!company.is_active;
   button.addEventListener("click",function(){openPlatformCompany(company)});
   host.appendChild(button);
