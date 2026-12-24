@@ -342,3 +342,18 @@
 .portal .dash-module-code,.portal .dash-empty-icon{color:color-mix(in srgb,var(--glass-accent) 35%,#fff)}
 .portal .company-logo,.portal .company-logo-fallback{flex-shrink:0}
 @media(max-width:600px){.portal .dash-chart-card .chart-wait{position:static;display:block;margin:4px 0 0}}
+
+/* Dashboard comercial conectado a la API analítica de IE. */
+.sales-dashboard-data{margin-top:22px;display:grid;gap:14px;color:var(--text,#eaf3f8)}
+.sales-dashboard-data h5{margin:12px 0 2px;font-size:.95rem;color:var(--text,#eaf3f8)}
+.sales-data-meta,.sales-quality-note{font-size:.8rem;line-height:1.5;color:var(--muted,#aebdca)}
+.sales-quality-note{padding:10px 12px;border-left:2px solid var(--glass-accent,#78b9d0);background:rgba(120,185,208,.07)}
+.sales-pending{padding:14px;border:1px solid rgba(120,185,208,.25);border-radius:12px;color:var(--muted,#c8d7e1)}
+.sales-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sales-kpi{display:grid;gap:7px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(255,255,255,.035)}
+.sales-kpi span{font-size:.75rem;color:var(--muted,#aebdca)}
+.sales-kpi strong{font-size:1.2rem;letter-spacing:-.02em;color:var(--text,#fff)}
+.sales-data-table{display:grid;gap:1px;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.08)}
+.sales-data-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px 12px;background:rgba(10,20,30,.55);font-size:.84rem}
+.sales-data-row strong{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-data-row{grid-template-columns:minmax(0,1fr) auto}.sales-data-row span:nth-child(2){display:none}}
