@@ -1,0 +1,25 @@
+/* Acceso y portal de clientes: solo apariencia. Los nombres de clase los usa portal.js, no cambiarlos. */
+.portal{background:var(--hueso);min-height:calc(100vh - 72px);padding-inline:max(20px,calc((100vw - 900px)/2))}
+.portal .small{font-size:.9rem;color:var(--mute)}
+.portal-top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+.portal-card{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:clamp(20px,3vw,34px);margin:22px 0}
+.portal-card h2{margin:6px 0 14px}.portal-card h3{font-size:1.35rem;margin-bottom:6px}
+.portal .alt{border-color:var(--marino)}.portal .alt:hover{background:var(--marino);color:#fff}
+.portal-muted{color:var(--mute)}.portal-error{color:#a1301c;font-weight:600}
+.company-choice{display:block;width:100%;min-height:58px;text-align:left;margin-top:10px;padding:14px 18px;border:1.5px solid var(--linea);border-radius:10px;background:#fff;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.company-choice:hover{border-color:var(--turq-o);background:#f0f9f7}.company-choice:disabled{opacity:.55;cursor:not-allowed}
+.portal label,.login-card label{display:block;font-weight:600;margin:18px 0 7px;font-size:.95rem}
+.portal input,.login-card input{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid #b9bdc0;border-radius:10px;background:#fff;font-size:1rem}
+.portal form{max-width:460px}.portal form .small{margin-top:10px}
+.login-layer{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(8,15,22,.78);overflow:auto}
+.login-layer.open{display:grid}
+.login-card{width:min(100%,440px);background:#fff;color:var(--tinta);border-radius:18px;padding:clamp(24px,5vw,36px);position:relative}
+.login-logo{height:38px;width:auto}.login-card h2{font-size:1.75rem;margin:26px 0 8px}.login-card p{color:var(--mute);font-size:.95rem}
+.login-close{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:1.7rem;line-height:1;color:var(--mute);cursor:pointer}
+.login-submit{width:100%;margin-top:22px}
+.login-card .login-status,.portal .login-status{min-height:24px;margin-top:12px;color:#8a4a0c;font-weight:600}
+.login-card .login-espera{margin-bottom:12px}.login-card .small{font-size:.85rem}
+.en-portal .menu,.en-portal .abrir,.en-portal .cab-btn,.en-portal .pie nav,.en-portal .legal{display:none}
+.en-portal .pie-a{grid-template-columns:1fr 1fr}
+@media(max-width:600px){.en-portal .pie-a{grid-template-columns:1fr}}
+.portal-top h1{font-size:clamp(1.8rem,3.4vw,2.9rem)}
