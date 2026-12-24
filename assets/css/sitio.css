@@ -252,3 +252,17 @@ details p{padding:0 40px 20px 0;color:var(--mute);max-width:65ch}
  .clientes-track{gap:16px;animation-duration:19s}
 }
 @media(prefers-reduced-motion:reduce){.clientes-track{animation:none}.cliente-chip{transition:none}}
+
+
+/* Identidad de interfaz IE: cursor, aviso de cookies y políticas. */
+html,body{cursor:url("./assets/img/ie-cursor.svg") 3 2,auto}
+a,button,[role="button"],input[type="submit"],summary{cursor:url("./assets/img/ie-cursor.svg") 3 2,pointer}
+.legal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}
+.legal-grid article{padding:22px;border:1px solid rgba(120,185,208,.25);border-radius:18px;background:rgba(255,255,255,.48)}
+.legal-grid h3{margin:0 0 9px}.legal-grid p{margin:0;line-height:1.65}
+.legal-nota{max-width:900px;margin:18px auto}
+.cookie-consent{position:fixed;z-index:10000;left:22px;right:22px;bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 22px;border:1px solid rgba(207,232,246,.3);border-radius:20px;color:#f3f8fb;background:rgba(7,19,31,.94);box-shadow:0 20px 70px rgba(0,0,0,.35);backdrop-filter:blur(24px)}
+.cookie-consent[hidden]{display:none}.cookie-consent p{margin:5px 0 0;color:#c0d0db;font-size:.86rem;line-height:1.5;max-width:720px}
+.cookie-actions{display:flex;gap:9px;flex-wrap:wrap;flex-shrink:0}
+.pie .legal button{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+@media(max-width:760px){.legal-grid{grid-template-columns:1fr}.cookie-consent{left:10px;right:10px;bottom:10px;display:block;padding:17px}.cookie-actions{margin-top:14px}.cookie-actions button{flex:1}}
