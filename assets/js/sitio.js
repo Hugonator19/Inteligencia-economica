@@ -80,10 +80,36 @@ new ResizeObserver(graf).observe($("apG"));
 
 /* ---- Planes: los mismos precios y alcances del sitio anterior ---- */
 var PL=[
- ["Arranque Digital","$0 de implementación","Mensualidad $990, primer mes sin costo",["Diagnóstico de calidad de tus datos","1 tablero comercial validado","Capacitación básica"]],
- ["Control Empresarial","$19,900 a $29,900","Mensualidad $2,500 a $3,500",["Hasta 2 fuentes unificadas","2 tableros para tu operación","Limpieza inicial y soporte mensual limitado"]],
- ["Inteligencia Empresarial","$35,000 a $55,000","Mensualidad $5,000 a $8,000",["Hasta 5 fuentes en una base central","4 tableros con validaciones de calidad","Documentación y seguimiento mensual"]],
- ["Inteligencia Avanzada","Desde $70,000 hasta $130,000 o más","Mensualidad $10,000 a $18,000",["Sucursales e integraciones especializadas","Modelos de rentabilidad","Permisos por perfil e indicadores a la medida"]]];
+ ["Arranque Digital","$0 de implementación","Mensualidad $1,490 · primer mes sin costo",[
+  "Acceso al portal IE y 1 tablero comercial",
+  "Integración de 1 fuente de datos",
+  "Diagnóstico inicial y controles básicos de calidad",
+  "Actualización mensual y soporte estándar",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Control Empresarial","$24,900 a $34,900","Mensualidad $3,500 a $4,900",[
+  "Todo lo incluido en Arranque Digital",
+  "Hasta 2 fuentes unificadas y 2 tableros",
+  "Limpieza, conciliación y trazabilidad de registros",
+  "Biblioteca digital e historial de entregables",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Inteligencia Empresarial","$45,000 a $65,000","Mensualidad $7,500 a $11,000",[
+  "Todo lo incluido en Control Empresarial",
+  "Hasta 5 fuentes y 4 tableros con validaciones",
+  "Indicadores financieros y operativos según disponibilidad",
+  "Reporte ejecutivo periódico y seguimiento mensual",
+  "Roles de usuario, bitácora y biblioteca documental",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Inteligencia Avanzada","Desde $95,000 · proyectos complejos desde $160,000","Mensualidad $15,000 a $25,000+",[
+  "Todo lo incluido en Inteligencia Empresarial",
+  "Múltiples sucursales e integraciones especializadas",
+  "Modelos de rentabilidad y simulación de escenarios",
+  "Indicadores a la medida y permisos avanzados",
+  "Acompañamiento ejecutivo y revisión de desempeño",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]]];
 PL.forEach(function(p,i){var d=el("article","plan"+(i?"":" inicio"));d.appendChild(el("h3","",p[0]));d.appendChild(el("p","pr",p[1]));d.appendChild(el("p","me",p[2]));var u=el("ul");p[3].forEach(function(t){u.appendChild(el("li","",t))});d.appendChild(u);
  var a=el("a","btn","Me interesa");a.href="#contacto";a.setAttribute("aria-label","Me interesa "+p[0]);a.addEventListener("click",function(){$("cPlan").value=p[0]});d.appendChild(a);$("planesL").appendChild(d);$("cPlan").appendChild(el("option","",p[0]))});
 
