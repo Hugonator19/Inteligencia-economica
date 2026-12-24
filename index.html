@@ -1,318 +1,408 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
 <meta charset="utf-8">
+<!-- Si cambias la dirección de la API en config.js, cámbiala también en connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ie-core-api-beta.onrender.com; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Inteligencia Empresarial para tu negocio</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#F3F8F9;--ink:#0D2536;--mut:#486271;--teal:#0F7C86;--teal-s:#D5EDEF;--amber:#D98A1B;--card:#fff;--line:#D0DFE4;--on:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1A24;--ink:#E6F0F3;--mut:#9DB5C1;--teal:#4FC3CC;--teal-s:#12363F;--amber:#F0B14F;--card:#102532;--line:#23404F;--on:#06222A}}
-:root[data-theme="dark"]{--bg:#0A1A24;--ink:#E6F0F3;--mut:#9DB5C1;--teal:#4FC3CC;--teal-s:#12363F;--amber:#F0B14F;--card:#102532;--line:#23404F;--on:#06222A}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
-h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800}
-h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;margin-bottom:.6rem}
-h3{font-size:1.25rem;font-weight:700}
-p{margin:0 0 1rem}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-section{padding:78px 0}
-.lead{color:var(--mut);max-width:62ch;font-size:1.08rem}
-a{color:var(--teal)}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-.logo{font:800 1.15rem "Bricolage Grotesque",sans-serif}
-.logo b{color:var(--teal)}
-.btn{display:inline-block;border:0;border-radius:10px;padding:14px 22px;font:700 1rem system-ui,sans-serif;background:var(--teal);color:var(--on);cursor:pointer;text-decoration:none;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:42px;align-items:center;padding:36px 0 70px}
-.hero p.lead{margin:20px 0 26px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px -24px rgba(13,37,54,.45)}
-.panel h3{font-size:1.05rem;margin-bottom:4px}
-.small{font-size:.85rem;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:600 .9rem system-ui,sans-serif;cursor:pointer;transition:all .15s}
-.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.kpi{background:var(--bg);border-radius:12px;padding:10px 12px;min-height:66px}
-.kpi span{display:block;font-size:.75rem;color:var(--mut)}
-.kpi b{font:800 1.15rem "Bricolage Grotesque",sans-serif}
-.kpi.off b{color:var(--mut);font-weight:500;font-size:.85rem}
-.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:6px 0;border-bottom:1px solid var(--line)}
-.col{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
-.bar{flex:1;border-radius:5px 5px 0 0;height:4%;transition:height .6s cubic-bezier(.2,.8,.2,1);background:var(--line)}
-.bar.v.on{background:var(--teal)}.bar.g.on{background:var(--amber)}
-.months{display:flex;gap:10px;font-size:.72rem;color:var(--mut)}.months span{flex:1;text-align:center}
-.legend{display:flex;gap:14px;font-size:.78rem;color:var(--mut);margin-top:8px;flex-wrap:wrap}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.note{background:var(--teal-s);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:12px;min-height:46px}
-.alt-bg{background:var(--card);border-block:1px solid var(--line)}
-table.cmp{width:100%;min-width:640px;border-collapse:collapse}.cmp th{text-align:left;background:var(--ink);color:var(--bg);padding:14px 16px}.cmp td{padding:14px 16px;border-bottom:1px solid var(--line)}.cmp td:nth-child(2){color:var(--mut)}.cmp td:nth-child(3){background:var(--teal-s);font-weight:700}
-.tg{padding-left:18px;margin:8px 0;font-size:.95rem}.q{border-top:1px solid var(--line);padding-top:10px;font-size:.92rem;margin:10px 0 0}
-details{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0;background:var(--card);max-width:760px}summary{font-weight:700;cursor:pointer}details p{margin:10px 0 0;color:var(--mut)}
-.grid{display:grid;gap:18px}
-.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g5{grid-template-columns:repeat(5,1fr)}
-.item{border-left:4px solid var(--teal);padding:4px 0 4px 16px}
-.item p{color:var(--mut);margin:6px 0 0;font-size:.97rem}
-.cfg{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin-top:30px;align-items:start}
-.cfg label,.lab{font-weight:700;display:block;margin:20px 0 6px}
-input[type=range]{width:100%;accent-color:var(--teal)}
-.sw{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:.97rem}
-.sw input{width:20px;height:20px;accent-color:var(--teal)}
-.result{position:sticky;top:20px;background:var(--ink);color:var(--bg);border-radius:18px;padding:26px}
-.result h3{color:var(--bg);font-size:1.7rem;margin:6px 0}
-.result .price{font:800 1.9rem "Bricolage Grotesque",sans-serif;color:var(--amber)}
-.result ul{padding-left:18px;margin:12px 0;font-size:.93rem}
-.result .small{color:inherit;opacity:.75}
-.pk{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:24px;transition:border-color .2s}
-.pk.hl{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-s)}
-.pk .price{font:800 1.5rem "Bricolage Grotesque",sans-serif;margin:10px 0 2px}
-.pk .small{margin:0 0 10px}
-.tag{display:inline-block;background:var(--amber);color:#1b1200;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:8px}
-.steps{counter-reset:s}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--on);font-weight:800;margin-bottom:10px}
-.step p{font-size:.92rem;color:var(--mut);margin:6px 0 0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
-.stat{border-top:3px solid var(--amber);padding-top:8px}.stat b{font:800 2rem "Bricolage Grotesque",sans-serif;display:block}
-.stat span{font-size:.86rem;color:var(--mut)}
-form{display:grid;gap:12px;max-width:560px}
-input[type=text],input[type=email],select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:1rem system-ui,sans-serif}
-.hint{display:none;color:var(--amber);font-size:.88rem}
-footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px solid var(--line)}
-@media (max-width:860px){.hero,.cfg,.g2{grid-template-columns:1fr}.g3,.g4,.g5,.stats{grid-template-columns:1fr 1fr}.result{position:static}section{padding:56px 0}}
-@media (max-width:520px){.g3,.g4,.g5{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<title>Inteligencia Económica | Los datos de tu empresa, convertidos en decisiones</title>
+<meta name="description" content="Juntamos tus ventas, compras, inventarios, gastos y nómina, los ordenamos y te decimos qué pasa en tu empresa, qué lo respalda y qué conviene evaluar.">
+<meta name="theme-color" content="#111d29">
+<link rel="canonical" href="https://hugonator19.github.io/Inteligencia-economica/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Inteligencia Económica">
+<meta property="og:description" content="Convertimos los datos de tu empresa en decisiones que puedes defender.">
+<meta property="og:url" content="https://hugonator19.github.io/Inteligencia-economica/">
+<meta property="og:image" content="https://hugonator19.github.io/Inteligencia-economica/assets/img/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="./assets/img/ie-app-64.png">
+<link rel="apple-touch-icon" href="./assets/img/ie-app-180.png">
+<link rel="preload" href="./assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/css/sitio.css?v=20261224-estable-1">
+<link rel="stylesheet" href="./assets/css/portal.css?v=20261224-estable-1">
 </head>
 <body>
-<header class="wrap">
-<nav><div class="logo">Inteligencia <b>Empresarial</b></div><a class="btn alt" href="#contacto">Agenda tu diagnóstico</a></nav>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="cab" id="cabecera">
+  <div class="ancho cab-in">
+    <a class="marca" href="#inicio" aria-label="Inteligencia Económica, inicio"><img src="./assets/img/ie-logo-blanco.png" width="1208" height="256" alt="Inteligencia Económica"></a>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#que-hacemos">Qué hacemos</a>
+      <a href="#soluciones">Soluciones</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#planes">Planes</a>
+      <a href="#privacidad">Privacidad y seguridad</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="btn btn-t cab-btn" type="button" id="openLogin">Iniciar sesión</button>
+    <button class="abrir" type="button" id="abrirMenu" aria-expanded="false" aria-controls="menu"><span class="solo-lector">Menú</span><i></i><i></i></button>
+  </div>
 </header>
 
-<main>
-<section class="wrap hero" style="padding-top:36px">
-<div>
-<h1>Tu sistema te dice qué vendiste. Nosotros te decimos si ganaste.</h1>
-<p class="lead">Tu punto de venta ve las ventas. Nosotros las cruzamos con compras, inventarios, gastos y nómina, con cada número rastreable hasta su origen. Sin cambiar los sistemas que ya usas.</p>
-<a class="btn" href="#contacto">Empieza con el primer mes sin costo</a> <a class="btn alt" href="#configurador">Arma tu propuesta en 1 minuto</a>
-<p class="small" style="margin-top:14px">Prueba el tablero de la derecha: conecta una fuente y míralo cobrar vida.</p>
-</div>
+<main id="contenido">
 
-<div class="panel" aria-live="polite">
-<h3>Conecta tus fuentes</h3>
-<div class="small">Ejemplo ilustrativo con datos ficticios (miles de pesos).</div>
-<div class="chips" id="sources"></div>
-<div class="kpis" id="kpis"></div>
-<div class="bars" id="bars"></div>
-<div class="months"><span>Jun</span><span>Jul</span><span>Ago</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
-<div class="legend"><span><i class="dot" style="background:var(--teal)"></i>Ventas</span><span><i class="dot" style="background:var(--amber)"></i>Gastos</span></div>
-<div class="note" id="note"></div>
-</div>
+<section class="hero oscuro" id="inicio">
+  <div class="ancho hero-in">
+    <div class="hero-tx">
+      <h1>Convertimos los datos de tu empresa en decisiones que puedes defender.</h1>
+      <p class="entrada">Juntamos tus ventas, compras, inventarios, gastos y nómina, los ordenamos y te decimos qué está pasando, qué lo respalda y qué conviene evaluar. Sin cambiar los sistemas que ya usas.</p>
+      <div class="fila"><a class="btn btn-t" href="#soluciones">Conocer las soluciones</a><button class="btn btn-l" type="button" data-login>Iniciar sesión</button></div>
+    </div>
+    <div class="hero-vis">
+      <canvas id="lienzo" aria-hidden="true"></canvas>
+      <div class="hero-ctl">
+        <p class="ctl-t" id="ctlT">Conecta una fuente y mira cómo se ordena</p>
+        <div class="fuentes" id="fuentes" role="group" aria-labelledby="ctlT"></div>
+        <p class="lectura" id="lectura" role="status"></p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="alt-bg" id="problema"><div class="wrap">
-<h2>¿Puedes responder esto hoy, sin armar un Excel?</h2>
-<p class="lead">No es falta de datos: es falta de una estructura que los convierta en conocimiento útil. Marca las preguntas que quisieras resolver.</p>
-<div class="chips" id="qs"></div>
-<div class="note" id="qnote" style="max-width:720px"></div>
-</div></section>
-
-<section class="wrap">
-<h2>Lo que un punto de venta por sí solo no resuelve</h2>
-<p class="lead">No reemplazamos tu POS: es una de tus fuentes. Lo que cada sistema muestra depende de cómo esté configurado.</p>
-<div style="overflow-x:auto;margin-top:24px"><table class="cmp"><thead><tr><th>Tu pregunta</th><th>Un POS por sí solo</th><th>Con Inteligencia Empresarial</th></tr></thead><tbody>
-<tr><td>¿Cuánto vendí?</td><td>Lo que registra su propio sistema</td><td>Ventas conciliadas contra caja</td></tr>
-<tr><td>¿Qué repongo y a quién?</td><td>Su inventario, sin tus compras externas</td><td>Inventario cruzado con solicitudes y proveedores</td></tr>
-<tr><td>¿Gané o solo moví efectivo?</td><td>Sin gastos ni nómina</td><td>Rentabilidad, cuando hay datos suficientes</td></tr>
-<tr><td>¿De dónde sale cada número?</td><td>Reportes cerrados</td><td>Origen y regla de cálculo documentados</td></tr>
-</tbody></table></div>
+<section class="claro" id="que-hacemos">
+  <div class="ancho">
+    <div class="dos">
+      <h2>Cinco registros, cuatro archivos y dos respuestas distintas.</h2>
+      <p class="entrada">Así se ve la información de muchas empresas: cada área la captura a su modo. Con el mismo día de ventas se puede decidir bien o decidir mal, según quién sume.</p>
+    </div>
+    <div class="demo" id="demo">
+      <div class="demo-cab">
+        <div class="seg" role="group" aria-label="Estado de la información">
+          <button type="button" data-v="0" aria-pressed="true">Como llega</button>
+          <button type="button" data-v="1" aria-pressed="false">Como la entregamos</button>
+        </div>
+        <p class="nota">Ejemplo con datos ficticios</p>
+      </div>
+      <table class="reg"><caption class="solo-lector">Ventas de café de un día, antes y después de ordenarlas</caption>
+        <thead><tr><th scope="col">Fuente</th><th scope="col">Fecha</th><th scope="col">Producto</th><th scope="col" class="n">Kilos</th><th scope="col">Estado</th></tr></thead>
+        <tbody id="regs"></tbody>
+      </table>
+      <div class="demo-pie" aria-live="polite"><p>Café vendido ese día</p><strong id="suma"></strong><span id="sumaN"></span></div>
+    </div>
+    <div class="cambios">
+      <div><h3>Un mismo idioma</h3><p>Fechas, nombres, categorías y unidades escritos igual en todas tus fuentes.</p></div>
+      <div><h3>Nada contado dos veces</h3><p>Los registros repetidos se señalan y los que faltan se piden. No se rellenan a ojo.</p></div>
+      <div><h3>Cada cifra con su origen</h3><p>Puedes preguntar de dónde sale cualquier número y recibir una respuesta concreta.</p></div>
+    </div>
+  </div>
 </section>
 
-<section class="wrap">
-<h2>Qué hacemos por ti</h2>
-<p class="lead">No vendemos solo gráficas. Entregamos una infraestructura de información para que conozcas cómo funciona tu negocio.</p>
-<div class="grid g3" style="margin-top:28px">
-<div class="item"><h3>Integración</h3><p>Excel, CSV, punto de venta, inventarios, compras, gastos y nóminas en un solo lugar.</p></div>
-<div class="item"><h3>Limpieza y normalización</h3><p>Unificamos fechas, nombres, categorías y unidades; detectamos duplicados y datos faltantes.</p></div>
-<div class="item"><h3>Trazabilidad</h3><p>Cada indicador tiene origen identificable y reglas de cálculo documentadas.</p></div>
-<div class="item"><h3>Visualización</h3><p>Dashboards de ventas, flujo de caja, compras, gastos y, con datos suficientes, rentabilidad.</p></div>
-<div class="item"><h3>Mantenimiento</h3><p>Tu información sigue actualizada y el sistema evoluciona con tu negocio.</p></div>
-<div class="item"><h3>Capacitación</h3><p>Aprendes a usar y leer tus tableros, con documentación de procesos.</p></div>
-</div>
+<section class="blanco" id="soluciones">
+  <div class="ancho">
+    <div class="dos">
+      <h2>Lo que hacemos con tu información</h2>
+      <p class="entrada">Puedes empezar por una sola pregunta y sumar el resto cuando tus datos lo permitan. Las gráficas son ejemplos con datos ficticios.</p>
+    </div>
+    <div class="mosaico">
+      <article class="pz pz-ventas oscuro">
+        <h3>Análisis de ventas</h3>
+        <p>Qué se vende, cuándo y cómo cambia el comportamiento de tus clientes.</p>
+        <div class="horas" id="horas" aria-hidden="true"></div>
+        <label class="hora-l" for="hora">Mueve la hora</label>
+        <input type="range" id="hora" min="0" max="11" value="7">
+        <output class="hora-o" id="horaO" for="hora"></output>
+      </article>
+      <article class="pz pz-hall">
+        <h3>Hallazgos y oportunidades</h3>
+        <p>Cada hallazgo se entrega completo, para que puedas discutirlo.</p>
+        <dl class="hall">
+          <div><dt>Qué vimos</dt><dd>Tres productos concentran casi la mitad de los pedidos de la tarde.</dd></div>
+          <div><dt>Qué lo respalda</dt><dd>Doce semanas de ventas conciliadas contra caja.</dd></div>
+          <div class="dec"><dt>Qué conviene evaluar</dt><dd>Probar un paquete con esos tres durante cuatro semanas y comparar.</dd></div>
+        </dl>
+      </article>
+      <article class="pz pz-t">
+        <svg class="ic" viewBox="0 0 220 84" aria-hidden="true"><g class="hu"><circle cx="14" cy="60" r="6"/><circle cx="34" cy="18" r="5"/><circle cx="58" cy="70" r="4"/><circle cx="72" cy="34" r="6"/></g><path d="M100 42h18m-7-7 7 7-7 7"/><g class="tu"><circle cx="146" cy="42" r="6"/><circle cx="168" cy="42" r="6"/><circle cx="190" cy="42" r="6"/><circle cx="212" cy="42" r="6"/></g></svg>
+        <h3>Organización y limpieza</h3>
+        <p>Excel, CSV, punto de venta, compras, gastos y nómina en un solo lugar y con las mismas reglas.</p>
+      </article>
+      <article class="pz pz-t">
+        <div class="ficha" aria-hidden="true"><b>Ticket promedio</b><span>Ventas entre número de cuentas</span><span>Origen: punto de venta, noviembre</span></div>
+        <h3>Indicadores de desempeño</h3>
+        <p>Pocos números, bien definidos: cada uno con su periodo, su origen y su regla de cálculo.</p>
+      </article>
+      <article class="pz pz-t">
+        <svg class="ic" viewBox="0 0 220 84" aria-hidden="true"><path class="li" d="M4 56 30 50 56 58 82 48 108 54 134 16 160 52 186 46 216 50"/><circle class="am" cx="134" cy="16" r="8"/></svg>
+        <h3>Detección de anomalías</h3>
+        <p>Señalamos lo que se sale de lo normal para revisarlo contigo. Una anomalía no es una pérdida comprobada.</p>
+      </article>
+      <article class="pz pz-m">
+        <h3>Diagnóstico operativo</h3>
+        <p>Revisamos cómo registras tu información y qué tan confiable es antes de prometerte un tablero.</p>
+        <ul class="chk"><li>Fuentes que ya tienes</li><li>Datos que faltan</li><li>Preguntas que hoy sí se pueden contestar</li></ul>
+      </article>
+      <article class="pz pz-m pz-doc">
+        <div><h3>Reportes ejecutivos</h3><p>Lo importante en la primera página; el detalle, después, para quien lo necesite.</p></div>
+        <div class="hoja" aria-hidden="true"><b>Resumen del mes</b><i style="width:92%"></i><i style="width:78%"></i><svg viewBox="0 0 120 44"><path class="li" d="M3 38C24 38 32 18 50 18c12 0 13 9 24 9 14 0 24-13 34-21"/><circle class="am" cx="109" cy="6" r="5"/></svg><i style="width:86%"></i><i style="width:60%"></i></div>
+      </article>
+      <article class="pz pz-m">
+        <h3>Seguimiento de indicadores</h3>
+        <p>Una sesión periódica para ver qué cambió, qué se decidió y si funcionó.</p>
+        <ol class="sig" aria-hidden="true"><li>Dato al día</li><li>Revisión</li><li class="am">Decisión</li></ol>
+      </article>
+    </div>
+    <div class="desa">
+      <h3>En desarrollo</h3>
+      <p>Dentro del portal: los módulos de indicadores, el de inventario y un simulador de escenarios. Los anunciaremos cuando estén listos. La rentabilidad solo se calcula cuando hay ventas, compras, gastos y nómina suficientes.</p>
+    </div>
+  </div>
 </section>
 
-<section class="alt-bg" id="configurador"><div class="wrap">
-<h2>Configura tu servicio</h2>
-<p class="lead">Ajusta tu operación y te mostramos el paquete que mejor encaja. El precio final se define después del diagnóstico.</p>
-<div class="cfg">
-<div>
-<label for="src">Fuentes de información: <span id="srcv">3</span></label>
-<input type="range" id="src" min="1" max="10" value="3">
-<div class="small">Excel, POS, inventarios, compras, gastos, nómina…</div>
-<div class="lab">Dashboards que necesitas: <span id="dbv">0</span></div>
-<div class="small" id="dblist">Marca preguntas arriba o elige aquí.</div>
-<div class="chips" id="dbs"></div>
-<div class="sw"><input type="checkbox" id="suc"><label for="suc" style="margin:0;font-weight:500">Tengo varias sucursales</label></div>
-<div class="sw"><input type="checkbox" id="adv"><label for="adv" style="margin:0;font-weight:500">Necesito modelos de rentabilidad, permisos por perfil o indicadores personalizados</label></div>
-</div>
-<div class="result" aria-live="polite">
-<div class="small">Te recomendamos</div>
-<h3 id="rn"></h3>
-<div class="price" id="ri"></div>
-<div class="small" id="rm"></div>
-<ul id="rl"></ul>
-<a class="btn" style="background:var(--amber);color:#1b1200" href="#contacto" id="rcta">Cotizar este paquete</a>
-<p class="small" style="margin:12px 0 0">Pesos mexicanos, antes de IVA.</p>
-</div>
-</div>
-</div></section>
-
-<section class="wrap" id="paquetes">
-<h2>Empieza casi gratis y crece a tu ritmo</h2>
-<p class="lead">Con cada paquete sabes exactamente qué te llevas y qué pregunta de tu negocio ya puedes contestar. Cuando necesites más fuentes, dashboards o sucursales, subes de paquete.</p>
-<div class="grid g4" style="margin-top:26px">
-<div class="pk" data-p="0"><span class="tag">Para empezar hoy</span><h3>Arranque Digital</h3><div class="price">$0 de implementación</div><p class="small">Mensualidad $990 · primer mes sin costo</p><ul class="tg"><li>Diagnóstico de calidad de tus datos</li><li>1 dashboard comercial validado</li><li>Capacitación básica</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿mis datos son confiables y cuánto vendo?</p></div>
-<div class="pk" data-p="1"><h3>Control Empresarial</h3><div class="price">$19,900–$29,900</div><p class="small">Mensualidad $2,500–$3,500</p><ul class="tg"><li>Hasta 2 fuentes unificadas</li><li>2 dashboards a tu operación</li><li>Limpieza inicial y soporte mensual limitado</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿mis ventas cuadran con mi caja?</p></div>
-<div class="pk" data-p="2"><span class="tag">Recomendado para crecer</span><h3>Inteligencia Empresarial</h3><div class="price">$35,000–$55,000</div><p class="small">Mensualidad $5,000–$8,000</p><ul class="tg"><li>Hasta 5 fuentes en una base central</li><li>4 dashboards con validaciones de calidad</li><li>Documentación y seguimiento mensual</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿qué repongo y qué proveedor me falla?</p></div>
-<div class="pk" data-p="3"><h3>Inteligencia Avanzada</h3><div class="price">$70,000–$130,000+</div><p class="small">Mensualidad $10,000–$18,000</p><ul class="tg"><li>Sucursales e integraciones especializadas</li><li>Modelos de rentabilidad</li><li>Permisos por perfil e indicadores a la medida</li></ul><p class="q"><b>Ya puedes contestar:</b> ¿qué sucursal o producto deja más utilidad?</p></div>
-</div>
-<p class="small" style="margin-top:16px">La mensualidad incluye actualización, monitoreo, revisión de calidad, soporte y una sesión periódica de seguimiento. Licencias, infraestructura y proyectos adicionales se cotizan de forma expresa.</p>
+<section class="claro" id="como-funciona">
+  <div class="ancho">
+    <div class="dos">
+      <h2>De tus archivos a una decisión, en cinco pasos</h2>
+      <p class="entrada">Tú sigues trabajando con los sistemas de siempre. Nosotros hacemos el recorrido y te enseñamos el resultado.</p>
+    </div>
+    <div class="ruta" id="ruta">
+      <svg class="ruta-l" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M100 200C180 200 220 120 300 120S420 62 500 62s120 28 200 28S820 12 900 12"/><path class="va" pathLength="1" d="M100 200C180 200 220 120 300 120S420 62 500 62s120 28 200 28S820 12 900 12"/></svg>
+      <ol>
+        <li style="--y:200px"><h3>Integración</h3><p>Reunimos la información de tus sistemas, archivos y registros.</p></li>
+        <li style="--y:120px"><h3>Organización y validación</h3><p>Unificamos, quitamos repetidos y marcamos lo que falta.</p></li>
+        <li style="--y:62px"><h3>Procesamiento y análisis</h3><p>Calculamos indicadores con reglas documentadas.</p></li>
+        <li style="--y:90px"><h3>Hallazgos</h3><p>Buscamos lo que cambió, lo que se repite y lo que no cuadra.</p></li>
+        <li style="--y:12px" class="fin"><h3>Resultados para decidir</h3><p>Te presentamos la evidencia y las opciones. La decisión es tuya.</p></li>
+      </ol>
+    </div>
+  </div>
 </section>
 
-<section class="alt-bg"><div class="wrap">
-<h2>Cómo trabajamos</h2>
-<div class="grid g5 steps" style="margin-top:24px">
-<div class="step"><h3>Diagnóstico</h3><p>Revisamos cómo registras tu información y su calidad.</p></div>
-<div class="step"><h3>Demostración</h3><p>Ves un dashboard de ejemplo y qué decisiones facilita.</p></div>
-<div class="step"><h3>Propuesta</h3><p>Alcance, fuentes, calendario, precio y condiciones.</p></div>
-<div class="step"><h3>Implementación</h3><p>Construimos y validamos los indicadores contigo.</p></div>
-<div class="step"><h3>Seguimiento</h3><p>Mantenemos tus datos al día y proponemos mejoras.</p></div>
-</div>
-</div></section>
-
-<section class="wrap">
-<div class="grid g2" style="gap:44px">
-<div>
-<h2>Tu información es tuya</h2>
-<ul class="lead" style="padding-left:20px">
-<li>Contrato de servicios y acuerdo de confidencialidad.</li>
-<li>Separación de la información entre clientes y control de accesos.</li>
-<li>Respaldos, recuperación y políticas de conservación y eliminación.</li>
-<li>Nunca usamos tus datos en demostraciones sin tu autorización.</li>
-</ul>
-</div>
-<div>
-<h2>Información confiable, no indicadores bonitos</h2>
-<p class="lead">Si tus datos no alcanzan para calcular algo correctamente, como la utilidad total, te lo decimos y trabajamos para completarlos.</p>
-<p class="small">Metodología construida y probada en un caso real en desarrollo del sector restaurantero (cifras reportadas en las auditorías del proyecto):</p>
-<div class="stats"><div class="stat"><b>235,145</b><span>filas estructuradas</span></div><div class="stat"><b>14</b><span>tablas PostgreSQL</span></div><div class="stat"><b>19</b><span>vistas analíticas</span></div><div class="stat"><b>4</b><span>tableros Tableau</span></div></div>
-</div>
-</div>
+<section class="oscuro" id="plataforma">
+  <div class="ancho">
+    <div class="dos">
+      <h2>Un portal para trabajar con tu empresa a la vista</h2>
+      <div><p class="entrada">Hoy el portal te da acceso privado y te deja elegir entre tus empresas. Los indicadores que ves aquí son una vista ilustrativa: esos módulos todavía se están conectando.</p>
+      <div class="fila"><button class="btn btn-t" type="button" data-login>Iniciar sesión</button></div></div>
+    </div>
+    <div class="app" id="app">
+      <div class="app-lado">
+        <p class="app-t">Empresas</p>
+        <div class="emp" id="emp" role="group" aria-label="Elegir empresa de demostración"></div>
+        <p class="nota">Empresas y cifras ficticias, solo para demostración.</p>
+      </div>
+      <div class="app-cu" aria-live="polite">
+        <div class="app-cab"><div><p class="app-t">Resumen ejecutivo, noviembre</p><h3 id="apN"></h3></div><span class="demo-et">Demostración</span></div>
+        <p class="app-res" id="apR"></p>
+        <div class="kp" id="apK"></div>
+        <div class="app-dos">
+          <div><h4>Evolución de ventas <small>miles de pesos</small></h4><div class="graf" id="apG"></div></div>
+          <div><h4>Estado de la información</h4><div class="est" id="apE"></div></div>
+        </div>
+        <div class="app-h"><h4>Hallazgos relevantes</h4><ul id="apH"></ul></div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="wrap">
-<h2>Tus dudas, resueltas antes de empezar</h2>
-<details><summary>Mi POS ya tiene reportes</summary><p>Los aprovechamos: tu POS es una fuente más. No cambias ningún sistema; lo cruzamos con compras, gastos, nómina e inventario.</p></details>
-<details><summary>Mis datos están desordenados</summary><p>Es lo normal. Los limpiamos y, si hace falta, empezamos con una etapa de organización de datos.</p></details>
-<details><summary>¿Qué pasa con mi información?</summary><p>Es tuya: contrato y confidencialidad, accesos controlados y respaldos. Nunca la usamos en demostraciones sin tu autorización.</p></details>
-<details><summary>¿Cuánto cuesta probar?</summary><p>Arranque Digital: $0 de implementación y el primer mes sin costo.</p></details>
+<section class="blanco" id="empresas">
+  <div class="ancho">
+    <h2 class="medio">Para empresas que registran todo y siguen sin una respuesta clara</h2>
+    <ul class="giros">
+      <li><h3>Restaurantes y cafeterías</h3><p>¿Qué horas y qué productos sostienen el día?</p></li>
+      <li><h3>Comercio minorista</h3><p>¿Qué se está quedando en el estante y qué falta reponer?</p></li>
+      <li><h3>Distribuidores</h3><p>¿Qué proveedor falla y cuánto afecta la entrega?</p></li>
+      <li><h3>Pequeños fabricantes</h3><p>¿En qué se va el gasto cuando sube la producción?</p></li>
+    </ul>
+    <p class="nota">Nuestra metodología se construye con un caso piloto en el sector restaurantero. Cada giro necesita sus propios indicadores: no damos por hecho que lo de uno sirve para otro.</p>
+  </div>
 </section>
 
-<section class="alt-bg" id="contacto"><div class="wrap">
-<h2>Agenda tu diagnóstico inicial</h2>
-<p class="lead">Revisamos cómo manejas hoy tu información, te mostramos una demostración y te entregamos una propuesta con alcance, calendario y precio.</p>
-<form id="f" style="margin-top:22px" novalidate>
-<input type="text" id="n" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre">
-<input type="text" id="e" placeholder="Nombre de tu negocio" aria-label="Nombre de tu negocio">
-<select id="g" aria-label="Giro"><option>Restaurante o cafetería</option><option>Comercio minorista</option><option>Distribuidor</option><option>Pequeño fabricante</option><option>Otro</option></select>
-<textarea id="m" rows="3" placeholder="¿Qué te gustaría saber de tu negocio? (opcional)" aria-label="Mensaje"></textarea>
-<div class="small" id="sum"></div>
-<div class="hint" id="h">Escribe tu nombre y el de tu negocio para continuar.</div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn">Enviar por WhatsApp</button><a class="btn alt" id="mail" href="mailto:Hugonator.centeno@icloud.com">Enviar por correo</a></div>
-</form>
-</div></section>
+<section class="verde" id="nosotros">
+  <div class="ancho dos">
+    <div>
+      <h2>Preferimos decirte «falta un dato» que darte un número bonito.</h2>
+      <p class="entrada">Inteligencia Económica nació para que las pequeñas y medianas empresas entiendan su operación con el mismo rigor que una grande.</p>
+    </div>
+    <ul class="prin">
+      <li><h3>Si no se puede calcular, lo decimos</h3><p>Y te explicamos qué falta para lograrlo.</p></li>
+      <li><h3>Que dos cosas pasen juntas no prueba que una cause la otra</h3><p>Separamos lo observado de lo que apenas es hipótesis.</p></li>
+      <li><h3>Tu información es tuya</h3><p>Contrato y acuerdo de confidencialidad, datos separados por empresa y accesos controlados.</p></li>
+      <li><h3>Nunca la usamos como ejemplo</h3><p>No aparece en demostraciones sin tu autorización.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="blanco" id="planes">
+  <div class="ancho">
+    <div class="dos">
+      <h2>Empieza con un tablero y crece a tu ritmo</h2>
+      <p class="entrada">El precio final se define después del diagnóstico. Pesos mexicanos, antes de IVA.</p>
+    </div>
+    <div class="planes" id="planesL"></div>
+    <p class="nota">La mensualidad incluye actualización, monitoreo, revisión de calidad, soporte y una sesión periódica. Licencias, infraestructura y proyectos adicionales se cotizan aparte.</p>
+    <div class="dudas">
+      <h3>Antes de empezar</h3>
+      <div>
+        <details><summary>Mi punto de venta ya tiene reportes</summary><p>Los aprovechamos: es una fuente más. No cambias ningún sistema; cruzamos sus ventas con compras, gastos, nómina e inventario.</p></details>
+        <details><summary>Mis datos están desordenados</summary><p>Es lo normal. Los limpiamos y, si hace falta, empezamos con una etapa de organización.</p></details>
+        <details><summary>¿Cuánto cuesta probar?</summary><p>Arranque Digital tiene $0 de implementación y el primer mes sin costo.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="claro" id="privacidad">
+  <div class="ancho">
+    <div class="dos"><h2>Privacidad, seguridad y continuidad de tus datos</h2><p class="entrada">Tu información empresarial sigue siendo tuya. IE la procesa para prestar el servicio contratado y proteger el acceso de cada empresa.</p></div>
+    <div class="legal-grid">
+      <article><h3>Propiedad y entrega de datos</h3><p>La empresa conserva la titularidad de sus datos y de los archivos que proporciona. Durante la vigencia del servicio puede solicitar una exportación. Al terminar la relación, IE coordinará la entrega de la base de datos de la empresa y su SQL de estructura y consulta, en un formato técnicamente razonable, sujeto a las condiciones del contrato y a la verificación de identidad.</p></article>
+      <article><h3>Si se pausa o deja de pagar</h3><p>Si vence una factura, IE notificará al contacto administrativo y otorgará el plazo de regularización indicado en el contrato. Si continúa el impago, podrá suspenderse temporalmente el acceso al portal, módulos, actualizaciones y soporte. <strong>La suspensión no transfiere la propiedad de los datos ni autoriza a IE a apropiárselos.</strong> La entrega y el periodo de conservación se regirán por el contrato; no se eliminarán datos de forma sorpresiva.</p></article>
+      <article><h3>Seguridad y acceso</h3><p>El acceso se limita por usuario, empresa y rol. Se aplican controles de autenticación, separación lógica entre empresas, registro de actividad y almacenamiento privado. Ningún indicador se publica sin validar su fuente y permisos. La seguridad reduce riesgos, pero ningún sistema conectado a internet puede prometer riesgo cero.</p></article>
+      <article><h3>Uso de información</h3><p>IE no vende datos empresariales ni los usa en demostraciones, publicidad o casos públicos sin autorización expresa. Los datos se utilizan para prestar, mantener y mejorar el servicio contratado y cumplir obligaciones legales aplicables.</p></article>
+      <article><h3>Cookies y medición</h3><p>El portal utiliza almacenamiento estrictamente necesario para recordar preferencias y, si lo autorizas, cookies o identificadores de analítica para medir visitas, navegación y uso general. Puedes aceptar o rechazar la analítica; cambiar tu decisión desde el enlace de preferencias del pie de página.</p></article>
+      <article><h3>Derechos y contacto</h3><p>Para consultar, corregir o solicitar la eliminación de datos personales, o ejercer derechos que correspondan conforme a la legislación aplicable, escribe a <a data-correo></a>. Antes de publicar esta política, IE deberá completar sus datos de responsable, domicilio, plazos de conservación y procedimiento formal en el aviso de privacidad contractual.</p></article>
+    </div>
+    <p class="nota legal-nota">Aviso informativo en desarrollo. La versión contractual y el aviso de privacidad integral prevalecerán y deberán revisarse legalmente antes de comercializar el servicio.</p>
+  </div>
+</section>
+
+<section class="oscuro" id="contacto">
+  <div class="ancho dos">
+    <div>
+      <h2>Cuéntanos qué pregunta de tu empresa no has podido contestar.</h2>
+      <p class="entrada">Revisamos cómo manejas hoy tu información, te mostramos una demostración y te entregamos una propuesta con alcance, calendario y precio.</p>
+      <p class="directo"><a data-correo></a></p>
+    </div>
+    <form class="forma" id="formaContacto" novalidate>
+      <div class="par"><div><label for="cNombre">Tu nombre</label><input type="text" id="cNombre" autocomplete="name" required></div>
+      <div><label for="cEmpresa">Tu empresa</label><input type="text" id="cEmpresa" autocomplete="organization" required></div></div>
+      <div class="par"><div><label for="cGiro">Giro</label><select id="cGiro"><option>Restaurante o cafetería</option><option>Comercio minorista</option><option>Distribuidor</option><option>Pequeño fabricante</option><option>Otro</option></select></div>
+      <div><label for="cPlan">Me interesa</label><select id="cPlan"><option value="">Todavía no sé</option></select></div></div>
+      <div><label for="cPregunta">¿Qué te gustaría saber? <span>Opcional</span></label><textarea id="cPregunta" rows="3"></textarea></div>
+      <p class="aviso" id="cAviso" role="alert"></p>
+      <div class="fila"><button class="btn btn-t" type="submit">Escribir por correo</button></div>
+      <p class="nota">Se abre tu correo con el mensaje listo. Esta página no guarda lo que escribes.</p>
+    </form>
+  </div>
+</section>
 </main>
 
-<footer class="wrap">
-<strong>Hugo Javier Centeno Salazar</strong> · Hugonator.centeno@icloud.com · WhatsApp +52 56 3284 1111<br>
-Precios en pesos mexicanos antes de IVA, sujetos a diagnóstico, alcance, licencias e infraestructura. Esta página es informativa y no constituye una oferta vinculante hasta contar con una cotización formal. Los datos del tablero de la portada son ficticios.
+<section class="wrap portal" id="clientPortal" role="main" aria-labelledby="portalHeading" hidden>
+  <div class="portal-top"><div><p class="small">Portal privado</p><h1 id="portalHeading">Tu empresa</h1></div><button class="btn alt" type="button" id="portalLogout">Cerrar sesión</button></div>
+  <div class="portal-card" id="companyPicker" hidden><h3>Selecciona una empresa</h3><p class="portal-muted">Solo aparecen las empresas autorizadas para tu cuenta.</p><div id="companyChoices"></div></div>
+  <div class="portal-card" id="platformDirectory" hidden><h3>Directorio global de comercios</h3><p class="portal-muted">Empresas registradas en IE. Cada apertura queda asentada en la bitácora de administración.</p><div id="platformCompanyChoices"></div>
+    <section class="admin-analytics" aria-labelledby="adminAnalyticsTitle">
+      <div class="admin-analytics-head"><div><p class="small">ANALÍTICA DEL SITIO</p><h3 id="adminAnalyticsTitle">Actividad de usuarios</h3><p>Solo incluye navegación y acciones generales de quienes aceptaron analítica.</p></div><button type="button" class="btn alt" id="refreshAnalytics">Actualizar</button></div>
+      <div class="admin-analytics-kpis" id="analyticsKpis"><span>Esperando datos…</span></div>
+      <div class="admin-analytics-columns"><div><h4>Páginas más visitadas</h4><ol id="analyticsPages"><li>Sin datos todavía.</li></ol></div><div><h4>Acciones registradas</h4><ul id="analyticsEvents"><li>Sin datos todavía.</li></ul></div></div>
+      <p class="portal-muted" id="analyticsPrivacyNote">Los eventos no incluyen IP, correo, nombre ni contenido de formularios.</p>
+    </section>
+  </div>
+  <div class="portal-card" id="companyHome" hidden>
+    <div class="dash-heading"><div class="company-identity"><span id="companyLogoFallback" class="company-logo-fallback">Logo pendiente</span><img id="companyLogo" class="company-logo" alt="Logotipo de la empresa" hidden><div><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">Espacio privado de la empresa.</p></div></div><div class="dash-actions"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openLibrary">Biblioteca digital</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div></div>
+    <section class="dash-workspace" id="dashboardWorkspace" aria-labelledby="dashTitle">
+      <div class="dash-title-row"><div><p class="small">INTELIGENCIA ECONÓMICA</p><h3 id="dashTitle">Panel de control</h3></div><span class="dash-state" id="dashConnectionState">Pendiente de conexión</span></div>
+      <div class="dash-kpis" aria-label="Indicadores pendientes de conexión">
+        <article class="dash-kpi"><span>Ventas</span><strong>—</strong><small>Esperando conexión</small></article>
+        <article class="dash-kpi"><span>Operaciones</span><strong>—</strong><small>Esperando conexión</small></article>
+        <article class="dash-kpi"><span>Flujo de caja</span><strong>—</strong><small>Esperando conexión</small></article>
+        <article class="dash-kpi"><span>Última actualización</span><strong>—</strong><small>Fuente pendiente</small></article>
+      </div>
+      <div class="dash-chart-grid">
+        <article class="dash-chart-card"><div><span class="small">ACTIVIDAD COMERCIAL</span><h4>Evolución de ventas</h4></div><span class="chart-wait">Pendiente de conexión</span><svg viewBox="0 0 420 112" aria-hidden="true"><path class="chart-grid" d="M8 18H412M8 48H412M8 78H412M8 106H412"/></svg><p>La gráfica aparecerá cuando se conecte y valide la fuente de ventas.</p></article>
+        <article class="dash-chart-card"><div><span class="small">OPERACIÓN</span><h4>Comportamiento operativo</h4></div><span class="chart-wait">Pendiente de conexión</span><svg viewBox="0 0 420 112" aria-hidden="true"><path class="chart-grid" d="M8 18H412M8 48H412M8 78H412M8 106H412"/></svg><p>Indicadores operativos pendientes de integración.</p></article>
+      </div>
+      <div class="dash-notice" id="dashNotice" role="status">Tu acceso está verificado. Los datos de esta empresa están pendientes de conexión, por eso todavía no hay cifras.</div>
+      <div class="dash-navigation">
+        <div class="dash-nav-heading"><div><p class="small">EXPLORA TU EMPRESA</p><h4>¿Qué quieres consultar?</h4></div><span class="dash-nav-hint">Selecciona una sección</span></div>
+        <div class="dash-categories" id="dashCategories" role="tablist" aria-label="Categorías de análisis"></div>
+        <div class="dash-grid" id="dashboardModules" aria-label="Módulos de análisis"></div>
+      </div>
+      <div class="dash-detail" id="dashboardDetail" aria-live="polite">
+        <div class="dash-detail-head"><div><p class="small">TABLERO SELECCIONADO</p><h4 id="dashboardDetailTitle">01 · Ventas</h4></div><span class="dash-state">Pendiente de conexión</span></div>
+        <p id="dashboardDetailText">El tablero de ventas está definido en el piloto analítico. Falta conectar su fuente autorizada al portal.</p>
+        <div class="dash-empty"><span class="dash-empty-icon" aria-hidden="true">◎</span><strong>Pendiente de conexión</strong><span>En cuanto la fuente esté conectada y validada, aquí aparecerán tus gráficas, indicadores y hallazgos.</span></div>
+      </div>
+      <p class="dash-footnote">Cada indicador se publicará únicamente después de validar su fuente, fórmula, periodo y permisos.</p>
+    </section>
+    <section class="library-workspace" id="libraryWorkspace" hidden aria-labelledby="libraryTitle">
+      <div class="library-heading"><div><p class="small">ARCHIVO DIGITAL DE LA EMPRESA</p><h3 id="libraryTitle">Biblioteca digital</h3><p>Reportes, análisis y entregas organizados en un solo lugar.</p></div><button type="button" class="btn alt" id="backToDashboard">Volver al panel</button></div>
+      <div class="library-toolbar"><label for="libraryFilter">Categoría</label><select id="libraryFilter"><option value="">Todos los documentos</option><option value="reporte_semanal">Reportes semanales</option><option value="reporte_mensual">Reportes mensuales</option><option value="analisis">Análisis</option><option value="entregable">Entregables</option><option value="documentacion">Documentación</option><option value="otro">Otros</option></select><span id="libraryCount">Consultando biblioteca…</span></div>
+      <div class="library-upload" id="libraryUploadPanel">
+        <div><strong>Agregar un documento</strong><p>PDF, Excel, CSV, Word o imagen. Máximo 20 MB por archivo.</p></div>
+        <form id="libraryUploadForm"><input id="librarySeriesId" type="hidden" value="">
+          <label for="libraryTitleInput">Nombre del documento</label><input id="libraryTitleInput" name="title" type="text" maxlength="180" required placeholder="Ej. Reporte semanal — Semana 01">
+          <div class="library-form-row"><div><label for="libraryCategoryInput">Categoría</label><select id="libraryCategoryInput" name="category"><option value="reporte_semanal">Reporte semanal</option><option value="reporte_mensual">Reporte mensual</option><option value="analisis">Análisis</option><option value="entregable">Entregable</option><option value="documentacion">Documentación</option><option value="otro">Otro</option></select></div><div><label for="libraryPeriodInput">Periodo (opcional)</label><input id="libraryPeriodInput" name="period_label" type="text" maxlength="80" placeholder="Ej. 16–22 dic 2026"></div></div>
+          <label for="libraryFileInput">Archivo</label><input id="libraryFileInput" name="file" type="file" accept=".pdf,.xlsx,.xls,.csv,.docx,.doc,.png,.jpg,.jpeg,.webp" required>
+          <button class="btn btn-t" type="submit">Guardar en biblioteca</button><p id="libraryUploadStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="library-list" id="libraryDocuments" aria-live="polite"><p class="portal-muted">Cargando documentos…</p></div>
+    </section>
+  </div>
+  <div class="portal-card" id="settingsCard" hidden><h3>Personaliza tu espacio</h3><p class="portal-muted">Tu identidad visual se guarda para esta empresa y la verán sus usuarios autorizados.</p>
+    <p id="brandingPermissionNotice" class="portal-muted" hidden>La personalización visual está disponible para el propietario y los administradores de esta empresa.</p><form id="brandingForm" novalidate>
+      <label for="brandLogo">Logotipo de tu empresa</label><input id="brandLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <div class="brand-preview"><img id="brandLogoPreview" alt="Vista previa del logotipo" hidden><span id="brandLogoEmpty">Selecciona un logo PNG, JPG, WEBP o SVG (máximo 600 KB).</span><button type="button" id="removeBrandLogo" class="btn alt">Quitar logo</button></div>
+      <label for="glassColor">Color del cristal</label><div class="brand-color-row"><input id="glassColor" type="color" value="#78b9d0"><span id="glassColorValue">#78B9D0</span></div>
+      <div class="fila"><button class="btn btn-t" type="submit">Guardar personalización</button></div><p id="brandingStatus" class="login-status" role="status" aria-live="polite"></p>
+    </form>
+    <hr class="settings-separator">
+    <h3>Seguridad de la cuenta</h3><p class="portal-muted">Cambia tu contraseña. Por seguridad, necesitamos validar la contraseña actual.</p><form id="changePasswordForm" novalidate><label for="currentPassword">Contraseña actual</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirmar nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><p class="small">Usa al menos 12 caracteres. Recomendado: una frase larga y única que no uses en otros servicios.</p><div class="fila"><button class="btn btn-t" type="submit">Guardar contraseña</button><button class="btn alt" type="button" id="closeSettings">Volver</button></div><p id="passwordStatus" class="login-status" role="status" aria-live="polite"></p></form></div>
+  <p id="portalStatus" role="status" aria-live="polite"></p>
+</section>
+
+<div class="login-layer" id="loginLayer" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+  <div class="login-card">
+    <button class="login-close" type="button" id="closeLogin" aria-label="Cerrar">×</button>
+    <img class="login-logo" src="./assets/img/ie-logo-oscuro.png" width="1208" height="256" alt="Inteligencia Económica">
+    <h2 id="loginTitle">Acceso a tu empresa</h2>
+    <p>Usa las credenciales que te dio el administrador de tu empresa. Nunca compartas tu contraseña.</p>
+    <form id="loginPreview" novalidate>
+      <label for="loginUser">Correo o usuario</label>
+      <input id="loginUser" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="loginPassword">Contraseña</label>
+      <input id="loginPassword" name="password" type="password" autocomplete="current-password">
+      <button class="btn btn-t login-submit" type="submit">Continuar</button>
+      <button type="button" class="login-link" id="showForgotPassword">¿Olvidaste tu contraseña?</button>
+      <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
+      <p class="login-espera" id="loginEspera" role="status" hidden>El servidor está tardando más de lo normal. Seguimos intentando; no cierres esta ventana.</p>
+    </form>
+    <form id="forgotPasswordForm" class="login-secondary-form" hidden novalidate>
+      <h3>Recuperar contraseña</h3><p>Escribe el correo de tu cuenta. Si está registrado, recibirás un enlace para crear una contraseña nueva.</p>
+      <label for="forgotEmail">Correo electrónico</label><input id="forgotEmail" type="email" autocomplete="email" required>
+      <button class="btn btn-t login-submit" type="submit">Enviar enlace de recuperación</button>
+      <button type="button" class="login-link" id="backToLogin">Volver al inicio de sesión</button>
+      <p class="login-status" id="forgotStatus" role="status" aria-live="polite"></p>
+    </form>
+    <form id="resetPasswordForm" class="login-secondary-form" hidden novalidate>
+      <h3>Crear contraseña nueva</h3><p>Elige una contraseña de al menos 12 caracteres.</p>
+      <label for="resetNewPassword">Nueva contraseña</label><input id="resetNewPassword" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="resetConfirmPassword">Confirmar contraseña</label><input id="resetConfirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn btn-t login-submit" type="submit">Guardar contraseña</button>
+      <p class="login-status" id="resetStatus" role="status" aria-live="polite"></p>
+    </form>
+    <p class="small">Solo verás las empresas y los módulos autorizados para tu perfil.</p>
+  </div>
+</div>
+
+<footer class="pie oscuro">
+  <div class="ancho">
+    <div class="pie-a">
+      <div><img src="./assets/img/ie-logo-blanco.png" width="1208" height="256" alt="Inteligencia Económica" loading="lazy"><p>Los datos de tu empresa, convertidos en decisiones.</p></div>
+      <nav aria-label="Secundaria">
+        <a href="#que-hacemos">Qué hacemos</a><a href="#soluciones">Soluciones</a><a href="#como-funciona">Cómo funciona</a><a href="#plataforma">Plataforma</a><a href="#planes">Planes</a><a href="#nosotros">Nosotros</a><a href="#privacidad">Privacidad y seguridad</a><a href="#contacto">Contacto</a><button type="button" data-login>Iniciar sesión</button>
+      </nav>
+      <p class="directo"><a data-correo></a></p>
+    </div>
+    <p class="legal"><a href="#privacidad">Privacidad y seguridad</a> · <button type="button" id="cookiePreferences">Preferencias de cookies</button></p>
+    <p class="legal">Precios en pesos mexicanos antes de IVA, sujetos a diagnóstico, alcance, licencias e infraestructura. Esta página es informativa y no constituye una oferta vinculante hasta contar con una cotización formal. Los datos de los ejemplos son ficticios.</p>
+  </div>
 </footer>
 
-<script>
-(function(){
-var $=function(i){return document.getElementById(i)};
-/* ---- Hero interactivo ---- */
-var S=[["ventas","Ventas"],["inventario","Inventario"],["compras","Compras"],["gastos","Gastos"],["nomina","Nómina"]];
-var V=[62,70,66,78,85,91],G=[48,52,50,58,60,63];
-var on={};
-var msgs={ventas:"Ventas conectadas: ya ves tu evolución mensual de ingresos.",inventario:"Inventario conectado: detectamos 3 productos por reponer (ejemplo).",compras:"Compras conectadas: ves proveedores, partidas e incidencias.",gastos:"Gastos conectados: tu estructura de costos queda clasificada.",nomina:"Nómina conectada: ahora tu operación completa está en el tablero."};
-var last="";
-function chips(){var h="";S.forEach(function(s){h+='<button type="button" class="chip" aria-pressed="'+(!!on[s[0]])+'" data-s="'+s[0]+'">'+s[1]+'</button>'});$("sources").innerHTML=h}
-function kp(l,v,off){return '<div class="kpi'+(off?' off':'')+'"><span>'+l+'</span><b>'+v+'</b></div>'}
-function render(){
- chips();
- var v=on.ventas,g=on.gastos;
- var b="";for(var i=0;i<6;i++){b+='<div class="col"><div class="bar v'+(v?' on':'')+'" style="height:'+(v?V[i]:4)+'%"></div><div class="bar g'+(g?' on':'')+'" style="height:'+(g?G[i]:4)+'%"></div></div>'}
- $("bars").innerHTML=b;
- var falta=[];["ventas","compras","gastos","nomina"].forEach(function(k){if(!on[k])falta.push(k)});
- var k=kp("Ventas de noviembre",v?"$91 mil":"Sin conectar",!v)+kp("Gastos de noviembre",g?"$63 mil":"Sin conectar",!g)+
- (falta.length?kp("Utilidad","Faltan datos",true):kp("Utilidad","Lista para calcular",false));
- $("kpis").innerHTML=k;
- var n=msgs[last]||"Toca una fuente para conectarla.";
- if(falta.length&&Object.keys(on).some(function(x){return on[x]})){n+=" Para calcular utilidad aún faltan: "+falta.join(", ")+". Si no alcanzan los datos, no inventamos el número."}
- else if(!falta.length){n+=" Con ventas, compras, gastos y nómina ya se puede calcular utilidad con reglas claras."}
- $("note").textContent=n;
-}
-$("sources").addEventListener("click",function(e){var t=e.target.closest("[data-s]");if(!t)return;var s=t.dataset.s;on[s]=!on[s];last=on[s]?s:last;render()});
-render();
-
-/* ---- Preguntas -> dashboards ---- */
-var Q=[["¿Cuánto vendemos realmente?","Desempeño comercial"],["¿Qué productos dejan más ingresos?","Desempeño comercial"],["¿Cuáles son nuestros principales gastos?","Gastos y costos"],["¿Qué tenemos que reponer?","Abastecimiento"],["¿Qué proveedores nos dan problemas?","Abastecimiento"],["¿Cómo evoluciona el negocio mes a mes?","Flujo de caja"],["¿Generamos utilidades o solo movemos efectivo?","Rentabilidad"]];
-var D=["Desempeño comercial","Flujo de caja","Abastecimiento","Gastos y costos","Rentabilidad"];
-var qs={},dsel={};
-function qh(){var h="";Q.forEach(function(q,i){h+='<button type="button" class="chip" aria-pressed="'+(!!qs[i])+'" data-q="'+i+'">'+q[0]+'</button>'});$("qs").innerHTML=h}
-function dh(){var h="";D.forEach(function(d){h+='<button type="button" class="chip" aria-pressed="'+(!!dsel[d])+'" data-d="'+d+'">'+d+'</button>'});$("dbs").innerHTML=h}
-function derived(){var o={};Object.keys(qs).forEach(function(i){if(qs[i])o[Q[i][1]]=1});Object.keys(dsel).forEach(function(d){if(dsel[d])o[d]=1});return Object.keys(o)}
-function pk(){
- var s=+$("src").value,d=derived().length,suc=$("suc").checked,adv=$("adv").checked;
- return (suc||adv||s>5||d>4)?3:(s>2||d>2)?2:(s>1||d>1)?1:0;
-}
-var P=[
-{n:"Arranque Digital",i:"$0 de implementación",m:"Mensualidad $990 · primer mes sin costo",l:["Diagnóstico de calidad de tus datos","1 dashboard comercial validado","Capacitación básica"]},
-{n:"Control Empresarial",i:"$19,900–$29,900",m:"Mensualidad $2,500–$3,500",l:["Hasta 2 fuentes y 2 dashboards","Limpieza inicial y capacitación básica","Soporte mensual limitado"]},
-{n:"Inteligencia Empresarial",i:"$35,000–$55,000",m:"Mensualidad $5,000–$8,000",l:["Hasta 5 fuentes y 4 dashboards","Base de datos centralizada y validaciones","Actualizaciones automáticas cuando las fuentes lo permitan","Seguimiento mensual"]},
-{n:"Inteligencia Avanzada",i:"$70,000–$130,000+",m:"Mensualidad $10,000–$18,000",l:["Sucursales, más fuentes e integraciones especializadas","Modelos de rentabilidad y permisos por perfil","Indicadores personalizados"]}];
-function calc(){
- var s=+$("src").value,x=derived(),p=pk();
- $("srcv").textContent=s;$("dbv").textContent=x.length;
- $("dblist").textContent=x.length?x.join(", "):"Marca preguntas arriba o elige aquí.";
- $("rn").textContent=P[p].n;$("ri").textContent=P[p].i;$("rm").textContent=P[p].m;
- $("rl").innerHTML=P[p].l.map(function(t){return "<li>"+t+"</li>"}).join("");
- document.querySelectorAll(".pk").forEach(function(c){c.classList.toggle("hl",+c.dataset.p===p)});
- var q=Object.keys(qs).filter(function(i){return qs[i]}).length;
- $("qnote").textContent=q?("Con esas "+q+" pregunta"+(q>1?"s":"")+" necesitarías: "+derived().join(", ")+". Lo revisamos contigo en el diagnóstico."):"Elige una o varias para ver qué tablero las responde.";
- var t="Mi configuración: "+s+" fuente(s), "+x.length+" dashboard(s)"+(x.length?" ("+x.join(", ")+")":"")+($("suc").checked?", varias sucursales":"")+($("adv").checked?", requerimientos avanzados":"")+". Paquete sugerido: "+P[p].n+".";
- $("sum").textContent=t;return t;
-}
-$("qs").addEventListener("click",function(e){var t=e.target.closest("[data-q]");if(!t)return;qs[t.dataset.q]=!qs[t.dataset.q];qh();dh();calc()});
-$("dbs").addEventListener("click",function(e){var t=e.target.closest("[data-d]");if(!t)return;dsel[t.dataset.d]=!dsel[t.dataset.d];dh();calc()});
-["src","suc","adv"].forEach(function(i){$(i).addEventListener("input",calc)});
-qh();dh();calc();
-
-/* ---- Contacto ---- */
-function body(){return "Hola, soy "+$("n").value.trim()+" de "+$("e").value.trim()+" ("+$("g").value+"). Quiero agendar un diagnóstico inicial. "+calc()+($("m").value.trim()?" Me gustaría saber: "+$("m").value.trim():"")}
-$("f").addEventListener("input",function(){$("mail").href="mailto:Hugonator.centeno@icloud.com?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(body())});
-$("f").addEventListener("submit",function(e){e.preventDefault();
- if(!$("n").value.trim()||!$("e").value.trim()){$("h").style.display="block";return}
- $("h").style.display="none";
- window.open("https://wa.me/525632841111?text="+encodeURIComponent(body()),"_blank","noopener");
-});
-})();
-</script>
+<div class="cookie-consent" id="cookieConsent" role="dialog" aria-label="Preferencias de cookies" hidden>
+  <div><strong>Tu privacidad importa</strong><p>Usamos almacenamiento necesario para el funcionamiento. La analítica opcional solo se activa si la aceptas. Puedes cambiar tu decisión cuando quieras.</p></div>
+  <div class="cookie-actions"><button type="button" class="btn btn-l" id="rejectCookies">Rechazar analítica</button><button type="button" class="btn btn-t" id="acceptCookies">Aceptar analítica</button></div>
+</div>
+<script src="./config.js"></script>
+<script src="./assets/js/portal.js?v=20261224-estable-1"></script>
+<script src="./assets/js/sitio-config.js"></script>
+<script src="./assets/js/hero.js"></script>
+<script src="./assets/js/sitio.js?v=20261224-estable-1"></script>
 </body>
 </html>
