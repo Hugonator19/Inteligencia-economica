@@ -253,6 +253,35 @@ function renderLibraryDocuments(){
   var meta=document.createElement("p");meta.textContent=(doc.period_label?doc.period_label+" · ":"")+"Versión "+doc.version+" · "+formatFileSize(doc.size_bytes)+" · "+new Date(doc.created_at).toLocaleDateString("es-MX");
   var sub=document.createElement("small");sub.textContent=doc.original_filename+" · "+doc.uploaded_by_name;
   info.appendChild(title);info.appendChild(meta);info.appendChild(sub);
+  var actions=document.createElement("div");actions.className="library-document-actions";
+  var historyButton=document.createElement("button");historyButton.type="button";historyButton.className="btn alt";historyButton.textContent="Historial";
+  historyButton.addEventListener("click",async function(){
+   var historyBox=card.nextElementSibling;
+   if(historyBox&&historyBox.classList.contains("library-history")){historyBox.remove();return;}
+   historyButton.disabled=true;
+   try{
+    var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/history",{headers:{Authorization:"Bearer "+accessToken}});
+    var payload=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(payload.detail||"No se pudo consultar el historial.");
+    var box=document.createElement("div");box.className="library-history";
+    (payload.versions||[]).forEach(function(version){
+     var line=document.createElement("p");line.textContent="Versión "+version.version+" · "+new Date(version.created_at).toLocaleString("es-MX")+" · "+version.original_filename;box.appendChild(line);
+    });
+    card.insertAdjacentElement("afterend",box);
+   }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo consultar el historial.";}
+   finally{historyButton.disabled=false;}
+  });
+  actions.appendChild(historyButton);
+  if(!$("libraryUploadPanel").hidden){
+   var versionButton=document.createElement("button");versionButton.type="button";versionButton.className="btn alt";versionButton.textContent="Nueva versión";
+   versionButton.addEventListener("click",function(){
+    $("librarySeriesId").value=doc.series_id;$("libraryTitleInput").value=doc.title;
+    $("libraryCategoryInput").value=doc.category;$("libraryPeriodInput").value=doc.period_label||"";
+    $("libraryFileInput").focus();$("libraryUploadStatus").textContent="Selecciona el archivo actualizado para crear la siguiente versión.";
+    $("libraryUploadForm").scrollIntoView({behavior:"smooth",block:"center"});
+   });
+   actions.appendChild(versionButton);
+  }
   var download=document.createElement("button");download.type="button";download.className="btn alt";download.textContent="Descargar";
   download.addEventListener("click",async function(){
    download.disabled=true;download.textContent="Preparando…";
@@ -264,7 +293,7 @@ function renderLibraryDocuments(){
    }catch(error){$("libraryUploadStatus").textContent=error.message||"Error al descargar.";}
    finally{download.disabled=false;download.textContent="Descargar";}
   });
-  card.appendChild(icon);card.appendChild(info);card.appendChild(download);host.appendChild(card);
+  actions.appendChild(download);card.appendChild(icon);card.appendChild(info);card.appendChild(actions);host.appendChild(card);
  });
 }
 async function loadLibrary(){
@@ -292,6 +321,7 @@ $("libraryUploadForm").addEventListener("submit",async function(e){
  form.append("file",file);form.append("title",$("libraryTitleInput").value.trim());
  form.append("category",$("libraryCategoryInput").value);
  form.append("period_label",$("libraryPeriodInput").value.trim());
+ if($("librarySeriesId").value)form.append("series_id",$("librarySeriesId").value);
  $("libraryUploadStatus").textContent="Guardando documento de forma privada…";
  try{
   var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents",{
@@ -299,7 +329,7 @@ $("libraryUploadForm").addEventListener("submit",async function(e){
   });
   var payload=await response.json().catch(function(){return {};});
   if(!response.ok)throw new Error(payload.detail||"No se pudo guardar el documento.");
-  $("libraryUploadForm").reset();$("libraryUploadStatus").textContent="Documento guardado en la biblioteca.";
+  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryUploadStatus").textContent="Documento guardado en la biblioteca.";
   await loadLibrary();
  }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo guardar el documento.";}
 });
