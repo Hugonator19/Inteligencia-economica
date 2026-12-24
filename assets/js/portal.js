@@ -16,6 +16,7 @@ var authorizedCompanies=[];
 var platformCompanies=[];
 var isPlatformAdmin=false;
 var selectedCompanyId=null;
+var libraryDocuments=[];
 var selectedDashboard="ventas";
 var dashboardCatalog=[
  {id:"tomografia",code:"00",group:"Visión general",name:"Tomografía · Diagnóstico 360°",status:"En desarrollo",description:"Vista integral de la empresa: actividad comercial, operación, finanzas, recursos, desempeño y riesgos. Reúne las lecturas de los demás módulos en una radiografía ejecutiva.",items:["Resumen ejecutivo de la empresa","Indicadores clave y evolución histórica","Relación entre áreas y detección de señales","Estado de calidad y cobertura de los datos"]},
@@ -44,9 +45,9 @@ function applyBranding(branding){
  $("glassColor").value=color;
  $("glassColorValue").textContent=color.toUpperCase();
  var logo=(branding&&branding.logo_data_url)||"";
- var img=$("companyLogo"),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty");
- if(logo){img.src=logo;img.hidden=false;preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;}
- else{img.removeAttribute("src");img.hidden=true;preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;}
+ var img=$("companyLogo"),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty"),fallback=$("companyLogoFallback");
+ if(logo){img.src=logo;img.hidden=false;preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;if(fallback)fallback.hidden=true;}
+ else{img.removeAttribute("src");img.hidden=true;preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;if(fallback)fallback.hidden=false;}
 }
 async function loadBranding(tenantId){
  try{
@@ -56,35 +57,37 @@ async function loadBranding(tenantId){
  }catch(error){applyBranding({glass_color:"#78B9D0",logo_data_url:null});}
 }
 function renderDashboardWorkspace(){
- var host=$("dashboardModules");if(!host)return;
- host.textContent="";
+ var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
+ host.textContent="";tabs.textContent="";
+ var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
  var groups=[];
  dashboardCatalog.forEach(function(module){if(groups.indexOf(module.group)<0)groups.push(module.group)});
  groups.forEach(function(groupName){
-  var heading=document.createElement("h5");heading.className="dash-group-title";heading.textContent=groupName;host.appendChild(heading);
-  dashboardCatalog.filter(function(module){return module.group===groupName}).forEach(function(module){
-   var button=document.createElement("button");button.type="button";button.className="dash-module";
-   button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
-   var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
-   var name=document.createElement("strong");name.textContent=module.name;
-   var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.status;
-   button.appendChild(code);button.appendChild(name);button.appendChild(status);
-   button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace()});
-   host.appendChild(button);
-  });
+  var tab=document.createElement("button");tab.type="button";tab.className="dash-category";
+  tab.setAttribute("role","tab");tab.setAttribute("aria-selected",groupName===selected.group?"true":"false");
+  tab.textContent=groupName;tab.addEventListener("click",function(){
+   var first=dashboardCatalog.find(function(item){return item.group===groupName});
+   if(first){selectedDashboard=first.id;renderDashboardWorkspace();}
+  });tabs.appendChild(tab);
  });
- var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
+ dashboardCatalog.filter(function(module){return module.group===selected.group}).forEach(function(module){
+  var button=document.createElement("button");button.type="button";button.className="dash-module";
+  button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
+  var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
+  var name=document.createElement("strong");name.textContent=module.name;
+  var status=document.createElement("small");status.className="dash-module-status";status.textContent="Base de datos: Cargando";
+  button.appendChild(code);button.appendChild(name);button.appendChild(status);
+  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();});
+  host.appendChild(button);
+ });
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
  $("dashboardDetailText").textContent=selected.description;
- var detail=$("dashboardDetail");
- var list=detail.querySelector(".dash-detail-list");
- if(!list){list=document.createElement("ul");list.className="dash-detail-list";$("dashboardDetailText").insertAdjacentElement("afterend",list)}
+ var list=$("dashboardDetail").querySelector(".dash-detail-list");
+ if(!list){list=document.createElement("ul");list.className="dash-detail-list";$("dashboardDetailText").insertAdjacentElement("afterend",list);}
  list.textContent="";
- selected.items.forEach(function(item){var li=document.createElement("li");li.textContent=item;list.appendChild(li)});
- var empty=detail.querySelector(".dash-empty");
- if(empty){var strong=empty.querySelector("strong");var span=empty.querySelector("span:last-child");if(strong)strong.textContent=selected.status;if(span)span.textContent="Este módulo aparece en el catálogo del producto. Sus resultados se habilitarán cuando estén conectadas y validadas las fuentes, reglas y permisos correspondientes."}
+ selected.items.forEach(function(item){var li=document.createElement("li");li.textContent=item;list.appendChild(li);});
 }
-$("exploreModules").addEventListener("click",function(){$("dashboardModules").scrollIntoView({behavior:"smooth",block:"start"});});
+
 $("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
 $("brandLogo").addEventListener("change",function(){
  var file=this.files&&this.files[0];if(!file)return;
@@ -180,6 +183,7 @@ async function openPlatformCompany(company){
   if(!response.ok)throw new Error(payload.detail||"No fue posible registrar el acceso.");
   selectedCompanyId=payload.id;
   $("brandingForm").hidden=false;$("brandingPermissionNotice").hidden=true;
+  $("libraryUploadPanel").hidden=false;
   await loadBranding(selectedCompanyId);
   $("platformDirectory").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Contexto de empresa";
@@ -213,6 +217,7 @@ async function openCompany(companyId){
   var company=await response.json();
   selectedCompanyId=company.id;
   var canBrand=["owner","admin"].includes(company.role);$("brandingForm").hidden=!canBrand;$("brandingPermissionNotice").hidden=canBrand;
+  $("libraryUploadPanel").hidden=!canBrand;
   await loadBranding(selectedCompanyId);
   $("companyPicker").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Panel de empresa";
@@ -224,6 +229,129 @@ async function openCompany(companyId){
   portalStatus("");
  }catch(error){portalStatus(error.message||"Error al consultar la empresa.",true)}
 }
+
+function formatFileSize(bytes){
+ if(bytes<1024)return bytes+" B";
+ if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+ return (bytes/1024/1024).toFixed(1)+" MB";
+}
+function renderLibraryDocuments(){
+ var host=$("libraryDocuments");host.textContent="";
+ var filter=$("libraryFilter").value;
+ var docs=libraryDocuments.filter(function(doc){return !filter||doc.category===filter;});
+ $("libraryCount").textContent=docs.length+" documento(s)";
+ if(!docs.length){
+  var empty=document.createElement("div");empty.className="library-empty";
+  empty.innerHTML="<strong>Tu biblioteca está lista</strong><span>Aquí aparecerán tus reportes semanales, análisis y entregables cuando se carguen.</span>";
+  host.appendChild(empty);return;
+ }
+ docs.forEach(function(doc){
+  var card=document.createElement("article");card.className="library-document";
+  var icon=document.createElement("span");icon.className="library-file-icon";icon.textContent=doc.content_type==="application/pdf"?"PDF":"DOC";
+  var info=document.createElement("div");info.className="library-document-info";
+  var title=document.createElement("strong");title.textContent=doc.title;
+  var meta=document.createElement("p");meta.textContent=(doc.period_label?doc.period_label+" · ":"")+"Versión "+doc.version+" · "+formatFileSize(doc.size_bytes)+" · "+new Date(doc.created_at).toLocaleDateString("es-MX");
+  var sub=document.createElement("small");sub.textContent=doc.original_filename+" · "+doc.uploaded_by_name;
+  info.appendChild(title);info.appendChild(meta);info.appendChild(sub);
+  var actions=document.createElement("div");actions.className="library-document-actions";
+  var historyButton=document.createElement("button");historyButton.type="button";historyButton.className="btn alt";historyButton.textContent="Historial";
+  historyButton.addEventListener("click",async function(){
+   var historyBox=card.nextElementSibling;
+   if(historyBox&&historyBox.classList.contains("library-history")){historyBox.remove();return;}
+   historyButton.disabled=true;
+   try{
+    var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/history",{headers:{Authorization:"Bearer "+accessToken}});
+    var payload=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(payload.detail||"No se pudo consultar el historial.");
+    var box=document.createElement("div");box.className="library-history";
+    (payload.versions||[]).forEach(function(version){
+     var line=document.createElement("p");line.textContent="Versión "+version.version+" · "+new Date(version.created_at).toLocaleString("es-MX")+" · "+version.original_filename;box.appendChild(line);
+    });
+    card.insertAdjacentElement("afterend",box);
+   }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo consultar el historial.";}
+   finally{historyButton.disabled=false;}
+  });
+  actions.appendChild(historyButton);
+  if(!$("libraryUploadPanel").hidden){
+   var activityButton=document.createElement("button");activityButton.type="button";activityButton.className="btn alt";activityButton.textContent="Actividad";
+   activityButton.addEventListener("click",async function(){
+    var activityBox=card.nextElementSibling;
+    if(activityBox&&activityBox.classList.contains("library-history")){activityBox.remove();return;}
+    activityButton.disabled=true;
+    try{
+     var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/activity",{headers:{Authorization:"Bearer "+accessToken}});
+     var payload=await response.json().catch(function(){return {};});
+     if(!response.ok)throw new Error(payload.detail||"No se pudo consultar la actividad.");
+     var box=document.createElement("div");box.className="library-history";
+     (payload.events||[]).forEach(function(event){
+      var line=document.createElement("p");line.textContent=(event.action==="upload"?"Cargó":"Descargó")+" · "+event.user+" · "+new Date(event.created_at).toLocaleString("es-MX");box.appendChild(line);
+     });
+     if(!box.childNodes.length){var none=document.createElement("p");none.textContent="Sin actividad registrada.";box.appendChild(none);}
+     card.insertAdjacentElement("afterend",box);
+    }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo consultar la actividad.";}
+    finally{activityButton.disabled=false;}
+   });
+   actions.appendChild(activityButton);
+   var versionButton=document.createElement("button");versionButton.type="button";versionButton.className="btn alt";versionButton.textContent="Nueva versión";
+   versionButton.addEventListener("click",function(){
+    $("librarySeriesId").value=doc.series_id;$("libraryTitleInput").value=doc.title;
+    $("libraryCategoryInput").value=doc.category;$("libraryPeriodInput").value=doc.period_label||"";
+    $("libraryFileInput").focus();$("libraryUploadStatus").textContent="Selecciona el archivo actualizado para crear la siguiente versión.";
+    $("libraryUploadForm").scrollIntoView({behavior:"smooth",block:"center"});
+   });
+   actions.appendChild(versionButton);
+  }
+  var download=document.createElement("button");download.type="button";download.className="btn alt";download.textContent="Descargar";
+  download.addEventListener("click",async function(){
+   download.disabled=true;download.textContent="Preparando…";
+   try{
+    var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
+    var payload=await response.json().catch(function(){return {};});
+    if(!response.ok)throw new Error(payload.detail||"No se pudo preparar la descarga.");
+    var link=document.createElement("a");link.href=payload.download_url;link.target="_blank";link.rel="noopener";link.download=payload.filename;document.body.appendChild(link);link.click();link.remove();
+   }catch(error){$("libraryUploadStatus").textContent=error.message||"Error al descargar.";}
+   finally{download.disabled=false;download.textContent="Descargar";}
+  });
+  actions.appendChild(download);card.appendChild(icon);card.appendChild(info);card.appendChild(actions);host.appendChild(card);
+ });
+}
+async function loadLibrary(){
+ if(!selectedCompanyId)return;
+ $("libraryCount").textContent="Consultando biblioteca…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents",{headers:{Authorization:"Bearer "+accessToken}});
+  var payload=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error(payload.detail||"No se pudo consultar la biblioteca.");
+  libraryDocuments=payload.documents||[];renderLibraryDocuments();
+ }catch(error){$("libraryDocuments").textContent=error.message||"No se pudo cargar la biblioteca.";$("libraryCount").textContent="Sin conexión";}
+}
+$("openLibrary").addEventListener("click",function(){
+ $("dashboardWorkspace").hidden=true;$("libraryWorkspace").hidden=false;$("libraryUploadStatus").textContent="";loadLibrary();
+});
+$("backToDashboard").addEventListener("click",function(){
+ $("libraryWorkspace").hidden=true;$("dashboardWorkspace").hidden=false;
+});
+$("libraryFilter").addEventListener("change",renderLibraryDocuments);
+$("libraryUploadForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var file=$("libraryFileInput").files&&$("libraryFileInput").files[0];
+ if(!file){$("libraryUploadStatus").textContent="Selecciona un archivo.";return;}
+ var form=new FormData();
+ form.append("file",file);form.append("title",$("libraryTitleInput").value.trim());
+ form.append("category",$("libraryCategoryInput").value);
+ form.append("period_label",$("libraryPeriodInput").value.trim());
+ if($("librarySeriesId").value)form.append("series_id",$("librarySeriesId").value);
+ $("libraryUploadStatus").textContent="Guardando documento de forma privada…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents",{
+   method:"POST",headers:{Authorization:"Bearer "+accessToken},body:form
+  });
+  var payload=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error(payload.detail||"No se pudo guardar el documento.");
+  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryUploadStatus").textContent="Documento guardado en la biblioteca.";
+  await loadLibrary();
+ }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo guardar el documento.";}
+});
 $("changeCompany").addEventListener("click",function(){
  if(isPlatformAdmin){renderPlatformCompanies()}else{renderCompanyChoices()}
 });
