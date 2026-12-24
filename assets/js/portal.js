@@ -180,6 +180,7 @@ async function openPlatformCompany(company){
   var payload=await response.json().catch(function(){return {}});
   if(!response.ok)throw new Error(payload.detail||"No fue posible registrar el acceso.");
   selectedCompanyId=payload.id;
+  $("brandingForm").hidden=false;$("brandingPermissionNotice").hidden=true;
   await loadBranding(selectedCompanyId);
   $("platformDirectory").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Contexto de empresa";
@@ -212,6 +213,7 @@ async function openCompany(companyId){
   if(!response.ok){if(response.status===404)throw new Error("No tienes acceso a esa empresa.");throw new Error("No se pudo verificar la empresa (HTTP "+response.status+").")}
   var company=await response.json();
   selectedCompanyId=company.id;
+  var canBrand=["owner","admin"].includes(company.role);$("brandingForm").hidden=!canBrand;$("brandingPermissionNotice").hidden=canBrand;
   await loadBranding(selectedCompanyId);
   $("companyPicker").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Panel de empresa";
