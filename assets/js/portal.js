@@ -273,6 +273,25 @@ function renderLibraryDocuments(){
   });
   actions.appendChild(historyButton);
   if(!$("libraryUploadPanel").hidden){
+   var activityButton=document.createElement("button");activityButton.type="button";activityButton.className="btn alt";activityButton.textContent="Actividad";
+   activityButton.addEventListener("click",async function(){
+    var activityBox=card.nextElementSibling;
+    if(activityBox&&activityBox.classList.contains("library-history")){activityBox.remove();return;}
+    activityButton.disabled=true;
+    try{
+     var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/activity",{headers:{Authorization:"Bearer "+accessToken}});
+     var payload=await response.json().catch(function(){return {};});
+     if(!response.ok)throw new Error(payload.detail||"No se pudo consultar la actividad.");
+     var box=document.createElement("div");box.className="library-history";
+     (payload.events||[]).forEach(function(event){
+      var line=document.createElement("p");line.textContent=(event.action==="upload"?"Cargó":"Descargó")+" · "+event.user+" · "+new Date(event.created_at).toLocaleString("es-MX");box.appendChild(line);
+     });
+     if(!box.childNodes.length){var none=document.createElement("p");none.textContent="Sin actividad registrada.";box.appendChild(none);}
+     card.insertAdjacentElement("afterend",box);
+    }catch(error){$("libraryUploadStatus").textContent=error.message||"No se pudo consultar la actividad.";}
+    finally{activityButton.disabled=false;}
+   });
+   actions.appendChild(activityButton);
    var versionButton=document.createElement("button");versionButton.type="button";versionButton.className="btn alt";versionButton.textContent="Nueva versión";
    versionButton.addEventListener("click",function(){
     $("librarySeriesId").value=doc.series_id;$("libraryTitleInput").value=doc.title;
