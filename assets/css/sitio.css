@@ -224,7 +224,7 @@ details p{padding:0 40px 20px 0;color:var(--mute);max-width:65ch}
 .clientes-kicker{display:block;color:#9ebbc7;font-size:.7rem;font-weight:700;letter-spacing:.19em;text-transform:uppercase;margin-bottom:8px}
 .clientes-cab h2{font-size:clamp(1.25rem,2.2vw,1.7rem);font-weight:500;letter-spacing:-.035em;color:#f0f6f8;margin:0}
 .clientes-viewport{overflow:hidden;width:100%;padding:14px 0 22px}
-.clientes-track{width:max-content;display:flex;align-items:center;gap:24px;padding:0 24px;animation:clientes-desplazamiento 24s linear infinite;will-change:transform}
+.clientes-track{width:100%;display:flex;align-items:center;justify-content:center;gap:24px;padding:0 24px;animation:none;will-change:auto}
 .cliente-chip{
  min-width:340px;min-height:112px;padding:18px 28px;display:flex;align-items:center;gap:8px;flex-direction:column;justify-content:center;
  border:1px solid rgba(214,235,243,.17);border-radius:18px;
@@ -245,7 +245,7 @@ details p{padding:0 40px 20px 0;color:var(--mute);max-width:65ch}
 .cliente-nombre{font-size:1.13rem;line-height:1.2;font-weight:650;letter-spacing:-.025em;color:#f4f8fa;text-align:center}
 .cliente-giro{font-size:.78rem;color:#b4c8d0;letter-spacing:.025em}
 @keyframes clientes-desplazamiento{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.clientes-viewport:hover .clientes-track{animation-play-state:paused}
+.clientes-viewport:hover .clientes-track{animation:none}
 @media(max-width:600px){
  .clientes-franja{padding:32px 0 34px}
  .cliente-chip{min-width:280px;min-height:102px;padding:16px 20px}
