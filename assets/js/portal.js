@@ -37,6 +37,24 @@ var dashboardCatalog=[
  {id:"reportes",code:"15",group:"Entregables",name:"Reportes ejecutivos",status:"En desarrollo",description:"Reportes periódicos que sintetizan actividad, indicadores, calidad de datos y descubrimientos accionables, manteniendo evidencia y trazabilidad.",items:["Radiografía semanal del negocio","Reportes mensuales e históricos","De 1 a 3 descubrimientos con evidencia","Acciones sugeridas y seguimiento","Exportación y trazabilidad de versiones"]},
  {id:"calidad",code:"16",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Motor en construcción",description:"Controles para conocer qué tan confiable es cada fuente e indicador antes de utilizarlo en una decisión.",items:["Cobertura, duplicados y registros faltantes","Validaciones de consistencia y conciliación","Origen de cada dato e indicador","Historial de cambios y versiones","Indicadores bloqueados por falta de validación"]}
 ];
+function applyBranding(branding){
+ var root=$("clientPortal");
+ var color=(branding&&branding.glass_color)||"#78B9D0";
+ root.style.setProperty("--glass-accent",color);
+ $("glassColor").value=color;
+ $("glassColorValue").textContent=color.toUpperCase();
+ var logo=(branding&&branding.logo_data_url)||"";
+ var img=$("companyLogo"),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty");
+ if(logo){img.src=logo;img.hidden=false;preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;}
+ else{img.removeAttribute("src");img.hidden=true;preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;}
+}
+async function loadBranding(tenantId){
+ try{
+  var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(tenantId)+"/branding",{headers:{Authorization:"Bearer "+accessToken}});
+  if(!response.ok)throw new Error("No se pudo cargar la identidad visual.");
+  var branding=await response.json();applyBranding(branding);
+ }catch(error){applyBranding({glass_color:"#78B9D0",logo_data_url:null});}
+}
 function renderDashboardWorkspace(){
  var host=$("dashboardModules");if(!host)return;
  host.textContent="";
@@ -66,6 +84,66 @@ function renderDashboardWorkspace(){
  var empty=detail.querySelector(".dash-empty");
  if(empty){var strong=empty.querySelector("strong");var span=empty.querySelector("span:last-child");if(strong)strong.textContent=selected.status;if(span)span.textContent="Este módulo aparece en el catálogo del producto. Sus resultados se habilitarán cuando estén conectadas y validadas las fuentes, reglas y permisos correspondientes."}
 }
+$("exploreModules").addEventListener("click",function(){$("dashboardModules").scrollIntoView({behavior:"smooth",block:"start"});});
+$("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
+$("brandLogo").addEventListener("change",function(){
+ var file=this.files&&this.files[0];if(!file)return;
+ if(file.size>600*1024){$("brandingStatus").textContent="El archivo supera 600 KB. Reduce su tamaño e inténtalo de nuevo.";this.value="";return;}
+ var reader=new FileReader();reader.onload=function(){var img=$("brandLogoPreview");img.src=reader.result;img.hidden=false;$("brandLogoEmpty").hidden=true;};reader.readAsDataURL(file);
+});
+$("removeBrandLogo").addEventListener("click",function(){
+ $("brandLogo").value="";$("brandLogoPreview").removeAttribute("src");$("brandLogoPreview").hidden=true;$("brandLogoEmpty").hidden=false;
+});
+$("brandingForm").addEventListener("submit",async function(e){
+ e.preventDefault();if(!selectedCompanyId)return;
+ var logo=$("brandLogoPreview").hidden?null:$("brandLogoPreview").src;
+ $("brandingStatus").textContent="Guardando identidad visual…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/branding",{
+   method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+   body:JSON.stringify({logo_data_url:logo,glass_color:$("glassColor").value})
+  });
+  var payload=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(payload.detail||"No se pudo guardar la personalización.");
+  applyBranding(payload);$("brandLogo").value="";
+  $("brandingStatus").textContent="Identidad visual guardada para esta empresa.";
+ }catch(error){$("brandingStatus").textContent=error.message||"No se pudo guardar la personalización.";}
+});
+
+var resetToken=new URLSearchParams(window.location.search).get("reset_token");
+function loginMode(mode){
+ $("loginPreview").hidden=mode!=="login";
+ $("forgotPasswordForm").hidden=mode!=="forgot";
+ $("resetPasswordForm").hidden=mode!=="reset";
+ $("loginTitle").textContent=mode==="login"?"Acceso a tu empresa":mode==="forgot"?"Recuperar contraseña":"Crear contraseña nueva";
+}
+$("showForgotPassword").addEventListener("click",function(){ $("forgotEmail").value=$("loginUser").value.includes("@")?$("loginUser").value:"";loginMode("forgot");});
+$("backToLogin").addEventListener("click",function(){loginMode("login");});
+$("forgotPasswordForm").addEventListener("submit",async function(e){
+ e.preventDefault();$("forgotStatus").textContent="Solicitando enlace…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/auth/forgot-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("forgotEmail").value.trim()})});
+  var payload=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(payload.detail||"No se pudo solicitar la recuperación.");
+  $("forgotStatus").textContent=payload.message||"Si el correo está registrado, recibirás instrucciones.";
+ }catch(error){$("forgotStatus").textContent=error.message||"No se pudo solicitar la recuperación.";}
+});
+$("resetPasswordForm").addEventListener("submit",async function(e){
+ e.preventDefault();var a=$("resetNewPassword").value,b=$("resetConfirmPassword").value;
+ if(a.length<12){$("resetStatus").textContent="Usa al menos 12 caracteres.";return;}
+ if(a!==b){$("resetStatus").textContent="Las contraseñas no coinciden.";return;}
+ $("resetStatus").textContent="Actualizando contraseña…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:resetToken,new_password:a})});
+  var payload=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(payload.detail||"El enlace no es válido o ya venció.");
+  $("resetStatus").textContent="Contraseña actualizada. Ya puedes iniciar sesión.";
+  resetToken=null;history.replaceState(null,"",window.location.pathname);$("resetPasswordForm").reset();
+  setTimeout(function(){loginMode("login");},1800);
+ }catch(error){$("resetStatus").textContent=error.message||"No se pudo cambiar la contraseña.";}
+});
+if(resetToken){showLogin();loginMode("reset");}
+
 function portalStatus(message,isError){$("portalStatus").textContent=message||"";$("portalStatus").className=isError?"portal-error":"portal-muted"}
 function showClientPortal(){
  $("clientPortal").hidden=false;
@@ -146,7 +224,7 @@ async function openCompany(companyId){
 $("changeCompany").addEventListener("click",function(){
  if(isPlatformAdmin){renderPlatformCompanies()}else{renderCompanyChoices()}
 });
-$("openSettings").addEventListener("click",function(){$("companyHome").hidden=true;$("settingsCard").hidden=false;$("passwordStatus").textContent="";});
+$("openSettings").addEventListener("click",function(){$("companyHome").hidden=true;$("settingsCard").hidden=false;$("passwordStatus").textContent="";$("brandingStatus").textContent="";$("brandLogo").value="";$("brandingForm").reset();loadBranding(selectedCompanyId);});
 $("closeSettings").addEventListener("click",function(){$("settingsCard").hidden=true;$("companyHome").hidden=false;$("changePasswordForm").reset();$("passwordStatus").textContent="";});
 $("changePasswordForm").addEventListener("submit",async function(e){
  e.preventDefault();
