@@ -18,30 +18,54 @@ var isPlatformAdmin=false;
 var selectedCompanyId=null;
 var selectedDashboard="ventas";
 var dashboardCatalog=[
- {id:"ventas",code:"01",name:"Ventas",status:"Tablero analítico existente",description:"Ventas, comportamiento comercial y evolución de ingresos. La definición analítica del piloto existe; falta conectar al portal la fuente autorizada y validar sus indicadores."},
- {id:"caja",code:"02",name:"Flujo de caja",status:"Tablero analítico existente",description:"Entradas y salidas financieras disponibles. No se presentará utilidad ni margen sin información comparable y validada."},
- {id:"solicitudes",code:"03",name:"Solicitudes",status:"Tablero analítico existente",description:"Solicitudes, productos y abastecimiento. La vista del portal requiere conectar y validar los datos de la empresa."},
- {id:"inventario",code:"04",name:"Inventario",status:"Validación pendiente",description:"Inventario y variaciones. Este módulo permanece pendiente de cerrar sus validaciones antes de publicar indicadores."}
+ {id:"tomografia",code:"00",group:"Visión general",name:"Tomografía · Diagnóstico 360°",status:"En desarrollo",description:"Vista integral de la empresa: actividad comercial, operación, finanzas, recursos, desempeño y riesgos. Reúne las lecturas de los demás módulos en una radiografía ejecutiva.",items:["Resumen ejecutivo de la empresa","Indicadores clave y evolución histórica","Relación entre áreas y detección de señales","Estado de calidad y cobertura de los datos"]},
+ {id:"radiografias",code:"00A",group:"Visión general",name:"Radiografías · Indicadores individuales",status:"En desarrollo",description:"Catálogo de indicadores individuales. Cada radiografía deberá explicar qué mide, fórmula, unidad, periodo, fuente, comportamiento e interpretación, además de sus límites.",items:["Ficha técnica y fórmula de cada indicador","Evolución, comparativos y segmentaciones","Definición de variables y fuentes","Interpretación y advertencias de uso"]},
+ {id:"ventas",code:"01",group:"Actividad comercial",name:"Ventas",status:"Base analítica existente · conexión pendiente",description:"Ventas, comportamiento comercial y evolución de ingresos. La definición analítica del piloto existe; falta conectar al portal la fuente autorizada y validar su publicación.",items:["Ventas por día, semana y mes","Operaciones, cuentas y ticket promedio","Ventas por hora, día de semana y temporada","Productos, categorías y concentración","Comparativos entre periodos"]},
+ {id:"clientes",code:"02",group:"Actividad comercial",name:"Clientes y demanda",status:"En desarrollo",description:"Lectura de la demanda y del comportamiento comercial a partir de los registros disponibles. No se inferirán identidades ni hábitos que los datos no permitan observar.",items:["Frecuencia y recurrencia cuando exista identificación válida","Mezcla de productos y patrones de compra","Concentración de demanda por horario y temporada","Cambios en la composición de ventas"]},
+ {id:"caja",code:"03",group:"Finanzas",name:"Flujo de caja",status:"Base analítica existente · conexión pendiente",description:"Entradas y salidas financieras disponibles, con separación entre movimientos observados y conceptos pendientes de clasificación. No se presentará utilidad ni margen sin información comparable y validada.",items:["Entradas y salidas por periodo","Flujo neto observado","Composición y concentración de egresos","Compromisos y movimientos clasificados","Conciliaciones y conceptos pendientes"]},
+ {id:"rentabilidad",code:"04",group:"Finanzas",name:"Costos y rentabilidad",status:"Pendiente de información comparable",description:"Análisis de costos, márgenes y rentabilidad cuando ventas, compras, inventario, gastos y nómina estén integrados con criterios comparables. No se estimará utilidad con datos incompletos.",items:["Costos fijos y variables, cuando puedan separarse","Costo por producto, servicio o unidad","Margen de contribución y rentabilidad","Punto de equilibrio","Puentes entre ventas, costos y gastos"]},
+ {id:"inventario",code:"05",group:"Operación",name:"Inventario y abastecimiento",status:"Validación pendiente",description:"Existencias, variaciones, movimientos y abastecimiento. El módulo permanece pendiente de cerrar las validaciones de inventario antes de publicar indicadores.",items:["Existencias y movimientos","Variaciones y diferencias por periodo","Rotación y cobertura, si los datos lo permiten","Mermas y ajustes sujetos a validación","Necesidades de reposición"]},
+ {id:"compras",code:"06",group:"Operación",name:"Compras y proveedores",status:"En desarrollo",description:"Seguimiento de compras, solicitudes y proveedores para entender abastecimiento, precios, frecuencia y cumplimiento, según la disponibilidad y calidad de las fuentes.",items:["Solicitudes y órdenes de compra","Precios y cambios de costo","Frecuencia y concentración por proveedor","Tiempos y cumplimiento de suministro","Referencias y productos por proveedor"]},
+ {id:"solicitudes",code:"07",group:"Operación",name:"Solicitudes",status:"Base analítica existente · conexión pendiente",description:"Solicitudes, productos y abastecimiento. La vista analítica del piloto existe; falta conectar y validar los datos de cada empresa en el portal.",items:["Volumen y evolución de solicitudes","Productos solicitados","Solicitudes atendidas y pendientes, si existe estado","Comportamiento por periodo y proveedor"]},
+ {id:"produccion",code:"08",group:"Producción y capacidad",name:"Producción y productividad",status:"En desarrollo",description:"Análisis de producción y uso de recursos para negocios que transforman insumos o prestan servicios. Se adapta al giro y a los registros disponibles.",items:["Volumen producido o servicios realizados","Consumo de insumos y recursos","Productividad por factor y periodo","Capacidad instalada y utilización","Costos y rendimiento por proceso"]},
+ {id:"isocuantas",code:"09",group:"Producción y capacidad",name:"Tycoon · Isocuantas y combinación de factores",status:"En diseño",description:"Herramientas de economía de la producción para estudiar combinaciones de factores que permiten alcanzar un mismo nivel de producción. Las isocuantas se calcularán solo cuando existan datos suficientes sobre producción e insumos.",items:["Mapas de isocuantas por nivel de producción","Combinaciones de trabajo, capital e insumos","Tasa marginal de sustitución técnica, cuando aplique","Isocostos y elección de combinación eficiente","Escenarios de sustitución y restricciones"]},
+ {id:"expansion",code:"10",group:"Producción y capacidad",name:"Tycoon · Expansión y segunda sucursal",status:"En diseño",description:"Simulador de escenarios para evaluar la apertura de otra sucursal, ampliación de capacidad o cambios de escala. No sustituye un estudio de inversión ni garantiza resultados.",items:["Escenarios de una segunda sucursal","Capacidad y demanda necesarias","Inversión inicial y costos recurrentes","Escenarios de producción y punto de equilibrio","Comparación de escenarios y supuestos"]},
+ {id:"empleados",code:"11",group:"Personas y organización",name:"Empleados y desempeño",status:"En desarrollo",description:"Indicadores de personal y organización cuando existan datos autorizados, pertinentes y legalmente utilizables. La moral y el clima laboral requieren instrumentos específicos; no se inferirán de nómina.",items:["Plantilla y estructura de personal","Nómina y costo laboral","Productividad y desempeño con métricas definidas","Asistencia y rotación, si existen registros válidos","Clima y moral mediante mediciones apropiadas"]},
+ {id:"inteligencia",code:"12",group:"Inteligencia económica",name:"Hallazgos, anomalías y oportunidades",status:"Motor en construcción",description:"Convierte cambios, desviaciones y patrones en hallazgos trazables. Cada resultado separa evidencia, interpretación, relevancia económica y acción por evaluar.",items:["Detección de anomalías y cambios atípicos","Concentraciones y tendencias relevantes","Oportunidades de mejora o crecimiento","Evidencia, origen y nivel de confianza","Recomendación de investigación o acción"]},
+ {id:"escenarios",code:"13",group:"Inteligencia económica",name:"Pronósticos y simulador de escenarios",status:"Planeado",description:"Exploración de escenarios futuros con supuestos explícitos. Los resultados se presentarán como escenarios, no como certezas ni predicciones garantizadas.",items:["Proyección de ventas y demanda","Escenarios conservador, base y expansivo","Sensibilidad a precios, volumen y costos","Simulación de cambios operativos","Comparación entre resultado observado y escenario"]},
+ {id:"comparativos",code:"14",group:"Inteligencia económica",name:"Comparativos y referencias",status:"Planeado",description:"Comparación de una empresa contra su propio historial, unidades o sucursales. Las referencias externas solo se mostrarán cuando exista una fuente legítima y comparable.",items:["Comparativos históricos","Comparativos entre sucursales autorizadas","Indicadores normalizados por unidad o escala","Referencias sectoriales con fuente y metodología"]},
+ {id:"reportes",code:"15",group:"Entregables",name:"Reportes ejecutivos",status:"En desarrollo",description:"Reportes periódicos que sintetizan actividad, indicadores, calidad de datos y descubrimientos accionables, manteniendo evidencia y trazabilidad.",items:["Radiografía semanal del negocio","Reportes mensuales e históricos","De 1 a 3 descubrimientos con evidencia","Acciones sugeridas y seguimiento","Exportación y trazabilidad de versiones"]},
+ {id:"calidad",code:"16",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Motor en construcción",description:"Controles para conocer qué tan confiable es cada fuente e indicador antes de utilizarlo en una decisión.",items:["Cobertura, duplicados y registros faltantes","Validaciones de consistencia y conciliación","Origen de cada dato e indicador","Historial de cambios y versiones","Indicadores bloqueados por falta de validación"]}
 ];
 function renderDashboardWorkspace(){
  var host=$("dashboardModules");if(!host)return;
  host.textContent="";
- dashboardCatalog.forEach(function(module){
-  var button=document.createElement("button");
-  button.type="button";button.className="dash-module";
-  button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
-  var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
-  var name=document.createElement("strong");name.textContent=module.name;
-  var status=document.createElement("small");status.textContent=module.status;
-  button.appendChild(code);button.appendChild(name);button.appendChild(status);
-  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace()});
-  host.appendChild(button);
+ var groups=[];
+ dashboardCatalog.forEach(function(module){if(groups.indexOf(module.group)<0)groups.push(module.group)});
+ groups.forEach(function(groupName){
+  var heading=document.createElement("h5");heading.className="dash-group-title";heading.textContent=groupName;host.appendChild(heading);
+  dashboardCatalog.filter(function(module){return module.group===groupName}).forEach(function(module){
+   var button=document.createElement("button");button.type="button";button.className="dash-module";
+   button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
+   var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
+   var name=document.createElement("strong");name.textContent=module.name;
+   var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.status;
+   button.appendChild(code);button.appendChild(name);button.appendChild(status);
+   button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace()});
+   host.appendChild(button);
+  });
  });
  var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
  $("dashboardDetailText").textContent=selected.description;
+ var detail=$("dashboardDetail");
+ var list=detail.querySelector(".dash-detail-list");
+ if(!list){list=document.createElement("ul");list.className="dash-detail-list";$("dashboardDetailText").insertAdjacentElement("afterend",list)}
+ list.textContent="";
+ selected.items.forEach(function(item){var li=document.createElement("li");li.textContent=item;list.appendChild(li)});
+ var empty=detail.querySelector(".dash-empty");
+ if(empty){var strong=empty.querySelector("strong");var span=empty.querySelector("span:last-child");if(strong)strong.textContent=selected.status;if(span)span.textContent="Este módulo aparece en el catálogo del producto. Sus resultados se habilitarán cuando estén conectadas y validadas las fuentes, reglas y permisos correspondientes."}
 }
-
 function portalStatus(message,isError){$("portalStatus").textContent=message||"";$("portalStatus").className=isError?"portal-error":"portal-muted"}
 function showClientPortal(){
  $("clientPortal").hidden=false;
