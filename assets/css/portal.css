@@ -199,3 +199,40 @@
 .login-close:hover{background:rgba(255,255,255,.15);color:#fff}
 .login-card .login-status{color:#f2d49c}
 .login-card .login-submit{border-radius:999px;box-shadow:0 8px 28px rgba(91,158,188,.2)}
+
+
+/* Personalización de empresa, vista previa de gráficas y guía de interacción */
+.portal{--glass-accent:#78b9d0}
+.portal .portal-card,.portal .dash-detail{border-color:color-mix(in srgb,var(--glass-accent) 24%,transparent)}
+.portal .dash-module:hover,.portal .dash-module[aria-pressed="true"]{border-color:color-mix(in srgb,var(--glass-accent) 62%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--glass-accent) 20%,transparent),rgba(255,255,255,.045))}
+.portal .dash-module[aria-pressed="true"]{box-shadow:0 0 0 1px color-mix(in srgb,var(--glass-accent) 28%,transparent),0 18px 42px rgba(0,0,0,.2)}
+.portal .dash-module-code,.portal .dash-empty-icon{color:var(--glass-accent)}
+.company-identity{display:flex;align-items:center;gap:18px}
+.company-logo{width:76px;height:76px;object-fit:contain;padding:9px;border:1px solid var(--glass-line);border-radius:18px;background:rgba(255,255,255,.08);backdrop-filter:blur(18px)}
+.dash-preview{margin:18px 0 14px;padding:20px clamp(16px,2.5vw,28px);border:1px solid var(--glass-line);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025));box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(24px)}
+.dash-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dash-preview-head h4{margin:3px 0 4px;font-size:1.2rem;color:#f2f7fb}
+.dash-preview-head p:not(.small){margin:0;color:var(--glass-muted);font-size:.82rem}
+.preview-chip{padding:7px 11px;border:1px solid color-mix(in srgb,var(--glass-accent) 45%,transparent);border-radius:99px;color:#e5f3f8;background:color-mix(in srgb,var(--glass-accent) 13%,transparent);font-size:.73rem}
+.dash-preview-chart{width:100%;height:auto;max-height:190px;display:block;margin-top:12px;overflow:visible}
+.preview-gridline{fill:none;stroke:rgba(220,239,255,.11);stroke-width:1}
+.preview-area{fill:url(#previewFill)}
+.preview-line{fill:none;stroke:var(--glass-accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.preview-dots circle{fill:var(--glass-accent);stroke:#e8f5fb;stroke-width:2}
+.preview-labels{fill:#a9bdcb;font-size:10px;text-anchor:middle;letter-spacing:.08em}
+.dash-onboarding{display:flex;align-items:center;gap:14px;margin:16px 0 22px;padding:15px 18px;border:1px solid color-mix(in srgb,var(--glass-accent) 30%,transparent);border-radius:16px;background:color-mix(in srgb,var(--glass-accent) 9%,transparent)}
+.dash-onboarding strong{color:#f4f8fc}.dash-onboarding p{margin:3px 0 0;color:var(--glass-muted);font-size:.86rem;line-height:1.45}
+.onboarding-icon{font-size:1.5rem;color:var(--glass-accent)}
+.dash-onboarding .btn{margin-left:auto;white-space:nowrap}
+.brand-preview{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 20px;padding:14px;border:1px dashed var(--glass-line);border-radius:14px;color:var(--glass-muted);font-size:.82rem}
+.brand-preview img{max-width:190px;max-height:90px;object-fit:contain}
+.brand-preview button{margin-left:auto}
+.brand-color-row{display:flex;align-items:center;gap:12px}
+.portal input[type="color"]{width:58px;height:48px;padding:4px;cursor:pointer}
+.brand-color-row span{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.settings-separator{border:0;border-top:1px solid var(--glass-line);margin:30px 0}
+.login-link{display:block;margin:13px auto 0;border:0;background:none;color:#c8e7f2;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:.88rem}
+.login-secondary-form{margin-top:18px}
+.login-secondary-form h3{margin:18px 0 5px;color:#f5f9fc}
+.login-secondary-form .login-status{min-height:24px}
+@media(max-width:600px){.dash-onboarding{align-items:flex-start;flex-wrap:wrap}.dash-onboarding .btn{margin-left:0;width:100%}.company-identity{align-items:flex-start}.company-logo{width:58px;height:58px}}
