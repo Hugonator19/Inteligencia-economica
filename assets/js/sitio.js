@@ -124,4 +124,42 @@ $("cCorreo").addEventListener("click",function(){var t=mensaje();if(t)location.h
 /* ---- Entrada suave: el contenido siempre es visible, solo se desplaza ---- */
 if(!lento){var io=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add("ya");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
  todos(".demo,.pz,.app,.giros li,.prin li,.forma",function(e){e.classList.add("sube");io.observe(e)})}
+
+/* Analítica propia y opcional: solo se activa tras consentimiento afirmativo. */
+(function(){
+ var banner=document.getElementById("cookieConsent");
+ var consentKey="ie_analytics_consent_v1";
+ var api=(window.IE_API_URL||"").replace(/\\/$/,"");
+ function readCookie(name){var match=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));return match?decodeURIComponent(match[1]):"";}
+ function writeCookie(name,value,days){document.cookie=name+"="+encodeURIComponent(value)+"; Max-Age="+(days*86400)+"; Path=/; SameSite=Lax; Secure";}
+ function sessionId(){
+  var id=readCookie("ie_analytics_session");
+  if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):("ie"+Date.now().toString(36)+Math.random().toString(36).slice(2));writeCookie("ie_analytics_session",id,180);}
+  return id;
+ }
+ function track(eventName){
+  if(localStorage.getItem(consentKey)!=="accepted"||!api)return;
+  var id=sessionId();
+  fetch(api+"/api/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:id,event_name:eventName,page_path:location.pathname})}).catch(function(){});
+ }
+ window.IETrack=track;
+ function setConsent(value){
+  localStorage.setItem(consentKey,value);
+  if(value!=="accepted"){document.cookie="ie_analytics_session=; Max-Age=0; Path=/; SameSite=Lax; Secure";}
+  if(banner)banner.hidden=true;
+  if(value==="accepted")track("page_view");
+ }
+ if(banner){
+  var saved=localStorage.getItem(consentKey);
+  banner.hidden=!!saved;
+  document.getElementById("acceptCookies").addEventListener("click",function(){setConsent("accepted");});
+  document.getElementById("rejectCookies").addEventListener("click",function(){setConsent("rejected");});
+  document.getElementById("cookiePreferences").addEventListener("click",function(){banner.hidden=false;});
+ }
+ if(localStorage.getItem(consentKey)==="accepted")track("page_view");
+ document.querySelectorAll("[data-login],#openLogin").forEach(function(el){el.addEventListener("click",function(){track("login_open");});});
+ document.querySelectorAll("#planesL a").forEach(function(el){el.addEventListener("click",function(){track("plan_interest");});});
+ var contact=document.getElementById("formaContacto");
+ if(contact)contact.addEventListener("focusin",function(){track("contact_open");},{once:true});
+})();
 })();
