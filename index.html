@@ -309,7 +309,7 @@
     </section>
   </div>
   <div class="portal-card" id="settingsCard" hidden><h3>Personaliza tu espacio</h3><p class="portal-muted">Tu identidad visual se guarda para esta empresa y la verán sus usuarios autorizados.</p>
-    <form id="brandingForm" novalidate>
+    <p id="brandingPermissionNotice" class="portal-muted" hidden>La personalización visual está disponible para el propietario y los administradores de esta empresa.</p><form id="brandingForm" novalidate>
       <label for="brandLogo">Logotipo de tu empresa</label><input id="brandLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
       <div class="brand-preview"><img id="brandLogoPreview" alt="Vista previa del logotipo" hidden><span id="brandLogoEmpty">Selecciona un logo PNG, JPG, WEBP o SVG (máximo 600 KB).</span><button type="button" id="removeBrandLogo" class="btn alt">Quitar logo</button></div>
       <label for="glassColor">Color del cristal</label><div class="brand-color-row"><input id="glassColor" type="color" value="#78b9d0"><span id="glassColorValue">#78B9D0</span></div>
