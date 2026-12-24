@@ -50,3 +50,11 @@
 .dash-footnote{font-size:.82rem;color:var(--mute);line-height:1.5;margin:15px 0 0}
 @media(max-width:850px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.dash-grid{grid-template-columns:1fr}.dash-module{min-height:94px}.dash-title-row{align-items:flex-start}}
+
+
+/* Catálogo completo de capacidades del portal IE. */
+.dash-group-title{grid-column:1/-1;margin:18px 0 0;padding:0 2px 7px;border-bottom:1px solid var(--linea);font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.dash-module-status{display:block;font-size:.74rem;color:#76551c;line-height:1.35}
+.dash-detail-list{margin:14px 0 8px;padding-left:21px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;color:var(--tinta);font-size:.9rem;line-height:1.45}
+.dash-empty strong{color:#76551c}
+@media(max-width:600px){.dash-detail-list{grid-template-columns:1fr}}
