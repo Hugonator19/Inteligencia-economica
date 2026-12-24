@@ -4,7 +4,7 @@
 var $=function(i){return document.getElementById(i)};
 /* ---- Acceso de clientes: API IE ---- */
 var layer=$("loginLayer");
-function showLogin(){layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
+function showLogin(){if(typeof loginMode==="function")loginMode("login");layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
 function hideLogin(){layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";$("loginStatus").textContent="";$("loginPassword").value=""}
 $("openLogin").addEventListener("click",showLogin);
 $("closeLogin").addEventListener("click",hideLogin);
