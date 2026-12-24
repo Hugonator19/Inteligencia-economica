@@ -257,7 +257,8 @@ footer{padding:36px 0 50px;font-size:.82rem;color:var(--mut);border-top:1px soli
 <section class="wrap portal" id="clientPortal" hidden>
   <div class="portal-top"><div><p class="small">IE · PORTAL PRIVADO</p><h2 id="portalHeading">Tu empresa</h2></div><button class="btn alt" type="button" id="portalLogout">Cerrar sesión</button></div>
   <div class="portal-card" id="companyPicker" hidden><h3>Selecciona una empresa</h3><p class="portal-muted">Solo aparecen las empresas autorizadas para tu cuenta.</p><div id="companyChoices"></div></div>
-  <div class="portal-card" id="companyHome" hidden><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">La identidad y el acceso de esta empresa están conectados. El siguiente paso es conectar los módulos de datos del motor IE para mostrar indicadores, reportes y descubrimientos.</p><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button></div>
+  <div class="portal-card" id="companyHome" hidden><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">La identidad y el acceso de esta empresa están conectados. El siguiente paso es conectar los módulos de datos del motor IE para mostrar indicadores, reportes y descubrimientos.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div></div>
+  <div class="portal-card" id="settingsCard" hidden><h3>Configuración de cuenta</h3><p class="portal-muted">Cambia tu contraseña. Por seguridad, necesitamos validar la contraseña actual.</p><form id="changePasswordForm" novalidate><label for="currentPassword">Contraseña actual</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirmar nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><p class="small">Usa al menos 12 caracteres. Recomendado: una frase larga y única que no uses en otros servicios.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Guardar contraseña</button><button class="btn alt" type="button" id="closeSettings">Volver</button></div><p id="passwordStatus" class="login-status" role="status" aria-live="polite"></p></form></div>
   <p id="portalStatus" role="status" aria-live="polite"></p>
 </section>
 
@@ -406,10 +407,34 @@ async function openCompany(companyId){
  }catch(error){portalStatus(error.message||"Error al consultar la empresa.",true)}
 }
 $("changeCompany").addEventListener("click",renderCompanyChoices);
+$("openSettings").addEventListener("click",function(){$("companyHome").hidden=true;$("settingsCard").hidden=false;$("passwordStatus").textContent="";});
+$("closeSettings").addEventListener("click",function(){$("settingsCard").hidden=true;$("companyHome").hidden=false;$("changePasswordForm").reset();$("passwordStatus").textContent="";});
+$("changePasswordForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ var currentPassword=$("currentPassword").value;
+ var newPassword=$("newPassword").value;
+ var confirmPassword=$("confirmPassword").value;
+ var status=$("passwordStatus");
+ if(newPassword.length<12){status.textContent="La nueva contraseña debe tener al menos 12 caracteres.";return;}
+ if(newPassword!==confirmPassword){status.textContent="La confirmación no coincide.";return;}
+ status.textContent="Actualizando contraseña…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/auth/change-password",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+   body:JSON.stringify({current_password:currentPassword,new_password:newPassword})
+  });
+  var payload=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(payload.detail||"No fue posible cambiar la contraseña.");
+  $("changePasswordForm").reset();
+  status.textContent="Contraseña actualizada correctamente.";
+ }catch(error){status.textContent=error.message||"No fue posible cambiar la contraseña.";}
+});
 $("portalLogout").addEventListener("click",function(){
  accessToken=null;authorizedCompanies=[];selectedCompanyId=null;
  $("clientPortal").hidden=true;document.querySelector("main").hidden=false;
- $("companyPicker").hidden=true;$("companyHome").hidden=true;
+ $("companyPicker").hidden=true;$("companyHome").hidden=true;$("settingsCard").hidden=true;
+ $("changePasswordForm").reset();
  $("loginUser").value="";$("loginPassword").value="";
  window.scrollTo(0,0);
 });
