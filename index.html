@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="./assets/img/ie-app-180.png">
 <link rel="preload" href="./assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/sitio.css?v=20261224-clientes">
-<link rel="stylesheet" href="./assets/css/portal.css?v=20261224-liquid-glass">
+<link rel="stylesheet" href="./assets/css/portal.css?v=20261224-branding-recovery">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -65,13 +65,8 @@
     <h2>Clientes que confían en IE</h2>
   </div>
   <div class="clientes-viewport">
-    <div class="clientes-track">
+    <div class="clientes-track clientes-track-unico">
       <div class="cliente-chip" tabindex="0">
-        <span class="cliente-marca-pendiente">LOGO PENDIENTE</span>
-        <span class="cliente-nombre">Las Curvas de la Sirena</span>
-        <span class="cliente-giro">Marisquería · Cliente piloto</span>
-      </div>
-      <div class="cliente-chip" aria-hidden="true">
         <span class="cliente-marca-pendiente">LOGO PENDIENTE</span>
         <span class="cliente-nombre">Las Curvas de la Sirena</span>
         <span class="cliente-giro">Marisquería · Cliente piloto</span>
@@ -288,10 +283,22 @@
   <div class="portal-card" id="companyPicker" hidden><h3>Selecciona una empresa</h3><p class="portal-muted">Solo aparecen las empresas autorizadas para tu cuenta.</p><div id="companyChoices"></div></div>
   <div class="portal-card" id="platformDirectory" hidden><h3>Directorio global de comercios</h3><p class="portal-muted">Empresas registradas en IE. Cada apertura queda asentada en la bitácora de administración.</p><div id="platformCompanyChoices"></div></div>
   <div class="portal-card" id="companyHome" hidden>
-    <div class="dash-heading"><div><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">Espacio privado de la empresa.</p></div><div class="dash-actions"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div></div>
+    <div class="dash-heading"><div class="company-identity"><img id="companyLogo" class="company-logo" alt="Logotipo de la empresa" hidden><div><p class="small" id="companyRole"></p><h2 id="companyName"></h2></div><p id="portalMessage" class="portal-muted">Espacio privado de la empresa.</p></div><div class="dash-actions"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div></div>
     <section class="dash-workspace" aria-labelledby="dashTitle">
       <div class="dash-title-row"><div><p class="small">INTELIGENCIA ECONÓMICA</p><h3 id="dashTitle">Panel de control</h3></div><span class="dash-state" id="dashConnectionState">Fuente de datos no conectada</span></div>
       <div class="dash-notice" id="dashNotice" role="status">La sesión y los permisos de empresa están verificados. La conexión analítica todavía no está configurada; por eso no se muestran cifras ni gráficas inventadas.</div>
+      <div class="dash-preview" aria-label="Vista previa ilustrativa de una gráfica de evolución">
+        <div class="dash-preview-head"><div><p class="small">VISTA PREVIA</p><h4>Así se verá tu información</h4><p>Gráfica ilustrativa · no representa datos de tu empresa</p></div><span class="preview-chip">Ejemplo interactivo</span></div>
+        <svg class="dash-preview-chart" viewBox="0 0 760 190" role="img" aria-label="Ejemplo ficticio de evolución mensual, sin cifras reales">
+          <defs><linearGradient id="previewFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--glass-accent)" stop-opacity=".30"/><stop offset="1" stop-color="var(--glass-accent)" stop-opacity="0"/></linearGradient></defs>
+          <path class="preview-gridline" d="M35 30H735M35 75H735M35 120H735M35 165H735"/>
+          <path class="preview-area" d="M35 137 C90 128 100 105 150 111 S225 129 270 91 S350 77 390 91 S465 55 510 67 S590 78 630 42 S695 47 735 24 L735 165 L35 165Z"/>
+          <path class="preview-line" d="M35 137 C90 128 100 105 150 111 S225 129 270 91 S350 77 390 91 S465 55 510 67 S590 78 630 42 S695 47 735 24"/>
+          <g class="preview-dots"><circle cx="35" cy="137" r="5"/><circle cx="150" cy="111" r="5"/><circle cx="270" cy="91" r="5"/><circle cx="390" cy="91" r="5"/><circle cx="510" cy="67" r="5"/><circle cx="630" cy="42" r="5"/><circle cx="735" cy="24" r="6"/></g>
+          <g class="preview-labels"><text x="35" y="184">ENE</text><text x="150" y="184">FEB</text><text x="270" y="184">MAR</text><text x="390" y="184">ABR</text><text x="510" y="184">MAY</text><text x="630" y="184">JUN</text><text x="735" y="184">JUL</text></g>
+        </svg>
+      </div>
+      <div class="dash-onboarding"><span class="onboarding-icon">↘</span><div><strong>Empieza aquí</strong><p>Toca cualquier módulo para explorar qué información mostrará y qué falta para habilitarlo.</p></div><button type="button" id="exploreModules" class="btn alt">Explorar módulos</button></div>
       <div class="dash-grid" id="dashboardModules" aria-label="Módulos de análisis"></div>
       <div class="dash-detail" id="dashboardDetail" aria-live="polite">
         <p class="small">MÓDULO SELECCIONADO</p><h4 id="dashboardDetailTitle">01 · Ventas</h4>
@@ -301,7 +308,15 @@
       <p class="dash-footnote">Los módulos se habilitan por empresa y permisos. Un indicador solo aparecerá cuando su fuente, cálculo y validación estén comprobados.</p>
     </section>
   </div>
-  <div class="portal-card" id="settingsCard" hidden><h3>Configuración de cuenta</h3><p class="portal-muted">Cambia tu contraseña. Por seguridad, necesitamos validar la contraseña actual.</p><form id="changePasswordForm" novalidate><label for="currentPassword">Contraseña actual</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirmar nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><p class="small">Usa al menos 12 caracteres. Recomendado: una frase larga y única que no uses en otros servicios.</p><div class="fila"><button class="btn btn-t" type="submit">Guardar contraseña</button><button class="btn alt" type="button" id="closeSettings">Volver</button></div><p id="passwordStatus" class="login-status" role="status" aria-live="polite"></p></form></div>
+  <div class="portal-card" id="settingsCard" hidden><h3>Personaliza tu espacio</h3><p class="portal-muted">Tu identidad visual se guarda para esta empresa y la verán sus usuarios autorizados.</p>
+    <form id="brandingForm" novalidate>
+      <label for="brandLogo">Logotipo de tu empresa</label><input id="brandLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <div class="brand-preview"><img id="brandLogoPreview" alt="Vista previa del logotipo" hidden><span id="brandLogoEmpty">Selecciona un logo PNG, JPG, WEBP o SVG (máximo 600 KB).</span><button type="button" id="removeBrandLogo" class="btn alt">Quitar logo</button></div>
+      <label for="glassColor">Color del cristal</label><div class="brand-color-row"><input id="glassColor" type="color" value="#78b9d0"><span id="glassColorValue">#78B9D0</span></div>
+      <div class="fila"><button class="btn btn-t" type="submit">Guardar personalización</button></div><p id="brandingStatus" class="login-status" role="status" aria-live="polite"></p>
+    </form>
+    <hr class="settings-separator">
+    <h3>Seguridad de la cuenta</h3><p class="portal-muted">Cambia tu contraseña. Por seguridad, necesitamos validar la contraseña actual. Por seguridad, necesitamos validar la contraseña actual.</p><form id="changePasswordForm" novalidate><label for="currentPassword">Contraseña actual</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirmar nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><p class="small">Usa al menos 12 caracteres. Recomendado: una frase larga y única que no uses en otros servicios.</p><div class="fila"><button class="btn btn-t" type="submit">Guardar contraseña</button><button class="btn alt" type="button" id="closeSettings">Volver</button></div><p id="passwordStatus" class="login-status" role="status" aria-live="polite"></p></form></div>
   <p id="portalStatus" role="status" aria-live="polite"></p>
 </section>
 
@@ -317,8 +332,23 @@
       <label for="loginPassword">Contraseña</label>
       <input id="loginPassword" name="password" type="password" autocomplete="current-password">
       <button class="btn btn-t login-submit" type="submit">Continuar</button>
+      <button type="button" class="login-link" id="showForgotPassword">¿Olvidaste tu contraseña?</button>
       <p class="login-status" id="loginStatus" role="status" aria-live="polite"></p>
       <p class="login-espera" id="loginEspera" role="status" hidden>El servidor está tardando más de lo normal. Seguimos intentando; no cierres esta ventana.</p>
+    </form>
+    <form id="forgotPasswordForm" class="login-secondary-form" hidden novalidate>
+      <h3>Recuperar contraseña</h3><p>Escribe el correo de tu cuenta. Si está registrado, recibirás un enlace para crear una contraseña nueva.</p>
+      <label for="forgotEmail">Correo electrónico</label><input id="forgotEmail" type="email" autocomplete="email" required>
+      <button class="btn btn-t login-submit" type="submit">Enviar enlace de recuperación</button>
+      <button type="button" class="login-link" id="backToLogin">Volver al inicio de sesión</button>
+      <p class="login-status" id="forgotStatus" role="status" aria-live="polite"></p>
+    </form>
+    <form id="resetPasswordForm" class="login-secondary-form" hidden novalidate>
+      <h3>Crear contraseña nueva</h3><p>Elige una contraseña de al menos 12 caracteres.</p>
+      <label for="resetNewPassword">Nueva contraseña</label><input id="resetNewPassword" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="resetConfirmPassword">Confirmar contraseña</label><input id="resetConfirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn btn-t login-submit" type="submit">Guardar contraseña</button>
+      <p class="login-status" id="resetStatus" role="status" aria-live="polite"></p>
     </form>
     <p class="small">Solo verás las empresas y los módulos autorizados para tu perfil.</p>
   </div>
@@ -338,9 +368,9 @@
 </footer>
 
 <script src="./config.js"></script>
-<script src="./assets/js/portal.js?v=20261224-catalogo"></script>
+<script src="./assets/js/portal.js?v=20261224-branding-recovery"></script>
 <script src="./assets/js/sitio-config.js"></script>
 <script src="./assets/js/hero.js"></script>
-<script src="./assets/js/sitio.js?v=20261224-solo-correo"></script>
+<script src="./assets/js/sitio.js?v=20261224-single-client"></script>
 </body>
 </html>
