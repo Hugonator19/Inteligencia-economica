@@ -192,7 +192,7 @@ function renderDashboardWorkspace(){
   button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
   var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
   var name=document.createElement("strong");name.textContent=module.name;
-  var status=document.createElement("small");status.className="dash-module-status";status.textContent="Pendiente de conexión";
+  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"?"Disponible · datos SQL verificados":"Pendiente de conexión";
   button.appendChild(code);button.appendChild(name);button.appendChild(status);
   button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();if(window.IETrack)window.IETrack("module_open");});
   host.appendChild(button);
