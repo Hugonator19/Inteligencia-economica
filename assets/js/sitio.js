@@ -88,13 +88,11 @@ PL.forEach(function(p,i){var d=el("article","plan"+(i?"":" inicio"));d.appendChi
  var a=el("a","btn","Me interesa");a.href="#contacto";a.setAttribute("aria-label","Me interesa "+p[0]);a.addEventListener("click",function(){$("cPlan").value=p[0]});d.appendChild(a);$("planesL").appendChild(d);$("cPlan").appendChild(el("option","",p[0]))});
 
 /* ---- Contacto ---- */
-todos("[data-titular]",function(e){e.textContent=S.titular||"";e.hidden=!S.titular});
-todos("[data-wa]",function(e){e.hidden=!S.whatsapp;e.textContent=S.whatsappVisible||"WhatsApp";e.href="https://wa.me/"+S.whatsapp});
 todos("[data-correo]",function(e){e.hidden=!S.correo;e.textContent=S.correo||"";e.href="mailto:"+S.correo});
 function mensaje(){var mal=null;["cNombre","cEmpresa"].forEach(function(i){var v=!$(i).value.trim();$(i).setAttribute("aria-invalid",v);if(v&&!mal)mal=$(i)});
  $("cAviso").textContent=mal?"Escribe tu nombre y el de tu empresa para continuar.":"";if(mal){mal.focus();return null}
  return"Hola, soy "+$("cNombre").value.trim()+", de "+$("cEmpresa").value.trim()+" ("+$("cGiro").value+"). Quiero agendar un diagnóstico inicial."+($("cPlan").value?" Me interesa el plan "+$("cPlan").value+".":"")+($("cPregunta").value.trim()?" Me gustaría saber: "+$("cPregunta").value.trim():"")}
-$("formaContacto").addEventListener("submit",function(e){e.preventDefault();var t=mensaje();if(t)open("https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent(t),"_blank","noopener")});
+$("formaContacto").addEventListener("submit",function(e){e.preventDefault();var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
 $("cCorreo").addEventListener("click",function(){var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
 
 /* ---- Entrada suave: el contenido siempre es visible, solo se desplaza ---- */
