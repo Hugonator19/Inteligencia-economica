@@ -77,7 +77,7 @@ function renderDashboardWorkspace(){
   var name=document.createElement("strong");name.textContent=module.name;
   var status=document.createElement("small");status.className="dash-module-status";status.textContent="Base de datos: Cargando";
   button.appendChild(code);button.appendChild(name);button.appendChild(status);
-  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();});
+  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();if(window.IETrack)window.IETrack("module_open");});
   host.appendChild(button);
  });
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
@@ -155,6 +155,30 @@ function showClientPortal(){
  $("loginPassword").value="";$("loginStatus").textContent="";
  window.scrollTo(0,0);
 }
+async function loadAnalyticsSummary(){
+ var kpis=$("analyticsKpis"),pages=$("analyticsPages"),events=$("analyticsEvents");
+ if(!kpis||!accessToken)return;
+ kpis.textContent="Consultando actividad…";
+ try{
+  var response=await fetch(API_BASE+"/api/v1/analytics/summary?days=30",{headers:{Authorization:"Bearer "+accessToken}});
+  var data=await response.json().catch(function(){return {};});
+  if(!response.ok)throw new Error(data.detail||"No se pudo consultar la analítica.");
+  kpis.textContent="";
+  [["Sesiones únicas",data.unique_sessions],["Vistas de página",data.page_views],["Eventos registrados",data.events_total]].forEach(function(item){
+   var card=document.createElement("div");card.className="analytics-kpi";
+   var label=document.createElement("span");label.textContent=item[0];
+   var value=document.createElement("strong");value.textContent=String(item[1]||0);
+   card.appendChild(label);card.appendChild(value);kpis.appendChild(card);
+  });
+  pages.textContent="";
+  (data.top_pages||[]).forEach(function(item){var li=document.createElement("li");li.textContent=item.path+" · "+item.views;pages.appendChild(li);});
+  if(!pages.children.length){var empty=document.createElement("li");empty.textContent="Sin visitas consentidas todavía.";pages.appendChild(empty);}
+  events.textContent="";
+  (data.events||[]).forEach(function(item){var li=document.createElement("li");li.textContent=item.name.replace(/_/g," ")+" · "+item.count;events.appendChild(li);});
+  if(!events.children.length){var emptyEvent=document.createElement("li");emptyEvent.textContent="Sin eventos todavía.";events.appendChild(emptyEvent);}
+  $("analyticsPrivacyNote").textContent=data.privacy_note||"Datos agregados de navegación.";
+ }catch(error){kpis.textContent=error.message||"No se pudo cargar la analítica.";}
+}
 function renderPlatformCompanies(){
  var host=$("platformCompanyChoices");host.textContent="";
  platformCompanies.forEach(function(company){
@@ -169,7 +193,7 @@ function renderPlatformCompanies(){
  $("companyPicker").hidden=true;
  $("companyHome").hidden=true;
  $("portalHeading").textContent="Administración de IE";
- portalStatus(platformCompanies.length+" empresa(s) registradas en el sistema.");
+ portalStatus(platformCompanies.length+" empresa(s) registradas en el sistema.");\n loadAnalyticsSummary();
 }
 async function openPlatformCompany(company){
  var reason="Mantenimiento administrativo de plataforma";
@@ -378,7 +402,7 @@ $("changePasswordForm").addEventListener("submit",async function(e){
   status.textContent="Contraseña actualizada correctamente.";
  }catch(error){status.textContent=error.message||"No fue posible cambiar la contraseña.";}
 });
-$("portalLogout").addEventListener("click",function(){
+$("refreshAnalytics").addEventListener("click",loadAnalyticsSummary);\n$("portalLogout").addEventListener("click",function(){
  accessToken=null;authorizedCompanies=[];platformCompanies=[];isPlatformAdmin=false;selectedCompanyId=null;
  $("clientPortal").hidden=true;document.querySelector("main").hidden=false;
  $("companyPicker").hidden=true;$("platformDirectory").hidden=true;$("companyHome").hidden=true;$("settingsCard").hidden=true;
@@ -399,7 +423,7 @@ $("loginPreview").addEventListener("submit",async function(e){
   });
   var payload=await response.json().catch(function(){return {}});
   if(!response.ok)throw new Error(payload.detail||"No fue posible iniciar sesión (HTTP "+response.status+").");
-  accessToken=payload.access_token;
+  accessToken=payload.access_token;\n  if(window.IETrack)window.IETrack("portal_login");
   var platformResponse=await fetch(API_BASE+"/api/v1/platform/me",{
    headers:{Authorization:"Bearer "+accessToken}
   });
