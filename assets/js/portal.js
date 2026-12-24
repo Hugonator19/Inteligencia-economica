@@ -16,6 +16,32 @@ var authorizedCompanies=[];
 var platformCompanies=[];
 var isPlatformAdmin=false;
 var selectedCompanyId=null;
+var selectedDashboard="ventas";
+var dashboardCatalog=[
+ {id:"ventas",code:"01",name:"Ventas",status:"Tablero analítico existente",description:"Ventas, comportamiento comercial y evolución de ingresos. La definición analítica del piloto existe; falta conectar al portal la fuente autorizada y validar sus indicadores."},
+ {id:"caja",code:"02",name:"Flujo de caja",status:"Tablero analítico existente",description:"Entradas y salidas financieras disponibles. No se presentará utilidad ni margen sin información comparable y validada."},
+ {id:"solicitudes",code:"03",name:"Solicitudes",status:"Tablero analítico existente",description:"Solicitudes, productos y abastecimiento. La vista del portal requiere conectar y validar los datos de la empresa."},
+ {id:"inventario",code:"04",name:"Inventario",status:"Validación pendiente",description:"Inventario y variaciones. Este módulo permanece pendiente de cerrar sus validaciones antes de publicar indicadores."}
+];
+function renderDashboardWorkspace(){
+ var host=$("dashboardModules");if(!host)return;
+ host.textContent="";
+ dashboardCatalog.forEach(function(module){
+  var button=document.createElement("button");
+  button.type="button";button.className="dash-module";
+  button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
+  var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
+  var name=document.createElement("strong");name.textContent=module.name;
+  var status=document.createElement("small");status.textContent=module.status;
+  button.appendChild(code);button.appendChild(name);button.appendChild(status);
+  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace()});
+  host.appendChild(button);
+ });
+ var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
+ $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
+ $("dashboardDetailText").textContent=selected.description;
+}
+
 function portalStatus(message,isError){$("portalStatus").textContent=message||"";$("portalStatus").className=isError?"portal-error":"portal-muted"}
 function showClientPortal(){
  $("clientPortal").hidden=false;
@@ -56,8 +82,9 @@ async function openPlatformCompany(company){
   $("portalHeading").textContent="Contexto de empresa";
   $("companyName").textContent=payload.name;
   $("companyRole").textContent="Administrador de plataforma · acceso auditado";
-  $("portalMessage").textContent="El acceso administrativo quedó registrado. La ficha de la empresa está creada; la conexión a sus fuentes SQL y los módulos del motor IE se habilitarán por separado. No se muestran indicadores hasta validar la conexión y los datos.";
+  $("portalMessage").textContent="Acceso administrativo registrado. Esta vista permite inspeccionar la estructura del portal; los indicadores solo estarán disponibles mediante autorización de datos específica.";
   $("changeCompany").hidden=false;
+  selectedDashboard="ventas";renderDashboardWorkspace();
   portalStatus("");
  }catch(error){portalStatus(error.message||"Error al abrir la empresa.",true)}
 }
@@ -86,7 +113,9 @@ async function openCompany(companyId){
   $("portalHeading").textContent="Panel de empresa";
   $("companyName").textContent=company.name;
   $("companyRole").textContent="Perfil autorizado: "+company.role;
+  $("portalMessage").textContent="Acceso verificado. Selecciona un módulo para revisar su estado de conexión y validación.";
   $("changeCompany").hidden=authorizedCompanies.length<2;
+  selectedDashboard="ventas";renderDashboardWorkspace();
   portalStatus("");
  }catch(error){portalStatus(error.message||"Error al consultar la empresa.",true)}
 }
