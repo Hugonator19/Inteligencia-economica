@@ -298,7 +298,14 @@
 <section class="wrap portal" id="clientPortal" role="main" aria-labelledby="portalHeading" hidden>
   <div class="portal-top"><div><p class="small">Portal privado</p><h1 id="portalHeading">Tu empresa</h1></div><button class="btn alt" type="button" id="portalLogout">Cerrar sesión</button></div>
   <div class="portal-card" id="companyPicker" hidden><h3>Selecciona una empresa</h3><p class="portal-muted">Solo aparecen las empresas autorizadas para tu cuenta.</p><div id="companyChoices"></div></div>
-  <div class="portal-card" id="platformDirectory" hidden><h3>Directorio global de comercios</h3><p class="portal-muted">Empresas registradas en IE. Cada apertura queda asentada en la bitácora de administración.</p><div id="platformCompanyChoices"></div></div>
+  <div class="portal-card" id="platformDirectory" hidden><h3>Directorio global de comercios</h3><p class="portal-muted">Empresas registradas en IE. Cada apertura queda asentada en la bitácora de administración.</p><div id="platformCompanyChoices"></div>
+    <section class="admin-analytics" aria-labelledby="adminAnalyticsTitle">
+      <div class="admin-analytics-head"><div><p class="small">ANALÍTICA DEL SITIO</p><h3 id="adminAnalyticsTitle">Actividad de usuarios</h3><p>Solo incluye navegación y acciones generales de quienes aceptaron analítica.</p></div><button type="button" class="btn alt" id="refreshAnalytics">Actualizar</button></div>
+      <div class="admin-analytics-kpis" id="analyticsKpis"><span>Esperando datos…</span></div>
+      <div class="admin-analytics-columns"><div><h4>Páginas más visitadas</h4><ol id="analyticsPages"><li>Sin datos todavía.</li></ol></div><div><h4>Acciones registradas</h4><ul id="analyticsEvents"><li>Sin datos todavía.</li></ul></div></div>
+      <p class="portal-muted" id="analyticsPrivacyNote">Los eventos no incluyen IP, correo, nombre ni contenido de formularios.</p>
+    </section>
+  </div>
   <div class="portal-card" id="companyHome" hidden>
     <div class="dash-heading"><div class="company-identity"><span id="companyLogoFallback" class="company-logo-fallback">Logo pendiente</span><img id="companyLogo" class="company-logo" alt="Logotipo de la empresa" hidden><div><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">Espacio privado de la empresa.</p></div></div><div class="dash-actions"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openLibrary">Biblioteca digital</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div></div>
     <section class="dash-workspace" id="dashboardWorkspace" aria-labelledby="dashTitle">
