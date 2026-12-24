@@ -324,3 +324,16 @@
 .portal .library-history{margin:-3px 0 8px 60px;padding:12px 15px;border-left:2px solid color-mix(in srgb,var(--glass-accent) 55%,transparent);background:rgba(255,255,255,.035);border-radius:0 12px 12px 0}
 .portal .library-history p{margin:4px 0;color:var(--glass-muted);font-size:.78rem}
 @media(max-width:600px){.portal .library-document-actions{margin-left:60px;width:calc(100% - 60px)}.portal .library-history{margin-left:0}}
+
+
+/* Analítica agregada disponible solo en el directorio de administración global. */
+.admin-analytics{margin-top:26px;padding:22px;border:1px solid rgba(120,185,208,.28);border-radius:18px;background:rgba(255,255,255,.045)}
+.admin-analytics-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.admin-analytics-head h3{margin:4px 0;color:#f4f8fc}.admin-analytics-head p:not(.small){margin:4px 0;color:var(--glass-muted);font-size:.82rem}
+.admin-analytics-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.analytics-kpi{padding:15px;border:1px solid var(--glass-line);border-radius:13px;background:rgba(255,255,255,.045)}
+.analytics-kpi span,.analytics-kpi strong{display:block}.analytics-kpi span{font-size:.76rem;color:var(--glass-muted)}.analytics-kpi strong{font-size:1.55rem;color:#f5f9fc;margin-top:6px}
+.admin-analytics-columns{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.admin-analytics-columns h4{margin:4px 0 10px;color:#eaf3f8}.admin-analytics-columns ol,.admin-analytics-columns ul{margin:0;padding-left:22px;color:#c8d7e1}
+.admin-analytics-columns li{padding:4px 0;font-size:.84rem}
+@media(max-width:650px){.admin-analytics-kpis{grid-template-columns:1fr}.admin-analytics-columns{grid-template-columns:1fr}}
