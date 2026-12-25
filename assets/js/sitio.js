@@ -9,6 +9,20 @@ doc.documentElement.classList.add("js");
 var menu=$("menu"),ab=$("abrirMenu");
 function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);doc.body.style.overflow=v?"hidden":""}
 ab.addEventListener("click",function(){abre(ab.getAttribute("aria-expanded")!=="true")});
+/* ---- Demostración sin fricción: abre una pestaña aislada y anima el acceso ---- */
+var demoLayer=$("demoLaunch"),demoStatus=$("demoLaunchStatus"),demoBusy=false;
+todos("[data-demo]",function(button){button.addEventListener("click",function(){
+ if(demoBusy)return;
+ demoBusy=true;
+ var tab=window.open("./demo.html?boot=1","_blank");
+ if(tab){try{tab.opener=null}catch(ignore){}}
+ demoLayer.classList.add("open");demoLayer.setAttribute("aria-hidden","false");
+ if(demoStatus)demoStatus.innerHTML="Preparando tablero ejecutivo<span>_</span>";
+ if(!tab){demoStatus.textContent="El navegador bloqueó la pestaña. Abriendo la demostración aquí…";setTimeout(function(){location.href="./demo.html?boot=1"},650);return}
+ if(!lento){setTimeout(function(){demoStatus.innerHTML="Autenticación de invitado completada<span>_</span>"},520);setTimeout(function(){demoStatus.innerHTML="Tablero ejecutivo listo<span>_</span>"},1050)}
+ setTimeout(function(){demoLayer.classList.remove("open");demoLayer.setAttribute("aria-hidden","true");demoBusy=false},lento?250:1850);
+})});
+
 menu.addEventListener("click",function(e){if(e.target.closest("a")&&menu.classList.contains("abierto"))abre(false)});
 doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("abierto")){abre(false);ab.focus()}});
 matchMedia("(min-width:1081px)").addEventListener("change",function(e){if(e.matches&&menu.classList.contains("abierto"))abre(false)});
