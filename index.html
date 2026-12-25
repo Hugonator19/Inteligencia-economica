@@ -343,6 +343,11 @@
       <div class="fila"><button class="btn btn-t" type="submit">Guardar personalización</button></div><p id="brandingStatus" class="login-status" role="status" aria-live="polite"></p>
     </form>
     <hr class="settings-separator">
+    <section class="billing-preview" aria-labelledby="billingTitle">
+      <div><p class="small">PAGO DE LA SUSCRIPCIÓN</p><h3 id="billingTitle">Método de pago</h3><p>Estamos preparando la administración de la mensualidad. Cuando esté habilitada, podrás vincular una tarjeta de crédito o débito y consultar su estado.</p></div>
+      <div class="billing-preview-action"><span class="billing-status">Próximamente</span><button type="button" class="btn alt" disabled aria-disabled="true">＋ Vincular tarjeta</button><small>No se solicitarán ni almacenarán datos de tarjeta en esta versión.</small></div>
+    </section>
+    <hr class="settings-separator">
     <h3>Seguridad de la cuenta</h3><p class="portal-muted">Cambia tu contraseña. Por seguridad, necesitamos validar la contraseña actual.</p><form id="changePasswordForm" novalidate><label for="currentPassword">Contraseña actual</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirmar nueva contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><p class="small">Usa al menos 12 caracteres. Recomendado: una frase larga y única que no uses en otros servicios.</p><div class="fila"><button class="btn btn-t" type="submit">Guardar contraseña</button><button class="btn alt" type="button" id="closeSettings">Volver</button></div><p id="passwordStatus" class="login-status" role="status" aria-live="polite"></p></form></div>
   <p id="portalStatus" role="status" aria-live="polite"></p>
 </section>
