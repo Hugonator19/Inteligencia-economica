@@ -210,7 +210,7 @@ function renderDashboardWorkspace(){
   button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
   var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
   var name=document.createElement("strong");name.textContent=module.name;
-  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"?"Disponible · datos SQL verificados":"Pendiente de conexión";
+  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"?"Disponible · datos SQL verificados":module.status;
   button.appendChild(code);button.appendChild(name);button.appendChild(status);
   button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();if(window.IETrack)window.IETrack("module_open");});
   host.appendChild(button);
@@ -486,11 +486,11 @@ function renderLibraryDocuments(){
   download.addEventListener("click",async function(){
    download.disabled=true;download.textContent="Preparando…";
    try{
-    var response=await authFetch(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
-    var payload=await response.json().catch(function(){return {};});
-    if(!response.ok)throw new Error(detailText(payload)||"No se pudo preparar la descarga.");
-    if(!/^https:\/\//i.test(payload.download_url||""))throw new Error("El servidor envió una liga de descarga no válida.");
-    var link=document.createElement("a");link.href=payload.download_url;link.target="_blank";link.rel="noopener";link.download=payload.filename;document.body.appendChild(link);link.click();link.remove();
+    var response=await request(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
+    if(!response.ok){var payload=await response.json().catch(function(){return {};});throw new Error(detailText(payload)||"No se pudo preparar la descarga.");}
+    var blob=await response.blob();var objectUrl=URL.createObjectURL(blob);
+    var link=document.createElement("a");link.href=objectUrl;link.download=doc.original_filename;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(objectUrl);},1000);
    }catch(error){$("libraryUploadStatus").textContent=error.message||"Error al descargar.";}
    finally{download.disabled=false;download.textContent="Descargar";}
   });
