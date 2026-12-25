@@ -217,7 +217,28 @@ function renderDashboardWorkspace(){
  });
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
  $("dashboardDetailText").textContent=selected.description;
- if(selectedDashboard==="ventas")loadSalesDashboard();
+ var detail=$("dashboardDetail");
+ var previous=$("salesDashboardData");if(previous)previous.remove();
+ var detailState=detail.querySelector(".dash-detail-head .dash-state");
+ var empty=detail.querySelector(".dash-empty");
+ if(selectedDashboard==="ventas"){
+  if(empty)empty.remove();
+  if(detailState)detailState.textContent="Consultando datos verificados…";
+  loadSalesDashboard();
+ }else{
+  if(detailState)detailState.textContent=selected.status||"En desarrollo";
+  if(!empty){
+   empty=document.createElement("div");empty.className="dash-empty";
+   var icon=document.createElement("span");icon.className="dash-empty-icon";icon.setAttribute("aria-hidden","true");icon.textContent="◷";
+   var strong=document.createElement("strong");strong.textContent=selected.status||"En desarrollo";
+   var message=document.createElement("span");message.textContent="Este módulo todavía no está habilitado. Cuando termine su desarrollo y validación, aparecerá aquí su información.";
+   empty.appendChild(icon);empty.appendChild(strong);empty.appendChild(message);detail.appendChild(empty);
+  }else{
+   empty.querySelector("strong").textContent=selected.status||"En desarrollo";
+   empty.querySelector("span:last-child").textContent="Este módulo todavía no está habilitado. Cuando termine su desarrollo y validación, aparecerá aquí su información.";
+  }
+  var connectionState=$("dashConnectionState");if(connectionState)connectionState.textContent="Ventas disponibles · otros módulos en desarrollo";
+ }
 }
 
 $("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
