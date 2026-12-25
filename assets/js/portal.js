@@ -18,6 +18,7 @@ var isPlatformAdmin=false;
 var selectedCompanyId=null;
 var libraryDocuments=[];
 var selectedDashboard="ventas";
+var salesLoadVersion=0;
 var dashboardCatalog=[
  {id:"tomografia",code:"00",group:"Visión general",name:"Tomografía · Diagnóstico 360°",status:"En desarrollo",description:"Vista general de la empresa."},
  {id:"radiografias",code:"00A",group:"Visión general",name:"Radiografías · Indicadores individuales",status:"En desarrollo",description:"Ficha individual de cada indicador."},
@@ -116,6 +117,7 @@ function salesBars(title,items,labelFn,valueFn){
  return section;
 }
 async function loadSalesDashboard(){
+ var requestVersion=++salesLoadVersion;
  var detail=$("dashboardDetail");if(!detail||!selectedCompanyId||!accessToken)return;
  var old=$("salesDashboardData");if(old)old.remove();
  var host=document.createElement("section");host.id="salesDashboardData";host.className="sales-dashboard-data";
@@ -134,6 +136,7 @@ async function loadSalesDashboard(){
   ]);
   var payloads=await Promise.all(results.map(function(r){return r.json();}));
   for(var i=0;i<results.length;i++)if(!results[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar la información comercial.");
+  if(requestVersion!==salesLoadVersion||selectedDashboard!=="ventas")return;
   host.textContent="";
   var summary=payloads[0];
   if(summary.status!=="ready"){
@@ -182,6 +185,7 @@ async function loadSalesDashboard(){
     host.appendChild(salesBars(section[0],ranked,section[2],function(x){return x.ingreso_pagado;}));
    });
  }catch(error){
+  if(requestVersion!==salesLoadVersion||selectedDashboard!=="ventas")return;
   host.textContent="";
   var message=document.createElement("p");message.className="sales-pending";
   message.textContent=error.message||"No fue posible cargar las ventas.";
@@ -218,6 +222,7 @@ function renderDashboardWorkspace(){
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
  $("dashboardDetailText").textContent=selected.description;
  var detail=$("dashboardDetail");
+ salesLoadVersion++;
  var previous=$("salesDashboardData");if(previous)previous.remove();
  var detailState=detail.querySelector(".dash-detail-head .dash-state");
  var empty=detail.querySelector(".dash-empty");
