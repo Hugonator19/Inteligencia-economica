@@ -368,3 +368,8 @@
 .sales-chart-fill{display:block;height:100%;border-radius:99px;background:var(--glass-accent,#78B9D0)}
 .sales-chart-value{font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.sales-chart-row{grid-template-columns:minmax(74px,1fr) minmax(54px,1.3fr) minmax(78px,.8fr);gap:.4rem}.sales-chart-label,.sales-chart-value{font-size:.72rem}}
+
+
+.portal .library-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.portal .library-heading-actions .btn{white-space:nowrap}
+@media(max-width:600px){.portal .library-heading-actions{width:100%;display:grid;grid-template-columns:1fr}.portal .library-heading-actions .btn{width:100%}}
