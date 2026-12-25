@@ -7,7 +7,7 @@ doc.documentElement.classList.add("js");
 
 /* ---- Navegación ---- */
 var menu=$("menu"),ab=$("abrirMenu");
-function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);doc.body.style.overflow=v?"hidden":""}
+function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);ab.setAttribute("aria-label",v?"Cerrar menú":"Abrir menú");doc.body.style.overflow=v?"hidden":""}
 ab.addEventListener("click",function(){abre(ab.getAttribute("aria-expanded")!=="true")});
 /* ---- Demostración sin fricción: abre una pestaña aislada y anima el acceso ---- */
 var demoLayer=$("demoLaunch"),demoStatus=$("demoLaunchStatus"),demoBusy=false;
