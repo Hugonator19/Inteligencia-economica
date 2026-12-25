@@ -385,3 +385,6 @@ section:not(.hero){position:relative}
 @media(prefers-reduced-motion:reduce){
  .menu{transition:none;transform:none}
 }
+
+/* Header dentro de la sesión privada: conserva solo la marca. */
+.en-portal .cab-actions,.en-portal .menu,.en-portal .abrir{display:none!important}
