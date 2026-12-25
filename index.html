@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="./assets/img/ie-app-180.png">
 <link rel="preload" href="./assets/fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./assets/css/sitio.css?v=20261224-header-billing-2">
-<link rel="stylesheet" href="./assets/css/portal.css?v=20261224-estable-1">
+<link rel="stylesheet" href="./assets/css/portal.css?v=20261224-library-upload-2">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -324,11 +324,11 @@
       <div class="library-heading"><div><p class="small">ARCHIVO DIGITAL DE LA EMPRESA</p><h3 id="libraryTitle">Biblioteca digital</h3><p>Reportes, análisis y entregas organizados en un solo lugar.</p></div><div class="library-heading-actions"><button type="button" class="btn btn-t" id="openLibraryUpload" hidden>＋ Subir archivo</button><button type="button" class="btn alt" id="backToDashboard">Volver al panel</button></div></div>
       <div class="library-toolbar"><label for="libraryFilter">Categoría</label><select id="libraryFilter"><option value="">Todos los documentos</option><option value="reporte_semanal">Reportes semanales</option><option value="reporte_mensual">Reportes mensuales</option><option value="analisis">Análisis</option><option value="entregable">Entregables</option><option value="documentacion">Documentación</option><option value="otro">Otros</option></select><span id="libraryCount">Consultando biblioteca…</span></div>
       <div class="library-upload" id="libraryUploadPanel" hidden>
-        <div><strong>Agregar un documento</strong><p>PDF, Excel, CSV, Word o imagen. Máximo 20 MB por archivo.</p></div>
+        <div><strong>Agregar un documento</strong><p>PDF, Excel, CSV, Word, imágenes y archivos de texto o código. Máximo 20 MB por archivo.</p></div>
         <form id="libraryUploadForm"><input id="librarySeriesId" type="hidden" value="">
           <label for="libraryTitleInput">Nombre del documento</label><input id="libraryTitleInput" name="title" type="text" maxlength="180" required placeholder="Ej. Reporte semanal — Semana 01">
           <div class="library-form-row"><div><label for="libraryCategoryInput">Categoría</label><select id="libraryCategoryInput" name="category"><option value="reporte_semanal">Reporte semanal</option><option value="reporte_mensual">Reporte mensual</option><option value="analisis">Análisis</option><option value="entregable">Entregable</option><option value="documentacion">Documentación</option><option value="otro">Otro</option></select></div><div><label for="libraryPeriodInput">Periodo (opcional)</label><input id="libraryPeriodInput" name="period_label" type="text" maxlength="80" placeholder="Ej. 16–22 dic 2026"></div></div>
-          <label for="libraryFileInput">Archivo</label><input id="libraryFileInput" name="file" type="file" accept=".pdf,.xlsx,.xls,.csv,.docx,.doc,.png,.jpg,.jpeg,.webp" required>
+          <label for="libraryFileInput">Archivo</label><input id="libraryFileInput" name="file" type="file" accept=".pdf,.xlsx,.xls,.csv,.docx,.doc,.png,.jpg,.jpeg,.webp,.sql,.txt,.json,.md,.py" required>
           <button class="btn btn-t" type="submit">Guardar en biblioteca</button><p id="libraryUploadStatus" role="status" aria-live="polite"></p>
         </form>
       </div>
