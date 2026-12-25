@@ -27,7 +27,7 @@ menu.addEventListener("click",function(e){if(e.target.closest("a")&&menu.classLi
 doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("abierto")){abre(false);ab.focus()}});
 matchMedia("(min-width:1081px)").addEventListener("change",function(e){if(e.matches&&menu.classList.contains("abierto"))abre(false)});
 var ruta=$("ruta");
-function baja(){$("cabecera").classList.toggle("baja",scrollY>8);
+function baja(){var total=doc.documentElement.scrollHeight-innerHeight,progress=total>0?Math.max(0,Math.min(100,scrollY/total*100)):0;if($("lecturaProgreso"))$("lecturaProgreso").style.width=progress+"%";$("cabecera").classList.toggle("baja",scrollY>8);
  if(!lento){var r=ruta.getBoundingClientRect(),p=(innerHeight*.86-r.top)/(innerHeight*.55);ruta.style.setProperty("--p",Math.max(0,Math.min(1,p)))}
  var act="inicio";["inicio","que-hacemos","soluciones","como-funciona","nosotros","contacto"].forEach(function(i){if($(i).getBoundingClientRect().top<innerHeight*.4)act=i});
  todos("#menu a",function(a){if(a.hash==="#"+act)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
