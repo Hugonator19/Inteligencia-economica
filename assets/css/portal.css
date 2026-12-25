@@ -373,3 +373,38 @@
 .portal .library-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .portal .library-heading-actions .btn{white-space:nowrap}
 @media(max-width:600px){.portal .library-heading-actions{width:100%;display:grid;grid-template-columns:1fr}.portal .library-heading-actions .btn{width:100%}}
+
+
+/* IE - Identidad corporativa amplia del espacio de empresa */
+.portal .dash-heading .company-identity{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:18px;
+  width:100%;
+  min-width:0;
+}
+.portal .company-logo,
+.portal .company-logo-fallback{
+  display:flex;
+  width:100%;
+  height:clamp(150px,22vw,260px);
+  max-width:none;
+  max-height:none;
+  box-sizing:border-box;
+  object-fit:contain;
+  object-position:center;
+  padding:22px clamp(18px,4vw,56px);
+  border-radius:18px;
+}
+.portal .company-identity > div{
+  width:100%;
+}
+@media(max-width:600px){
+  .portal .company-logo,
+  .portal .company-logo-fallback{
+    height:clamp(112px,34vw,170px);
+    padding:16px;
+  }
+  .portal .dash-heading .company-identity{gap:12px}
+}
