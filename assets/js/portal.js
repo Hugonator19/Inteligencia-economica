@@ -17,6 +17,7 @@ var platformCompanies=[];
 var isPlatformAdmin=false;
 var selectedCompanyId=null;
 var libraryDocuments=[];
+var canManageLibrary=false;
 var selectedDashboard="ventas";
 var salesLoadVersion=0;
 var dashboardCatalog=[
@@ -54,10 +55,10 @@ async function authFetch(url,options){
  return {ok:response.ok,status:response.status,json:async function(){if(body===null)throw new Error("El servidor respondió algo que no se pudo leer.");return body;}};
 }
 function clearCompany(){
- vista++;selectedCompanyId=null;libraryDocuments=[];
+ vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;
  $("libraryDocuments").textContent="";$("libraryCount").textContent="";$("libraryUploadStatus").textContent="";
  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryFilter").value="";
- $("libraryWorkspace").hidden=true;$("dashboardWorkspace").hidden=false;$("settingsCard").hidden=true;$("companyHome").hidden=true;
+ $("libraryWorkspace").hidden=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=true;$("dashboardWorkspace").hidden=false;$("settingsCard").hidden=true;$("companyHome").hidden=true;
  $("companyName").textContent="";$("companyRole").textContent="";$("brandLogo").value="";
  $("changePasswordForm").reset();$("passwordStatus").textContent="";$("brandingStatus").textContent="";
  applyBranding(null);
@@ -368,7 +369,7 @@ async function openPlatformCompany(company){
   if(!response.ok)throw new Error(detailText(payload)||"No fue posible registrar el acceso.");
   selectedCompanyId=payload.id;
   $("brandingForm").hidden=false;$("brandingPermissionNotice").hidden=true;
-  $("libraryUploadPanel").hidden=false;
+  canManageLibrary=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=false;
   await loadBranding(selectedCompanyId);
   $("platformDirectory").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Contexto de empresa";
@@ -403,7 +404,7 @@ async function openCompany(companyId){
   var company=await response.json();
   selectedCompanyId=company.id;
   var canBrand=["owner","admin"].includes(company.role);$("brandingForm").hidden=!canBrand;$("brandingPermissionNotice").hidden=canBrand;
-  $("libraryUploadPanel").hidden=!canBrand;
+  canManageLibrary=canBrand;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=!canBrand;
   await loadBranding(selectedCompanyId);
   $("companyPicker").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Panel de empresa";
@@ -458,7 +459,7 @@ function renderLibraryDocuments(){
    finally{historyButton.disabled=false;}
   });
   actions.appendChild(historyButton);
-  if(!$("libraryUploadPanel").hidden){
+  if(canManageLibrary){
    var activityButton=document.createElement("button");activityButton.type="button";activityButton.className="btn alt";activityButton.textContent="Actividad";
    activityButton.addEventListener("click",async function(){
     var activityBox=card.nextElementSibling;
@@ -482,7 +483,7 @@ function renderLibraryDocuments(){
    versionButton.addEventListener("click",function(){
     $("librarySeriesId").value=doc.series_id;$("libraryTitleInput").value=doc.title;
     $("libraryCategoryInput").value=doc.category;$("libraryPeriodInput").value=doc.period_label||"";
-    $("libraryFileInput").focus();$("libraryUploadStatus").textContent="Selecciona el archivo actualizado para crear la siguiente versión.";
+    $("libraryUploadPanel").hidden=false;$("libraryFileInput").focus();$("libraryUploadStatus").textContent="Selecciona el archivo actualizado para crear la siguiente versión.";
     $("libraryUploadForm").scrollIntoView({behavior:"smooth",block:"center"});
    });
    actions.appendChild(versionButton);
@@ -513,12 +514,13 @@ async function loadLibrary(){
  }catch(error){$("libraryDocuments").textContent=error.message||"No se pudo cargar la biblioteca.";$("libraryCount").textContent="Sin conexión";}
 }
 $("openLibrary").addEventListener("click",function(){
- $("dashboardWorkspace").hidden=true;$("libraryWorkspace").hidden=false;$("libraryUploadStatus").textContent="";loadLibrary();
+ $("dashboardWorkspace").hidden=true;$("libraryWorkspace").hidden=false;$("libraryUploadPanel").hidden=true;$("libraryUploadStatus").textContent="";loadLibrary();
 });
 $("backToDashboard").addEventListener("click",function(){
  $("libraryWorkspace").hidden=true;$("dashboardWorkspace").hidden=false;
 });
 $("libraryFilter").addEventListener("change",renderLibraryDocuments);
+$("openLibraryUpload").addEventListener("click",function(){if(!canManageLibrary)return;$("libraryUploadPanel").hidden=!$("libraryUploadPanel").hidden;if(!$("libraryUploadPanel").hidden)$("libraryTitleInput").focus();});
 $("libraryUploadForm").addEventListener("submit",async function(e){
  e.preventDefault();
  var file=$("libraryFileInput").files&&$("libraryFileInput").files[0];
