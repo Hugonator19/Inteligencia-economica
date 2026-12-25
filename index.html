@@ -321,9 +321,9 @@
       <p class="dash-footnote">Cada indicador se publicará únicamente después de validar su fuente, fórmula, periodo y permisos.</p>
     </section>
     <section class="library-workspace" id="libraryWorkspace" hidden aria-labelledby="libraryTitle">
-      <div class="library-heading"><div><p class="small">ARCHIVO DIGITAL DE LA EMPRESA</p><h3 id="libraryTitle">Biblioteca digital</h3><p>Reportes, análisis y entregas organizados en un solo lugar.</p></div><button type="button" class="btn alt" id="backToDashboard">Volver al panel</button></div>
+      <div class="library-heading"><div><p class="small">ARCHIVO DIGITAL DE LA EMPRESA</p><h3 id="libraryTitle">Biblioteca digital</h3><p>Reportes, análisis y entregas organizados en un solo lugar.</p></div><div class="library-heading-actions"><button type="button" class="btn btn-t" id="openLibraryUpload" hidden>＋ Subir archivo</button><button type="button" class="btn alt" id="backToDashboard">Volver al panel</button></div></div>
       <div class="library-toolbar"><label for="libraryFilter">Categoría</label><select id="libraryFilter"><option value="">Todos los documentos</option><option value="reporte_semanal">Reportes semanales</option><option value="reporte_mensual">Reportes mensuales</option><option value="analisis">Análisis</option><option value="entregable">Entregables</option><option value="documentacion">Documentación</option><option value="otro">Otros</option></select><span id="libraryCount">Consultando biblioteca…</span></div>
-      <div class="library-upload" id="libraryUploadPanel">
+      <div class="library-upload" id="libraryUploadPanel" hidden>
         <div><strong>Agregar un documento</strong><p>PDF, Excel, CSV, Word o imagen. Máximo 20 MB por archivo.</p></div>
         <form id="libraryUploadForm"><input id="librarySeriesId" type="hidden" value="">
           <label for="libraryTitleInput">Nombre del documento</label><input id="libraryTitleInput" name="title" type="text" maxlength="180" required placeholder="Ej. Reporte semanal — Semana 01">
