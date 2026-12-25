@@ -19,7 +19,7 @@ todos("[data-demo]",function(button){button.addEventListener("click",function(){
  demoLayer.classList.add("open");demoLayer.setAttribute("aria-hidden","false");
  if(demoStatus)demoStatus.innerHTML="Preparando tablero ejecutivo<span>_</span>";
  if(!tab){demoStatus.textContent="El navegador bloqueó la pestaña. Abriendo la demostración aquí…";setTimeout(function(){location.href="./demo.html?boot=1"},650);return}
- if(!lento){setTimeout(function(){demoStatus.innerHTML="Autenticación de invitado completada<span>_</span>"},520);setTimeout(function(){demoStatus.innerHTML="Tablero ejecutivo listo<span>_</span>"},1050)}
+ if(!lento){setTimeout(function(){demoStatus.innerHTML="Acceso de demostración habilitado<span>_</span>"},520);setTimeout(function(){demoStatus.innerHTML="Tablero ejecutivo listo<span>_</span>"},1050)}
  setTimeout(function(){demoLayer.classList.remove("open");demoLayer.setAttribute("aria-hidden","true");demoBusy=false},lento?250:1850);
 })});
 
