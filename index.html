@@ -7,7 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inteligencia Económica | Los datos de tu empresa, convertidos en decisiones</title>
-<meta name="description" content="Inteligencia Económica integra ventas, compras, gastos, inventarios y nómina para convertir los datos de tu empresa en indicadores confiables, hallazgos y decisiones. Conoce la plataforma y prueba la demostración interactiva.">\n<meta name="robots" content="index,follow,max-image-preview:large">\n<meta property="og:site_name" content="Inteligencia Económica">
+<meta name="description" content="Inteligencia Económica integra ventas, compras, gastos, inventarios y nómina para convertir los datos de tu empresa en indicadores confiables, hallazgos y decisiones. Conoce la plataforma y prueba la demostración interactiva.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="Inteligencia Económica">
 <meta name="theme-color" content="#111d29">
 <link rel="canonical" href="https://hugonator19.github.io/Inteligencia-economica/">
 <meta property="og:type" content="website">
@@ -28,19 +30,23 @@
 
 <header class="cab" id="cabecera">
   <div class="ancho cab-in">
-    <a class="marca" href="#inicio" aria-label="Inteligencia Económica, inicio"><img src="./assets/img/ie-logo-blanco.png" width="1208" height="256" alt="Inteligencia Económica"></a>
-    <nav class="menu" id="menu" aria-label="Principal">
-      <a href="#inicio">Inicio</a>\n      <a href="#plataforma">Plataforma</a>
-      <a href="#que-hacemos">Qué hacemos</a>
+    <a class="marca" href="#inicio" aria-label="Inteligencia Económica, inicio">
+      <img src="./assets/img/ie-logo-blanco.png" width="1208" height="256" alt="Inteligencia Económica">
+    </a>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
       <a href="#soluciones">Soluciones</a>
+      <a href="#plataforma">Plataforma</a>
       <a href="#como-funciona">Cómo funciona</a>
       <a href="#nosotros">Nosotros</a>
       <a href="#planes">Planes</a>
-      <a href="#privacidad">Privacidad y seguridad</a>
       <a href="#contacto">Contacto</a>
+      <button class="menu-action" type="button" data-login>Acceso clientes</button>
     </nav>
-    <button class="btn btn-t cab-btn" type="button" data-demo>Ver demostración ↗</button>\n    <button class="btn btn-l cab-login" type="button" id="openLogin">Acceso clientes</button>
-    <button class="abrir" type="button" id="abrirMenu" aria-expanded="false" aria-controls="menu"><span class="solo-lector">Menú</span><i></i><i></i></button>
+    <div class="cab-actions">
+      <button class="btn btn-t cab-btn" type="button" data-demo><span class="label-full">Ver demostración</span><span class="label-short">Ver demo</span><span aria-hidden="true">↗</span></button>
+      <button class="btn btn-l cab-login" type="button" id="openLogin">Acceso clientes</button>
+      <button class="abrir" type="button" id="abrirMenu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><i></i><i></i></button>
+    </div>
   </div>
 </header>
 
@@ -51,7 +57,8 @@
     <div class="hero-tx">
       <h1>Convertimos los datos de tu empresa en decisiones que puedes defender.</h1>
       <p class="entrada">Juntamos tus ventas, compras, inventarios, gastos y nómina, los ordenamos y te decimos qué está pasando, qué lo respalda y qué conviene evaluar. Sin cambiar los sistemas que ya usas.</p>
-      <div class="fila"><button class="btn btn-t" type="button" data-demo>Ver demostración interactiva ↗</button><a class="btn btn-l" href="#soluciones">Explorar soluciones</a></div>\n      <p class="hero-micro">Sin registro · Sin contraseña · Datos ficticios · Acceso inmediato</p>
+      <div class="fila"><button class="btn btn-t" type="button" data-demo>Ver demostración interactiva ↗</button><a class="btn btn-l" href="#soluciones">Explorar soluciones</a></div>
+      <p class="hero-micro">Sin registro · Sin contraseña · Datos ficticios · Acceso inmediato</p>
     </div>
     <div class="hero-vis">
       <canvas id="lienzo" aria-hidden="true"></canvas>
@@ -352,7 +359,9 @@
   <p id="portalStatus" role="status" aria-live="polite"></p>
 </section>
 
-<div class="demo-launch" id="demoLaunch" aria-hidden="true"><div class="demo-launch-grid"></div><div class="demo-launch-core"><div class="demo-launch-mark">IE<span> / CORE</span></div><p class="demo-launch-kicker">INICIANDO ENTORNO DE DEMOSTRACIÓN</p><div class="demo-terminal"><p><i>[ OK ]</i> Conexión segura establecida</p><p><i>[ OK ]</i> Cargando conjunto de datos ficticios</p><p><i>[ OK ]</i> Verificando aislamiento de sesión</p><p class="demo-terminal-live" id="demoLaunchStatus">Preparando tablero ejecutivo<span>_</span></p></div><div class="demo-launch-progress"><i></i></div><small>ENTORNO DE PRUEBA · SOLO LECTURA</small></div></div>\n\n<div class="login-layer" id="loginLayer" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+<div class="demo-launch" id="demoLaunch" aria-hidden="true"><div class="demo-launch-grid"></div><div class="demo-launch-core"><div class="demo-launch-mark">IE<span> / CORE</span></div><p class="demo-launch-kicker">INICIANDO ENTORNO DE DEMOSTRACIÓN</p><div class="demo-terminal"><p><i>[ OK ]</i> Conexión segura establecida</p><p><i>[ OK ]</i> Cargando conjunto de datos ficticios</p><p><i>[ OK ]</i> Verificando aislamiento de sesión</p><p class="demo-terminal-live" id="demoLaunchStatus">Preparando tablero ejecutivo<span>_</span></p></div><div class="demo-launch-progress"><i></i></div><small>ENTORNO DE PRUEBA · SOLO LECTURA</small></div></div>
+
+<div class="login-layer" id="loginLayer" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
   <div class="login-card">
     <button class="login-close" type="button" id="closeLogin" aria-label="Cerrar">×</button>
     <img class="login-logo" src="./assets/img/ie-logo-oscuro.png" width="1208" height="256" alt="Inteligencia Económica">
