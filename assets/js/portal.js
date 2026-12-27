@@ -21,24 +21,7 @@ var canManageLibrary=false;
 var selectedDashboard="ventas";
 var salesLoadVersion=0;
 var dashboardCatalog=[
- {id:"tomografia",code:"00",group:"Visión general",name:"Tomografía · Diagnóstico 360°",status:"En desarrollo",description:"Vista general de la empresa."},
- {id:"radiografias",code:"00A",group:"Visión general",name:"Radiografías · Indicadores individuales",status:"En desarrollo",description:"Ficha individual de cada indicador."},
- {id:"ventas",code:"01",group:"Actividad comercial",name:"Ventas",status:"Base analítica existente · conexión pendiente",description:"Ventas y su evolución."},
- {id:"clientes",code:"02",group:"Actividad comercial",name:"Clientes y demanda",status:"En desarrollo",description:"Comportamiento de la demanda."},
- {id:"caja",code:"03",group:"Finanzas",name:"Flujo de caja",status:"Base analítica existente · conexión pendiente",description:"Entradas y salidas de dinero."},
- {id:"rentabilidad",code:"04",group:"Finanzas",name:"Costos y rentabilidad",status:"Pendiente de información comparable",description:"Costos y rentabilidad, cuando la información esté completa."},
- {id:"inventario",code:"05",group:"Operación",name:"Inventario y abastecimiento",status:"Validación pendiente",description:"Existencias y abastecimiento."},
- {id:"compras",code:"06",group:"Operación",name:"Compras y proveedores",status:"En desarrollo",description:"Compras y proveedores."},
- {id:"solicitudes",code:"07",group:"Operación",name:"Solicitudes",status:"Base analítica existente · conexión pendiente",description:"Solicitudes y su seguimiento."},
- {id:"produccion",code:"08",group:"Producción y capacidad",name:"Producción y productividad",status:"En desarrollo",description:"Producción y uso de recursos."},
- {id:"capacidad",code:"09",group:"Producción y capacidad",name:"Tycoon · Capacidad y recursos",status:"En diseño",description:"Simulador para comparar formas de producir."},
- {id:"expansion",code:"10",group:"Producción y capacidad",name:"Tycoon · Expansión y segunda sucursal",status:"En diseño",description:"Simulador para evaluar una ampliación."},
- {id:"empleados",code:"11",group:"Personas y organización",name:"Empleados y desempeño",status:"En desarrollo",description:"Indicadores del equipo, con datos autorizados."},
- {id:"inteligencia",code:"12",group:"Inteligencia económica",name:"Hallazgos, anomalías y oportunidades",status:"Motor en construcción",description:"Hallazgos con su evidencia."},
- {id:"escenarios",code:"13",group:"Inteligencia económica",name:"Pronósticos y simulador de escenarios",status:"Planeado",description:"Escenarios con supuestos explícitos."},
- {id:"comparativos",code:"14",group:"Inteligencia económica",name:"Comparativos y referencias",status:"Planeado",description:"Comparación contra tu propio historial."},
- {id:"reportes",code:"15",group:"Entregables",name:"Reportes ejecutivos",status:"En desarrollo",description:"Reportes periódicos."},
- {id:"calidad",code:"16",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Motor en construcción",description:"Qué tan confiable es cada fuente."}
+ {id:"ventas",name:"Ventas",status:"Consultando disponibilidad",description:"Ingresos registrados y actividad comercial."}
 ];
 /* Si no hay conexión o el navegador bloquea la petición, el aviso sale en español. */
 function request(url,options){
@@ -54,14 +37,28 @@ async function authFetch(url,options){
  if(response.status===401){endSession("Tu sesión terminó. Vuelve a entrar.");return new Promise(function(){});}
  return {ok:response.ok,status:response.status,json:async function(){if(body===null)throw new Error("El servidor respondió algo que no se pudo leer.");return body;}};
 }
+function resetDashboardView(){
+ salesLoadVersion++;
+ var old=document.getElementById("salesDashboardData");if(old)old.remove();
+ ["dashboardKpis","salesMainChart","salesFindings","salesChartDetail"].forEach(function(id){var node=$(id);if(node)node.textContent="";});
+ $("dashConnectionState").textContent="Sin empresa seleccionada";
+ $("dashPeriod").textContent="Periodo pendiente";
+ $("dashUpdated").textContent="Actualización pendiente";
+ $("dashSalesModuleStatus").textContent="Sin datos";
+ $("dashboardDetailTitle").textContent="Detalle de ventas";
+ $("dashboardDetailText").textContent="Selecciona una empresa para consultar sus datos.";
+ $("dashboardComingSoon").textContent="Otros módulos estarán disponibles cuando sus datos y validaciones estén listos.";
+}
 function clearCompany(){
- vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;
+ vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;selectedDashboard="ventas";
  $("libraryDocuments").textContent="";$("libraryCount").textContent="";$("libraryUploadStatus").textContent="";
  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryFilter").value="";
- $("libraryWorkspace").hidden=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=true;$("dashboardWorkspace").hidden=false;$("settingsCard").hidden=true;$("companyHome").hidden=true;
- $("companyName").textContent="";$("companyRole").textContent="";$("brandLogo").value="";
+ $("libraryWorkspace").hidden=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=true;
+ $("dashboardWorkspace").hidden=false;$("settingsCard").hidden=true;$("companyHome").hidden=true;
+ $("companyName").textContent="";$("companyRole").textContent="";$("companyInitials").textContent="";
  $("changePasswordForm").reset();$("passwordStatus").textContent="";$("brandingStatus").textContent="";
- applyBranding(null);
+ $("brandingForm").reset();$("brandLogo").value="";$("brandLogoPreview").removeAttribute("src");$("brandLogoPreview").hidden=true;
+ $("brandLogoEmpty").hidden=false;applyBranding(null);resetDashboardView();
 }
 function endSession(message){
  clearCompany();
@@ -81,15 +78,16 @@ function roleName(role){return roleNames[role]||role;}
 function safeColor(value){return /^#[0-9a-f]{6}$/i.test(value||"")?value:"#78B9D0";}
 function safeLogo(value){return /^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-z0-9+\/=\s]+$/i.test(value||"")?value:"";}
 function applyBranding(branding){
- var root=$("clientPortal");
- var color=safeColor(branding&&branding.glass_color);
+ var root=$("clientPortal"),color=safeColor(branding&&branding.glass_color);
  root.style.setProperty("--glass-accent",color);
- $("glassColor").value=color;
- $("glassColorValue").textContent=color.toUpperCase();
- var logo=safeLogo(branding&&branding.logo_data_url);
- var img=$("companyLogo"),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty"),fallback=$("companyLogoFallback");
- if(logo){img.src=logo;img.hidden=false;preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;if(fallback)fallback.hidden=true;}
- else{img.removeAttribute("src");img.hidden=true;preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;if(fallback)fallback.hidden=false;}
+ $("glassColor").value=color;$("glassColorValue").textContent=color.toUpperCase();
+ var logo=safeLogo(branding&&branding.logo_data_url),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty");
+ if(logo){preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;}
+ else{preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;}
+}
+function companyInitials(name){
+ var words=String(name||"").trim().split(/\s+/).filter(Boolean);
+ return words.length>1?(words[0][0]+words[1][0]).toUpperCase():(words[0]||"IE").slice(0,2).toUpperCase();
 }
 async function loadBranding(tenantId){
  try{
