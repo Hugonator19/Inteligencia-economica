@@ -1,6 +1,8 @@
 /* Portada: los puntos sueltos del símbolo se ordenan en la curva cuando se conecta su fuente. */
 (function(){
-var cv=document.getElementById("lienzo"),x=cv.getContext("2d"),host=document.getElementById("fuentes"),lec=document.getElementById("lectura");
+var cv=document.getElementById("lienzo"),host=document.getElementById("fuentes"),lec=document.getElementById("lectura");
+if(!cv||!host||!lec)return;
+var x=cv.getContext("2d");if(!x)return;
 var F=[["ventas","Ventas","cuánto vendes y cuándo"],["compras","Compras","a quién le compras y cuánto"],["inventario","Inventario","qué falta reponer"],["gastos","Gastos","en qué se va el dinero"],["nomina","Nómina","cuánto pesa el equipo en tus costos"]];
 var on=[false,false,false,false,false],av=[0,0,0,0,0],ult=-1,quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* Curva del símbolo de IE, en proporción al lienzo */
@@ -49,6 +51,6 @@ lec.textContent=lee();
 var auto=setTimeout(function(){pon(0,true);auto=setTimeout(function(){pon(1,true)},quieto?0:900)},quieto?0:700);
 cv.addEventListener("pointermove",function(e){var b=cv.getBoundingClientRect();m=[e.clientX-b.left,e.clientY-b.top];if(!quieto)despierta()});
 ["pointerleave","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){m=null;despierta()})});
-new ResizeObserver(mide).observe(cv);
-new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)despierta()}).observe(cv);
+if(window.ResizeObserver)new ResizeObserver(mide).observe(cv);else{window.addEventListener("resize",mide);mide()}
+if(window.IntersectionObserver)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)despierta()}).observe(cv);
 })();
