@@ -97,8 +97,8 @@ async function loadBranding(tenantId){
  }catch(error){applyBranding({glass_color:"#78B9D0",logo_data_url:null});}
 }
 
-function salesMoney(value){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value||0));}
-function salesNumber(value){return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value||0));}
+function salesMoney(value){if(value===null||value===undefined||value==="")return "No disponible";return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value));}
+function salesNumber(value){if(value===null||value===undefined||value==="")return "No disponible";return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value));}
 function salesDate(value){
  if(!value)return "—";
  var d=new Date(String(value).slice(0,10)+"T12:00:00");
@@ -120,7 +120,7 @@ function renderKpi(host,label,value,definition,unit,period,state){
  card.appendChild(details);host.appendChild(card);
 }
 function renderSalesChart(host,items){
- host.textContent="";
+ host.textContent="";items=items.filter(function(item){return item.ingreso_cuentas!==null&&item.ingreso_cuentas!==undefined&&item.ingreso_cuentas!==""&&isFinite(Number(item.ingreso_cuentas));});
  if(!items.length){appendText(host,"p","sales-pending","No hay actividad diaria disponible para este periodo.");return;}
  var values=items.map(function(x){return Number(x.ingreso_cuentas||0);});
  var max=Math.max.apply(null,values.concat([1])),width=820,height=280,left=70,right=20,top=18,bottom=48;
@@ -225,7 +225,7 @@ function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
  host.textContent="";tabs.textContent="";
  var button=document.createElement("button");button.type="button";button.className="dash-module";button.setAttribute("aria-pressed","true");
- appendText(button,"strong","","Ventas");appendText(button,"small","dash-module-status","Consultando disponibilidad");
+ appendText(button,"strong","","Ventas");appendText(button,"small","dash-module-status","Consultando disponibilidad").id="dashSalesModuleStatus";
  host.appendChild(button);
  $("dashboardDetailTitle").textContent="Detalle de ventas";
  $("dashboardDetailText").textContent="Productos y categorías con mayor ingreso registrado, cuando el servidor los entregue.";
