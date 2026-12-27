@@ -60,7 +60,7 @@ $("chartMetric").addEventListener("change",draw);draw();window.addEventListener(
 document.querySelectorAll(".spark").forEach(function(element){
  var values=element.dataset.values.split(",").map(Number),w=180,h=28,max=Math.max.apply(null,values);
  var d=values.map(function(value,i){return(i?"L":"M")+(i*180/(values.length-1))+" "+(h-value/max*24+2);}).join(" ");
- element.innerHTML='<svg viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#65cbb9" stroke-width="2" stroke-linecap="round"/></svg>';
+ element.innerHTML='<svg viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#0b695e" stroke-width="2" stroke-linecap="round"/></svg>';
 });
 var names=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],day=[52,64,71,75,91,100,48];
 $("weekday").innerHTML=names.map(function(name,i){return'<div><b>'+day[i]+'</b><i style="--h:'+day[i]+'%"></i><span>'+name.slice(0,3)+'</span></div>';}).join("");
