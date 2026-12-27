@@ -412,7 +412,7 @@ async function openPlatformCompany(company){
   await loadBranding(selectedCompanyId);
   $("platformDirectory").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Contexto de empresa";
-  $("companyName").textContent=payload.name;$("companyInitials").textContent=companyInitials(payload.name);
+  $("companyName").textContent=payload.name;$("companyInitials").textContent=companyInitials(payload.name);$("companyLogoFallback").textContent=companyInitials(payload.name);
   $("companyRole").textContent="Administrador de plataforma · acceso auditado";
   $("portalMessage").textContent="Acceso administrativo registrado. Esta vista permite inspeccionar la estructura del portal; los indicadores solo estarán disponibles mediante autorización de datos específica.";
   $("changeCompany").hidden=false;
@@ -447,7 +447,7 @@ async function openCompany(companyId){
   await loadBranding(selectedCompanyId);
   $("companyPicker").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Panel de empresa";
-  $("companyName").textContent=company.name;$("companyInitials").textContent=companyInitials(company.name);
+  $("companyName").textContent=company.name;$("companyInitials").textContent=companyInitials(company.name);$("companyLogoFallback").textContent=companyInitials(company.name);
   $("companyRole").textContent="Perfil autorizado: "+roleName(company.role);
   $("portalMessage").textContent="Acceso verificado. Selecciona un módulo para revisar su estado de conexión y validación.";
   $("changeCompany").hidden=authorizedCompanies.length<2;
