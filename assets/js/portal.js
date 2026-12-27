@@ -21,7 +21,24 @@ var canManageLibrary=false;
 var selectedDashboard="ventas";
 var salesLoadVersion=0;
 var dashboardCatalog=[
- {id:"ventas",name:"Ventas",status:"Consultando disponibilidad",description:"Ingresos registrados y actividad comercial."}
+ {id:"tomografia",group:"Visión general",name:"Radiografía general",status:"En preparación",description:"Lectura ejecutiva del negocio y relación entre sus principales indicadores."},
+ {id:"radiografias",group:"Visión general",name:"Indicadores por área",status:"En preparación",description:"Ficha de cada indicador con definición, periodo, unidad, fuente y estado."},
+ {id:"ventas",group:"Actividad comercial",name:"Ventas",status:"Consultando disponibilidad",description:"Ingresos registrados, cuentas, piezas y evolución por fecha."},
+ {id:"clientes",group:"Actividad comercial",name:"Clientes y demanda",status:"En preparación",description:"Comportamiento de clientes, recurrencia y demanda, cuando existan datos suficientes."},
+ {id:"caja",group:"Finanzas",name:"Flujo de caja",status:"En preparación",description:"Entradas y salidas de dinero, conciliadas por periodo."},
+ {id:"rentabilidad",group:"Finanzas",name:"Costos y rentabilidad",status:"En preparación",description:"Costos, costo de ventas y rentabilidad, sin confundir ingresos con utilidad."},
+ {id:"inventario",group:"Operación",name:"Inventario y abastecimiento",status:"En preparación",description:"Existencias, movimientos y necesidades de reposición."},
+ {id:"compras",group:"Operación",name:"Compras y proveedores",status:"En preparación",description:"Compras, precios, frecuencia y comportamiento de proveedores."},
+ {id:"solicitudes",group:"Operación",name:"Solicitudes",status:"En preparación",description:"Solicitudes recibidas, atendidas y pendientes."},
+ {id:"produccion",group:"Producción y capacidad",name:"Producción y productividad",status:"En preparación",description:"Volumen, tiempos y aprovechamiento de recursos."},
+ {id:"capacidad",group:"Producción y capacidad",name:"Capacidad y recursos",status:"En preparación",description:"Capacidad operativa y uso de recursos."},
+ {id:"expansion",group:"Producción y capacidad",name:"Expansión y segunda sucursal",status:"En preparación",description:"Escenarios para evaluar crecimiento y nuevas ubicaciones."},
+ {id:"empleados",group:"Personas y organización",name:"Equipo y nómina",status:"En preparación",description:"Costos de personal e indicadores organizacionales, con datos autorizados."},
+ {id:"inteligencia",group:"Inteligencia económica",name:"Hallazgos y oportunidades",status:"En preparación",description:"Cambios, anomalías y oportunidades respaldados por evidencia."},
+ {id:"escenarios",group:"Inteligencia económica",name:"Pronósticos y escenarios",status:"En preparación",description:"Proyecciones con supuestos y límites explícitos."},
+ {id:"comparativos",group:"Inteligencia económica",name:"Comparativos y referencias",status:"En preparación",description:"Comparación con el historial propio del negocio."},
+ {id:"reportes",group:"Entregables",name:"Reportes ejecutivos",status:"En preparación",description:"Reportes semanales, mensuales, semestrales y anuales."},
+ {id:"calidad",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"En preparación",description:"Origen, consistencia, faltantes y confiabilidad de cada fuente."}
 ];
 /* Si no hay conexión o el navegador bloquea la petición, el aviso sale en español. */
 function request(url,options){
@@ -45,6 +62,7 @@ function resetDashboardView(){
  $("dashPeriod").textContent="Periodo pendiente";
  $("dashUpdated").textContent="Actualización pendiente";
  var moduleStatus=$("dashSalesModuleStatus");if(moduleStatus)moduleStatus.textContent="Sin datos";
+ var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Sin datos";
  $("dashboardDetailTitle").textContent="Detalle de ventas";
  $("dashboardDetailText").textContent="Selecciona una empresa para consultar sus datos.";
  $("dashboardComingSoon").textContent="Otros módulos estarán disponibles cuando sus datos y validaciones estén listos.";
@@ -184,8 +202,10 @@ async function loadSalesDashboard(){
   if(!summaryResponse.ok)throw new Error(detailText(summary)||"No se pudo consultar el resumen de ventas.");
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   var ready=summary.status==="ready";
-  var statusText=ready?"Datos disponibles":summary.status?"Sin datos disponibles":"Estado no confirmado";
-  $("dashConnectionState").textContent=statusText;$("dashSalesModuleStatus").textContent=statusText;
+  var statusText=ready?"Disponible":summary.status?"Sin datos":"Estado no confirmado";
+  $("dashConnectionState").textContent=statusText==="Disponible"?"Datos disponibles":statusText==="Sin datos"?"Sin datos disponibles":statusText;
+  $("dashSalesModuleStatus").textContent=statusText;
+  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent=statusText;
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at);
   kpis.textContent="";chart.textContent="";findings.textContent="";
@@ -221,20 +241,27 @@ async function loadSalesDashboard(){
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   kpis.textContent="";chart.textContent="";findings.textContent="";
   $("dashConnectionState").textContent="Error al consultar ventas";$("dashSalesModuleStatus").textContent="Error de conexión";
+  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Error de conexión";
   appendText(kpis,"p","sales-pending",error.message||"No fue posible cargar los datos de ventas.");
   appendText(chart,"p","sales-pending","La gráfica no está disponible por un error de conexión.");
   appendText(findings,"p","sales-pending","No se generarán hallazgos mientras no se pueda consultar la fuente.");
  }
 }
 function renderDashboardWorkspace(){
- var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
- host.textContent="";tabs.textContent="";
- var button=document.createElement("div");button.className="dash-module";button.setAttribute("aria-current","page");
- appendText(button,"strong","","Ventas");appendText(button,"small","dash-module-status","Consultando disponibilidad").id="dashSalesModuleStatus";
- host.appendChild(button);
- $("dashboardDetailTitle").textContent="Detalle de ventas";
- $("dashboardDetailText").textContent="Productos y categorías con mayor ingreso registrado, cuando el servidor los entregue.";
- $("dashboardComingSoon").textContent="Próximamente: otros módulos, cuando sus datos y validaciones estén disponibles.";
+ var host=$("dashboardModules"),tabs=$("dashCategories");if(!host)return;
+ host.textContent="";if(tabs){tabs.textContent="";tabs.hidden=true;}
+ dashboardCatalog.forEach(function(module){
+  var card=document.createElement("article");card.className="dash-module"+(module.id==="ventas"?" dash-module-live":"");
+  if(module.id==="ventas")card.setAttribute("aria-current","true");
+  appendText(card,"span","dash-module-group",module.group);
+  appendText(card,"strong","",module.name);
+  var status=appendText(card,"small","dash-module-status",module.status);
+  if(module.id==="ventas")status.id="dashSalesModuleStatus";
+  host.appendChild(card);
+ });
+ $("dashboardDetailTitle").textContent="Ventas";
+ $("dashboardDetailText").textContent="Ingresos registrados y actividad comercial. Los datos se muestran cuando el servidor confirma su disponibilidad.";
+ $("dashboardComingSoon").textContent="Los 18 módulos forman parte de la radiografía de IE. Se habilitan gradualmente conforme existan datos, validaciones y permisos.";
  resetDashboardView();loadSalesDashboard();
 }
 $("glassColor").addEventListener("input",function(){
