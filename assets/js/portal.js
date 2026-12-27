@@ -213,7 +213,6 @@ async function loadSalesDashboard(){
   appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
   if(responses.some(function(r){return !r.ok;}))appendText(findings,"p","sales-evidence-note","Parte del detalle no está disponible en este momento; los indicadores anteriores provienen del resumen del servidor.");
   var detailHost=document.createElement("div");detailHost.id="salesDashboardData";detailHost.className="sales-dashboard-data";
-  appendText(detailHost,"h4","","Detalle de ventas");
   var topLists=document.createElement("div");topLists.className="sales-top-grid";
   renderTopList(topLists,"Productos con más ingresos",responses[1].ok?(payloads[1].items||[]):[],"producto");
   renderTopList(topLists,"Categorías con más ingresos",responses[2].ok?(payloads[2].items||[]):[],"categoria");
