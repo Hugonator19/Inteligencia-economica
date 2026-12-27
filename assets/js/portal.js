@@ -164,7 +164,7 @@ function renderSalesChart(host,items){
 function renderTopList(host,title,items,nameField){
  var section=document.createElement("section");section.className="sales-top-list";appendText(section,"h4","",title);
  if(!items.length){appendText(section,"p","sales-pending","Sin datos para mostrar.");host.appendChild(section);return;}
- items.slice(0,8).forEach(function(item){var row=document.createElement("div");row.className="sales-top-row";appendText(row,"span","",item[nameField]||"Sin nombre");appendText(row,"strong","",salesMoney(item.ingreso_pagado));section.appendChild(row);});
+ items.slice().sort(function(a,b){return Number(b.ingreso_pagado||0)-Number(a.ingreso_pagado||0);}).slice(0,8).forEach(function(item){var row=document.createElement("div");row.className="sales-top-row";appendText(row,"span","",item[nameField]||"Sin nombre");appendText(row,"strong","",salesMoney(item.ingreso_pagado));section.appendChild(row);});
  host.appendChild(section);
 }
 async function loadSalesDashboard(){
