@@ -408,3 +408,44 @@
   }
   .portal .dash-heading .company-identity{gap:12px}
 }
+
+/* Dashboard de ventas: una jerarquía clara y datos legibles. */
+.portal .company-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.portal .company-initials{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--glass-accent) 18%,#172b3b);border:1px solid color-mix(in srgb,var(--glass-accent) 55%,transparent);color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em}
+.portal .dash-period-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;color:#c6d3dc;font-size:13px}
+.portal .dash-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.portal .sales-kpi{min-width:0}
+.portal .sales-kpi strong{font-size:clamp(1.25rem,2vw,1.7rem);overflow-wrap:anywhere}
+.portal .sales-kpi-label{font-size:14px!important;color:#e1eaf0!important}
+.portal .sales-kpi-period,.portal .sales-kpi-info{font-size:12px;color:#c6d3dc}
+.portal .sales-kpi-info summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center}
+.portal .sales-kpi-info p{margin:6px 0;line-height:1.5}
+.portal .sales-main-chart-card{margin-top:14px}
+.portal .sales-main-chart-card svg{width:100%;height:auto;display:block;overflow:visible}
+.portal .sales-axis{stroke:rgba(225,240,250,.2);stroke-width:1}
+.portal .sales-axis-label{fill:#d0dbe3;font-size:12px}
+.portal .sales-line{fill:none;stroke:var(--glass-accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.portal .sales-dot{fill:var(--glass-accent);stroke:#fff;stroke-width:2;pointer-events:none}
+.portal .sales-hit{fill:transparent;cursor:pointer}
+.portal .sales-hit:focus{outline:none;stroke:#fff;stroke-width:2}
+.portal .sales-chart-detail{min-height:24px;margin:8px 0 0;color:#eaf1f5;font-size:14px}
+.portal .sales-data-fold{margin-top:14px;color:#e0e9ef}
+.portal .sales-data-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.portal .sales-data-fold table{width:100%;border-collapse:collapse;font-size:14px}
+.portal .sales-data-fold th,.portal .sales-data-fold td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(225,240,255,.14)}
+.portal .sales-findings-panel{margin:14px 0;padding:16px 18px;border:1px solid rgba(225,240,255,.15);border-radius:14px;background:rgba(255,255,255,.04)}
+.portal .sales-findings-panel h4{margin:0 0 10px;color:#f4f8fc;font-size:1rem}
+.portal .sales-quality-note,.portal .sales-evidence-note{margin:8px 0;color:#e0e9ef;line-height:1.5;font-size:14px}
+.portal .sales-evidence-note{color:#c6d3dc}
+.portal .sales-top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.portal .sales-top-list h4{font-size:15px;margin:8px 0}
+.portal .sales-top-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(225,240,255,.12);font-size:14px}
+.portal .sales-top-row strong{white-space:nowrap}
+.portal .dashboard-coming-soon{margin:10px 0 0;color:#c0cdd6;font-size:13px}
+.portal .dash-navigation{margin-top:18px}
+.portal .dash-module{max-width:240px;min-height:62px;align-items:center}
+.portal .dash-module-status{font-size:12px}
+.portal .sales-pending{padding:14px;border:1px solid rgba(120,185,208,.3);border-radius:12px;color:#e0e9ef;line-height:1.5}
+@media(max-width:850px){.portal .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.portal .sales-top-grid{grid-template-columns:1fr}.portal .dash-period-meta{display:grid;gap:4px}.portal .company-initials{width:38px;height:38px;flex-basis:38px}.portal .dash-module{max-width:none}}
+@media(prefers-reduced-motion:reduce){.portal .sales-hit{scroll-behavior:auto}}
