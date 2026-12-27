@@ -242,7 +242,7 @@ function renderTopList(host,title,items,nameField,periodLabel){
   var micro=document.createElement("span");micro.className="sales-hover-trend";appendText(micro,"small","","Índice frente al producto líder");var mini=document.createElement("span");mini.className="sales-top-track sales-top-track-tooltip";var miniFill=document.createElement("span");miniFill.className="sales-top-fill";miniFill.style.width=Math.max(0,Math.min(100,share))+"%";mini.appendChild(miniFill);micro.appendChild(mini);tip.appendChild(micro);row.appendChild(tip);
   function show(){tip.hidden=false;}function hide(){if(document.activeElement!==row)tip.hidden=true;}
   row.addEventListener("pointerenter",show);row.addEventListener("pointerleave",hide);row.addEventListener("focus",show);row.addEventListener("blur",function(){tip.hidden=true;});
-  host.appendChild(row);
+  section.appendChild(row);
  });
  host.appendChild(section);
 }
