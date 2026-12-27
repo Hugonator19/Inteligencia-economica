@@ -44,7 +44,7 @@ function resetDashboardView(){
  $("dashConnectionState").textContent="Sin empresa seleccionada";
  $("dashPeriod").textContent="Periodo pendiente";
  $("dashUpdated").textContent="Actualización pendiente";
- $("dashSalesModuleStatus").textContent="Sin datos";
+ var moduleStatus=$("dashSalesModuleStatus");if(moduleStatus)moduleStatus.textContent="Sin datos";
  $("dashboardDetailTitle").textContent="Detalle de ventas";
  $("dashboardDetailText").textContent="Selecciona una empresa para consultar sus datos.";
  $("dashboardComingSoon").textContent="Otros módulos estarán disponibles cuando sus datos y validaciones estén listos.";
@@ -514,6 +514,8 @@ $("libraryUploadForm").addEventListener("submit",async function(e){
  if(!file){$("libraryUploadStatus").textContent="Selecciona un archivo.";return;}
  var allowedExtensions=[".pdf",".xlsx",".xls",".csv",".docx",".doc",".png",".jpg",".jpeg",".webp"];
  var extension=(file.name.match(/\.[^.]+$/)||[""])[0].toLowerCase();
+ var allowedMimes=["application/pdf","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel","text/csv","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/msword","image/png","image/jpeg","image/webp"];
+ if(file.type&&allowedMimes.indexOf(file.type)<0){$("libraryUploadStatus").textContent="El contenido del archivo no coincide con los tipos permitidos.";return;}
  if(allowedExtensions.indexOf(extension)<0){$("libraryUploadStatus").textContent="Tipo de archivo no permitido. Usa PDF, Excel, CSV, Word o imagen.";return;}
  if(file.size>20*1024*1024){$("libraryUploadStatus").textContent="El archivo supera el límite de 20 MB.";return;}
  var form=new FormData();
