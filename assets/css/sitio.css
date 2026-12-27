@@ -512,3 +512,46 @@ section:not(.hero){position:relative}
 .founder-card{grid-column:1/-1;padding:18px;border:1px solid rgba(15,65,62,.2);border-radius:12px}
 .founder-card .eyebrow{margin-bottom:8px}
 .plan-deliverables{margin-top:12px;font-size:14px;color:#526574;line-height:1.5}
+
+/* Paleta original IE y contraste de lectura. */
+:root{
+ --marino:#111d29;--marino2:#1a2a39;--turq:#17b8a6;--turq-o:#0b695e;
+ --ambar:#e6a84d;--hueso:#f5f3ee;--dato:#ecdfc8;--tinta:#121f2c;
+ --mute:#52606e;--linea:#dcd8cf;
+}
+.hero.oscuro{background-color:var(--marino);color:#fff}
+.hero.oscuro .entrada{color:#c5d1da}
+.hero.oscuro .nota{color:#b8c6d0}
+.hero.oscuro .eyebrow{color:#6fe0d2}
+.claro{background:var(--hueso);color:var(--tinta)}
+.claro .entrada,.claro p{color:#52606e}
+.blanco{background:#fff;color:var(--tinta)}
+.blanco p,.blanco li,.blanco .section-heading>p{color:#40515e}
+.verde{background:var(--turq-o);color:#fff}
+.verde .entrada,.verde p{color:#d8eeea}
+.eyebrow{color:#0b695e}
+.oscuro .eyebrow,.verde .eyebrow{color:#7de0d3}
+.btn-t{background:var(--turq);color:#071d28;border-color:var(--turq)}
+.btn-t:hover{background:#45d4c4;color:#071d28}
+.btn-l{color:#f4f7f9;border-color:rgba(245,248,250,.55)}
+.btn-l:hover{background:rgba(255,255,255,.12);color:#fff}
+.validation-note{background:#e6f2ef;border-left-color:#0b695e;color:#173a36}
+.validation-note strong,.validation-note a{color:#0b514b}
+.founder-card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
+.founder-card h3{color:#fff}
+.founder-card p{color:#e0e9ed}
+.availability{color:#0b695e}
+.availability.upcoming{color:#76551c}
+.faq-list summary{color:#142b38}
+.faq-list details p{color:#40515e}
+.plan-deliverables{color:#40515e}
+.contact-section .forma label{color:#f1f5f7}
+.contact-section .forma input,.contact-section .forma select,.contact-section .forma textarea{color:#f2f7f9;background:#102333;border-color:#6c8494}
+.contact-section .forma input::placeholder,.contact-section .forma textarea::placeholder{color:#b9c7d1}
+.contact-email a{color:#8de0d4}
+.footer-simple nav a,.footer-simple nav button{color:#dce6eb}
+@media(prefers-reduced-motion:reduce){.hero .fuentes button,.hero .hero-vis{transition:none!important}}
+
+.claro .btn-l,.blanco .btn-l{color:var(--marino);border-color:#52606e}
+.claro .btn-l:hover,.blanco .btn-l:hover{color:#fff;background:var(--marino);border-color:var(--marino)}
+.blanco .eyebrow,.claro .eyebrow{color:#0b695e}

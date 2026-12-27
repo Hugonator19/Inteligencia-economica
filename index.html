@@ -51,20 +51,22 @@
 <section class="hero oscuro" id="inicio">
   <div class="ancho hero-in">
     <div class="hero-tx">
-      <p class="eyebrow">INTELIGENCIA ECONÓMICA PARA PYMES</p>
-      <h1>Entiende qué está pasando en tu negocio y qué conviene revisar.</h1>
-      <p class="entrada">Integramos la información que ya genera tu empresa y la convertimos en indicadores claros, con periodo, origen y explicación. Sin cambiar tu punto de venta.</p>
-      <div class="fila hero-actions">
-        <button class="btn btn-t" type="button" data-demo>Ver demo ↗</button>
-        <a class="btn btn-l" href="#contacto">Pedir diagnóstico</a>
+      <p class="eyebrow">INTELIGENCIA ECONÓMICA · DATOS QUE SE CONVIERTEN EN DECISIONES</p>
+      <h1>Convertimos los datos de tu empresa en decisiones que puedes defender.</h1>
+      <p class="entrada">Juntamos tus ventas, compras, inventarios, gastos y nómina, los ordenamos y te decimos qué está pasando, qué lo respalda y qué conviene evaluar. Sin cambiar los sistemas que ya usas.</p>
+      <div class="fila">
+        <a class="btn btn-t" href="#soluciones">Conocer las soluciones</a>
+        <button class="btn btn-l" type="button" data-demo>Ver demo interactiva</button>
       </div>
-      <p class="hero-micro">Demostración ficticia · Sin registro · Sin contraseña</p>
+      <p class="nota">Etapa piloto de validación · Sin costo durante esta etapa</p>
     </div>
-    <div class="hero-proof">
-      <div class="proof-kicker">QUÉ RECIBES</div>
-      <div><strong>Una lectura clara</strong><span>Qué pasó, de dónde sale cada cifra y qué falta para entenderla.</span></div>
-      <div><strong>Un panel privado</strong><span>Ventas disponibles cuando la fuente de tu empresa está conectada.</span></div>
-      <div><strong>Una conversación útil</strong><span>Hallazgos respaldados, no recomendaciones inventadas.</span></div>
+    <div class="hero-vis">
+      <canvas id="lienzo" aria-hidden="true"></canvas>
+      <div class="hero-ctl">
+        <p class="ctl-t" id="ctlT">Conecta una fuente y mira cómo se ordena</p>
+        <div class="fuentes" id="fuentes" role="group" aria-labelledby="ctlT"></div>
+        <p class="lectura" id="lectura" role="status"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -123,7 +125,7 @@
 
 <section class="verde" id="confianza">
   <div class="ancho trust-layout">
-    <div><p class="eyebrow">CONFIANZA Y CRITERIO</p><h2>Una cifra sin contexto no es una respuesta.</h2><p class="entrada">No llamamos utilidad a los ingresos. No convertimos una coincidencia en una causa. Si falta información, lo decimos antes de recomendar.</p></div>
+    <div><p class="eyebrow">CONFIANZA Y CRITERIO</p><h2>Preferimos decirte «falta un dato» que darte un número bonito.</h2><p class="entrada">Inteligencia Económica existe para que las pequeñas y medianas empresas entiendan su operación con rigor: ordenamos sus fuentes, explicamos qué respalda cada cifra y distinguimos los hechos de las hipótesis.</p></div>
     <div class="trust-points">
       <article><h3>Cada indicador tiene contexto</h3><p>Periodo, unidad, fuente, definición y estado de disponibilidad.</p></article>
       <article><h3>La información de tu empresa no es publicidad</h3><p>No publicamos datos ni los usamos en demostraciones o casos públicos sin autorización.</p></article>
@@ -183,7 +185,7 @@
   <div class="portal-card" id="companyHome" hidden>
     <div class="dash-heading">
       <div class="company-identity">
-        <span id="companyInitials" class="company-initials" aria-hidden="true">IE</span>
+        <span id="companyLogoFallback" class="company-logo-fallback" aria-hidden="true">IE</span><img id="companyLogo" class="company-logo" alt="Logotipo de la empresa" hidden><span id="companyInitials" hidden>IE</span>
         <div><p class="small" id="companyRole"></p><h2 id="companyName"></h2><p id="portalMessage" class="portal-muted">Espacio privado de la empresa.</p></div>
       </div>
       <div class="dash-actions"><button type="button" class="btn alt" id="changeCompany" hidden>Cambiar de empresa</button><button type="button" class="btn alt" id="openLibrary">Biblioteca</button><button type="button" class="btn alt" id="openSettings">Configuración</button></div>
@@ -289,6 +291,7 @@
 <script src="./config.js"></script>
 <script src="./assets/js/portal.js?v=20261227-radiography-2"></script>
 <script src="./assets/js/sitio-config.js"></script>
-<script src="./assets/js/sitio.js?v=20261227-validation-1"></script>
+<script src="./assets/js/hero.js?v=20261227-identity-1"></script>
+<script src="./assets/js/sitio.js?v=20261227-identity-1"></script>
 </body>
 </html>

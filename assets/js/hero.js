@@ -1,6 +1,8 @@
 /* Portada: los puntos sueltos del símbolo se ordenan en la curva cuando se conecta su fuente. */
 (function(){
-var cv=document.getElementById("lienzo"),x=cv.getContext("2d"),host=document.getElementById("fuentes"),lec=document.getElementById("lectura");
+var cv=document.getElementById("lienzo"),host=document.getElementById("fuentes"),lec=document.getElementById("lectura");
+if(!cv||!host||!lec)return;
+var x=cv.getContext("2d");if(!x)return;
 var F=[["ventas","Ventas","cuánto vendes y cuándo"],["compras","Compras","a quién le compras y cuánto"],["inventario","Inventario","qué falta reponer"],["gastos","Gastos","en qué se va el dinero"],["nomina","Nómina","cuánto pesa el equipo en tus costos"]];
 var on=[false,false,false,false,false],av=[0,0,0,0,0],ult=-1,quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* Curva del símbolo de IE, en proporción al lienzo */
@@ -36,11 +38,12 @@ function cuadro(){
 function despierta(){if(!vivo){vivo=true;requestAnimationFrame(cuadro)}}
 function lista(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1]}
 function lee(){
- var hay=on.filter(Boolean).length,fu=[0,1,3,4].filter(function(i){return!on[i]}).map(function(i){return F[i][1].toLowerCase()});
+ var hay=on.filter(Boolean).length,fu=F.filter(function(f,i){return!on[i]}).map(function(f){return f[1].toLowerCase()});
  if(!hay)return"Cada punto es un registro suelto. Mientras no se junten, no cuentan nada.";
- if(hay===5)return"Las cinco fuentes ya cuentan la misma historia. Ahora sí hay con qué decidir.";
- var i=ult>=0&&on[ult]?ult:on.indexOf(true),t="Con "+F[i][1].toLowerCase()+" ya se ve "+F[i][2]+". ";
- return t+(fu.length?"Para calcular utilidad falta"+(fu.length>1?"n ":" ")+lista(fu)+": no la inventamos.":"Ya se puede calcular utilidad; falta inventario para saber qué reponer.")}
+ if(hay===5)return"Las cinco fuentes están conectadas. Ya pueden analizarse en conjunto; cada resultado conserva su evidencia y sus límites.";
+ var i=ult>=0&&on[ult]?ult:on.indexOf(true),t="Con "+F[i][1].toLowerCase()+" ya se puede revisar "+F[i][2]+". ";
+ return t+"Para una lectura completa faltan "+lista(fu)+". No damos por calculada la utilidad hasta conciliar inventario, compras y egresos."
+}
 F.forEach(function(f,i){var b=document.createElement("button");b.type="button";b.textContent=f[1];b.setAttribute("aria-pressed","false");
  b.addEventListener("click",function(){clearTimeout(auto);pon(i,!on[i])});host.appendChild(b)});
 function pon(i,v){on[i]=v;ult=v?i:ult;host.children[i].setAttribute("aria-pressed",v);lec.textContent=lee();despierta()}
@@ -49,6 +52,6 @@ lec.textContent=lee();
 var auto=setTimeout(function(){pon(0,true);auto=setTimeout(function(){pon(1,true)},quieto?0:900)},quieto?0:700);
 cv.addEventListener("pointermove",function(e){var b=cv.getBoundingClientRect();m=[e.clientX-b.left,e.clientY-b.top];if(!quieto)despierta()});
 ["pointerleave","pointercancel"].forEach(function(n){cv.addEventListener(n,function(){m=null;despierta()})});
-new ResizeObserver(mide).observe(cv);
-new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)despierta()}).observe(cv);
+if(window.ResizeObserver)new ResizeObserver(mide).observe(cv);else{window.addEventListener("resize",mide);mide()}
+if(window.IntersectionObserver)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)despierta()}).observe(cv);
 })();
