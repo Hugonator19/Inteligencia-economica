@@ -513,3 +513,8 @@
 .portal button:focus-visible,.portal a:focus-visible,.login-card button:focus-visible,.login-card input:focus-visible{outline:3px solid #e6a84d;outline-offset:3px}
 .portal .dash-actions .btn,.portal .dash-module{min-height:44px}
 @media(prefers-reduced-motion:reduce){.portal .dash-module,.portal .company-choice,.portal .btn{transition:none!important}}
+
+.portal{--glass-accent:#168e86}
+.portal button,.login-card button{min-height:44px}
+.portal .portal-card :focus-visible,.portal .dash-detail :focus-visible,.portal .dash-chart-card :focus-visible,.portal .sales-findings-panel :focus-visible,.login-card :focus-visible{outline-color:#0b695e}
+.portal>.portal-top :focus-visible,.portal>.portal-status :focus-visible{outline-color:#e6a84d}
