@@ -551,3 +551,7 @@ section:not(.hero){position:relative}
 .contact-email a{color:#8de0d4}
 .footer-simple nav a,.footer-simple nav button{color:#dce6eb}
 @media(prefers-reduced-motion:reduce){.hero .fuentes button,.hero .hero-vis{transition:none!important}}
+
+.claro .btn-l,.blanco .btn-l{color:var(--marino);border-color:#52606e}
+.claro .btn-l:hover,.blanco .btn-l:hover{color:#fff;background:var(--marino);border-color:var(--marino)}
+.blanco .eyebrow,.claro .eyebrow{color:#0b695e}
