@@ -103,12 +103,24 @@ function safeColor(value){
 }
 function safeLogo(value){return /^data:image\/(png|jpeg|webp);base64,[a-z0-9+\/=\s]+$/i.test(value||"")?value:"";}
 function applyBranding(branding){
- var root=$("clientPortal"),color=safeColor(branding&&branding.glass_color);
+ var root=$("clientPortal"),home=$("companyHome"),color=safeColor(branding&&branding.glass_color);
  root.style.setProperty("--glass-accent",color);
  $("glassColor").value=color;$("glassColorValue").textContent=color.toUpperCase();
  var logo=safeLogo(branding&&branding.logo_data_url),preview=$("brandLogoPreview"),empty=$("brandLogoEmpty");
- if(logo){preview.src=logo;preview.hidden=false;if(empty)empty.hidden=true;}
- else{preview.removeAttribute("src");preview.hidden=true;if(empty)empty.hidden=false;}
+ var image=$("companyLogo"),fallback=$("companyLogoFallback");
+ if(logo){
+  if(image){image.src=logo;image.hidden=false;}
+  if(fallback)fallback.hidden=true;
+  if(preview){preview.src=logo;preview.hidden=false;}
+  if(empty)empty.hidden=true;
+  if(home)home.style.setProperty("--company-watermark",'url("'+logo+'")');
+ }else{
+  if(image){image.removeAttribute("src");image.hidden=true;}
+  if(fallback){fallback.hidden=false;fallback.textContent=companyInitials($("companyName").textContent);}
+  if(preview){preview.removeAttribute("src");preview.hidden=true;}
+  if(empty)empty.hidden=false;
+  if(home)home.style.setProperty("--company-watermark","none");
+ }
 }
 function companyInitials(name){
  var words=String(name||"").trim().split(/\s+/).filter(Boolean);
