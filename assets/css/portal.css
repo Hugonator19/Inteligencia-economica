@@ -408,3 +408,134 @@
   }
   .portal .dash-heading .company-identity{gap:12px}
 }
+
+/* Dashboard de ventas: una jerarquía clara y datos legibles. */
+.portal .company-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.portal .company-initials{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--glass-accent) 18%,#172b3b);border:1px solid color-mix(in srgb,var(--glass-accent) 55%,transparent);color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em}
+.portal .dash-period-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;color:#c6d3dc;font-size:13px}
+.portal .dash-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.portal .sales-kpi{min-width:0}
+.portal .sales-kpi strong{font-size:clamp(1.25rem,2vw,1.7rem);overflow-wrap:anywhere}
+.portal .sales-kpi-label{font-size:14px!important;color:#e1eaf0!important}
+.portal .sales-kpi-period,.portal .sales-kpi-info{font-size:12px;color:#c6d3dc}
+.portal .sales-kpi-info summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center}
+.portal .sales-kpi-info p{margin:6px 0;line-height:1.5}
+.portal .sales-main-chart-card{margin-top:14px}
+.portal .sales-main-chart-card svg{width:100%;height:auto;display:block;overflow:visible}
+.portal .sales-axis{stroke:rgba(225,240,250,.2);stroke-width:1}
+.portal .sales-axis-label{fill:#d0dbe3;font-size:12px}
+.portal .sales-line{fill:none;stroke:var(--glass-accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.portal .sales-dot{fill:var(--glass-accent);stroke:#fff;stroke-width:2;pointer-events:none}
+.portal .sales-hit{fill:transparent;cursor:pointer}
+.portal .sales-hit:focus{outline:none;stroke:#fff;stroke-width:2}
+.portal .sales-chart-detail{min-height:24px;margin:8px 0 0;color:#eaf1f5;font-size:14px}
+.portal .sales-data-fold{margin-top:14px;color:#e0e9ef}
+.portal .sales-data-fold summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.portal .sales-data-fold table{width:100%;border-collapse:collapse;font-size:14px}
+.portal .sales-data-fold th,.portal .sales-data-fold td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(225,240,255,.14)}
+.portal .sales-findings-panel{margin:14px 0;padding:16px 18px;border:1px solid rgba(225,240,255,.15);border-radius:14px;background:rgba(255,255,255,.04)}
+.portal .sales-findings-panel h4{margin:0 0 10px;color:#f4f8fc;font-size:1rem}
+.portal .sales-quality-note,.portal .sales-evidence-note{margin:8px 0;color:#e0e9ef;line-height:1.5;font-size:14px}
+.portal .sales-evidence-note{color:#c6d3dc}
+.portal .sales-top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.portal .sales-top-list h4{font-size:15px;margin:8px 0}
+.portal .sales-top-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(225,240,255,.12);font-size:14px}
+.portal .sales-top-row strong{white-space:nowrap}
+.portal .dashboard-coming-soon{margin:10px 0 0;color:#c0cdd6;font-size:13px}
+.portal .dash-navigation{margin-top:18px}
+.portal .dash-module{max-width:240px;min-height:62px;align-items:center}
+.portal .dash-module-status{font-size:12px}
+.portal .sales-pending{padding:14px;border:1px solid rgba(120,185,208,.3);border-radius:12px;color:#e0e9ef;line-height:1.5}
+@media(max-width:850px){.portal .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.portal .sales-top-grid{grid-template-columns:1fr}.portal .dash-period-meta{display:grid;gap:4px}.portal .company-initials{width:38px;height:38px;flex-basis:38px}.portal .dash-module{max-width:none}}
+@media(prefers-reduced-motion:reduce){.portal .sales-hit{scroll-behavior:auto}}
+
+/* Sistema visual IE compartido: sólidos, legibles y sin efectos de cristal. */
+.portal{background:var(--marino);background-image:none;color:#f5f3ee}
+.portal:before,.portal:after{display:none}
+.portal .portal-card,.portal .dash-detail,.portal .dash-chart-card,.portal .sales-findings-panel{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:14px;
+ box-shadow:0 10px 26px rgba(0,0,0,.12);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.portal-card h2,.portal-card h3,.portal-card h4,.portal .dash-detail h4,.portal .sales-findings-panel h4{color:var(--tinta)}
+.portal-card p,.portal-muted,.portal .dash-detail>p:not(.small),.portal .sales-quality-note,.portal .sales-evidence-note{color:var(--mute)}
+.portal .dash-heading h2,.portal .dash-title-row h3{color:#f5f3ee;text-shadow:none}
+.portal .dash-workspace{border-color:rgba(245,243,238,.2)}
+.portal .dash-state{color:#0b695e;background:#e0f1ed;border:1px solid #b9dcd5}
+.portal .dash-kpi,.portal .sales-kpi,.portal .dash-chart-card{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:14px;box-shadow:none;backdrop-filter:none
+}
+.portal .sales-kpi-label{color:#344b5a!important}
+.portal .sales-kpi strong{color:var(--tinta)}
+.portal .sales-kpi-period,.portal .sales-kpi-info{color:var(--mute)}
+.portal .sales-kpi-info p{color:var(--mute)}
+.portal .sales-main-chart-card h4{color:var(--tinta)}
+.portal .sales-axis{stroke:#dcd8cf}
+.portal .sales-axis-label{fill:#52606e}
+.portal .sales-line{stroke:var(--glass-accent)}
+.portal .sales-dot{stroke:#fff}
+.portal .sales-hit:focus{stroke:#0b695e}
+.portal .sales-chart-detail{color:#344b5a}
+.portal .sales-data-fold{color:var(--tinta)}
+.portal .sales-data-fold th,.portal .sales-data-fold td{border-color:#dcd8cf}
+.portal .sales-findings-panel{background:#fff}
+.portal .sales-quality-note,.portal .sales-evidence-note{color:#52606e}
+.portal .sales-top-row{border-color:#dcd8cf;color:#344b5a}
+.portal .sales-pending{color:#52606e;background:#f5f3ee;border-color:#dcd8cf}
+.portal .dash-module{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:12px;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none
+}
+.portal .dash-module:before,.portal .dash-module:after{display:none}
+.portal .dash-module strong{color:var(--tinta)}
+.portal .dash-module-status{color:var(--mute)}
+.portal .dash-module[aria-current="page"]{border-color:var(--glass-accent);box-shadow:inset 0 0 0 1px var(--glass-accent)}
+.portal .dash-nav-hint{color:#dce7ee}
+.portal .company-choice{color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:12px;backdrop-filter:none;box-shadow:none}
+.portal .company-choice:hover{background:#f5fbf9;border-color:var(--turq-o);transform:none}
+.portal .alt,.portal .btn.alt{color:var(--tinta)!important;background:#fff!important;border:1px solid var(--linea)!important;border-radius:10px;box-shadow:none;backdrop-filter:none}
+.portal .alt:hover,.portal .btn.alt:hover{color:#fff!important;background:var(--marino)!important;border-color:var(--marino)!important;transform:none}
+.portal .btn{border-radius:10px;box-shadow:none;transition:background .15s,border-color .15s,color .15s}
+.portal input,.portal select{color:var(--tinta);background:#fff;border:1px solid #9aa8b1;border-radius:10px}
+.portal input::placeholder{color:#637482}
+.portal .dash-footnote{color:#d0dbe2}
+.portal .portal-error{color:#a1301c}
+.login-layer{background:rgba(8,20,30,.78);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-card{color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-card h2,.login-secondary-form h3{color:var(--tinta)}
+.login-card p,.login-card .small{color:var(--mute)}
+.login-card label{color:var(--tinta)}
+.login-card input{color:var(--tinta);background:#fff;border:1px solid #9aa8b1;border-radius:10px}
+.login-card input::placeholder{color:#637482}
+.login-close{color:var(--tinta);background:#edf0f2;border-radius:10px}
+.login-card .login-status{color:#8a4a0c}
+.login-card .login-submit{border-radius:10px;box-shadow:none}
+.portal button:focus-visible,.portal a:focus-visible,.login-card button:focus-visible,.login-card input:focus-visible{outline:3px solid #e6a84d;outline-offset:3px}
+.portal .dash-actions .btn,.portal .dash-module{min-height:44px}
+@media(prefers-reduced-motion:reduce){.portal .dash-module,.portal .company-choice,.portal .btn{transition:none!important}}
+
+.portal{--glass-accent:#168e86}
+.portal button,.login-card button{min-height:44px}
+.portal .portal-card :focus-visible,.portal .dash-detail :focus-visible,.portal .dash-chart-card :focus-visible,.portal .sales-findings-panel :focus-visible,.login-card :focus-visible{outline-color:#0b695e}
+.portal>.portal-top :focus-visible,.portal>.portal-status :focus-visible{outline-color:#e6a84d}
+
+/* El portal no utiliza superficies de cristal ni desenfoques decorativos. */
+.portal *,.login-layer *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Radiografía completa: 18 módulos visibles, sin códigos ni tarjetas interactivas falsas. */
+.portal .dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.portal .dash-module{display:flex;min-width:0;max-width:none;min-height:118px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:15px;background:#fff;border:1px solid var(--linea);border-radius:12px;box-shadow:none;cursor:default;transform:none}
+.portal .dash-module:hover{transform:none;background:#fff;border-color:var(--linea)}
+.portal .dash-module[aria-current="true"]{border-color:#168e86;box-shadow:inset 0 0 0 1px #168e86;background:#f3faf8}
+.portal .dash-module-group{font-size:12px;line-height:1.3;color:#52606e;font-weight:650}
+.portal .dash-module strong{font-size:16px;line-height:1.35;color:var(--tinta)}
+.portal .dash-module-status{font-size:12px;line-height:1.35;color:#76551c}
+.portal .dash-module-live .dash-module-status{color:#0b695e}
+.portal .dash-nav-heading{align-items:flex-start}
+.portal .dash-nav-heading>div{max-width:760px}
+.portal .dash-nav-heading .portal-muted{margin:6px 0 0;font-size:14px}
+.portal .dash-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portal .dash-detail-head .dash-state{flex:0 0 auto}
+@media(max-width:1050px){.portal .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.portal .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.portal .dash-module{min-height:126px;padding:12px}}
+@media(max-width:360px){.portal .dash-grid{grid-template-columns:1fr}}

@@ -1,115 +1,134 @@
-/* Interacción del sitio público. No llama a la API: de eso se encarga portal.js. */
+/* Sitio público IE: navegación, planes, contacto y consentimiento. */
 (function(){
-var $=function(i){return document.getElementById(i)},S=window.IE_SITIO||{},doc=document,lento=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function todos(q,f){Array.prototype.forEach.call(doc.querySelectorAll(q),f)}
-function el(t,c,x){var e=doc.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var S=window.IE_SITIO||{},doc=document,menu=$("menu"),menuButton=$("abrirMenu"),layer=$("loginLayer");
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 doc.documentElement.classList.add("js");
+function all(selector,fn){Array.prototype.forEach.call(doc.querySelectorAll(selector),fn);}
+function el(tag,className,text){var node=doc.createElement(tag);if(className)node.className=className;if(text!=null)node.textContent=text;return node;}
+function menuOpen(open){
+ if(!menu||!menuButton)return;
+ menu.classList.toggle("abierto",!!open);
+ menuButton.setAttribute("aria-expanded",open?"true":"false");
+ doc.body.style.overflow=open?"hidden":"";
+}
+if(menu&&menuButton){
+ menuButton.addEventListener("click",function(){menuOpen(menuButton.getAttribute("aria-expanded")!=="true");});
+ menu.addEventListener("click",function(e){if(e.target.closest("a")&&menu.classList.contains("abierto"))menuOpen(false);});
+ doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("abierto")){menuOpen(false);menuButton.focus();}});
+ var wide=matchMedia("(min-width:1441px)"),wideChange=function(e){if(e.matches)menuOpen(false);};
+ if(wide.addEventListener)wide.addEventListener("change",wideChange);else if(wide.addListener)wide.addListener(wideChange);
+}
+all("[data-demo]",function(button){button.addEventListener("click",function(){window.location.href="./demo.html";});});
+all("[data-login]",function(button){button.addEventListener("click",function(){menuOpen(false);var open=$("openLogin");if(open)open.click();});});
+all("[data-correo]",function(link){link.textContent=S.correo||"";link.href=S.correo?"mailto:"+S.correo:"#";link.hidden=!S.correo;});
+all("#menu a",function(link){link.addEventListener("click",function(){all("#menu a",function(a){a.removeAttribute("aria-current");});link.setAttribute("aria-current","true");});});
+if(layer){
+ layer.addEventListener("keydown",function(e){
+  if(e.key!=="Tab")return;
+  var visible=Array.prototype.filter.call(layer.querySelectorAll("button,input"),function(node){return node.offsetParent!==null&&!node.disabled;});
+  if(!visible.length)return;
+  var first=visible[0],last=visible[visible.length-1];
+  if(e.shiftKey&&doc.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&doc.activeElement===last){e.preventDefault();first.focus();}
+ });
+}
+var lastLoginTrigger=null;
+all("[data-login],#openLogin",function(node){node.addEventListener("click",function(){lastLoginTrigger=node;});});
+if(layer&&window.MutationObserver){
+ new MutationObserver(function(){
+  if(!layer.classList.contains("open")&&lastLoginTrigger){if($("clientPortal").hidden)lastLoginTrigger.focus();lastLoginTrigger=null;}
+ }).observe(layer,{attributes:true,attributeFilter:["class"]});
+}
+if($("clientPortal")&&window.MutationObserver){
+ new MutationObserver(function(){doc.body.classList.toggle("en-portal",!$("clientPortal").hidden);}).observe($("clientPortal"),{attributes:true,attributeFilter:["hidden"]});
+}
+if($("loginStatus")&&$("loginEspera")&&window.MutationObserver){
+ var waitTimer=null;
+ new MutationObserver(function(){
+  var message=$("loginStatus").textContent||"",connecting=/^Conectando/.test(message);
+  clearTimeout(waitTimer);$("loginEspera").hidden=true;
+  if(connecting)waitTimer=setTimeout(function(){$("loginEspera").hidden=false;},6000);
+  else if(message&&$("clientPortal")&&!$("clientPortal").hidden){$("portalStatus").textContent=message+" Cierra sesión y vuelve a intentarlo.";$("portalStatus").className="portal-error";}
+ }).observe($("loginStatus"),{childList:true,characterData:true,subtree:true});
+}
+if(location.hash==="#acceso"&&$("openLogin"))$("openLogin").click();
 
-/* ---- Navegación ---- */
-var menu=$("menu"),ab=$("abrirMenu");
-function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);ab.setAttribute("aria-label",v?"Cerrar menú":"Abrir menú");doc.body.style.overflow=v?"hidden":""}
-ab.addEventListener("click",function(){abre(ab.getAttribute("aria-expanded")!=="true")});
-/* ---- Demostración sin fricción: abre una pestaña aislada y anima el acceso ---- */
-var demoLayer=$("demoLaunch"),demoStatus=$("demoLaunchStatus"),demoBusy=false;
-todos("[data-demo]",function(button){button.addEventListener("click",function(){
- if(demoBusy)return;
- demoBusy=true;
- var tab=window.open("./demo.html?boot=1","_blank");
- if(tab){try{tab.opener=null}catch(ignore){}}
- demoLayer.classList.add("open");demoLayer.setAttribute("aria-hidden","false");
- if(demoStatus)demoStatus.innerHTML="Preparando tablero ejecutivo<span>_</span>";
- if(!tab){demoStatus.textContent="El navegador bloqueó la pestaña. Abriendo la demostración aquí…";setTimeout(function(){location.href="./demo.html?boot=1"},650);return}
- if(!lento){setTimeout(function(){demoStatus.innerHTML="Acceso de demostración habilitado<span>_</span>"},520);setTimeout(function(){demoStatus.innerHTML="Tablero ejecutivo listo<span>_</span>"},1050)}
- setTimeout(function(){demoLayer.classList.remove("open");demoLayer.setAttribute("aria-hidden","true");demoBusy=false},lento?250:1850);
-})});
+/* Planes: precios y alcances viven únicamente aquí. */
+var plans=[
+ {name:"Arranque Digital",setup:"$0",monthly:"$1,490",offer:"Primer mes sin costo",who:"Para una pyme que quiere empezar por ventas y una sola fuente.",tag:"Punto de partida",items:["Acceso al portal IE y 1 tablero comercial","Integración de 1 fuente de datos","Diagnóstico inicial y controles básicos de calidad","Actualización mensual y soporte estándar","Base de datos de la empresa y entrega de SQL al cierre, según contrato"]},
+ {name:"Control Empresarial",setup:"$24,900 a $34,900",monthly:"Desde $3,500",who:"Para empresas que necesitan cruzar más de una fuente y consultar dos tableros.",items:["Todo lo incluido en Arranque Digital","Hasta 2 fuentes unificadas y 2 tableros","Limpieza, conciliación y trazabilidad de registros","Biblioteca digital e historial de entregables","Base de datos de la empresa y entrega de SQL al cierre, según contrato"]},
+ {name:"Inteligencia Empresarial",setup:"$45,000 a $65,000",monthly:"Desde $7,500",who:"Para negocios con varias fuentes y seguimiento periódico de indicadores.",items:["Todo lo incluido en Control Empresarial","Hasta 5 fuentes y 4 tableros con validaciones","Indicadores financieros y operativos según disponibilidad","Reporte ejecutivo periódico y seguimiento mensual","Roles de usuario, bitácora y biblioteca documental"]},
+ {name:"Inteligencia Avanzada",setup:"Desde $95,000; proyectos complejos desde $160,000",monthly:"Desde $15,000",who:"Para operaciones con varias sucursales o integraciones especializadas.",items:["Todo lo incluido en Inteligencia Empresarial","Múltiples sucursales e integraciones especializadas","Modelos de rentabilidad y escenarios, si los datos lo permiten","Indicadores a la medida y permisos avanzados","Acompañamiento ejecutivo y revisión de desempeño"]}
+];
+var planHost=$("planesL"),planSelect=$("cPlan");
+plans.forEach(function(plan,index){
+ var card=el("article","plan"+(index===0?" inicio":""));
+ if(index===0)card.appendChild(el("span","plan-badge","Punto de partida"));
+ card.appendChild(el("h3","",plan.name));
+ card.appendChild(el("p","plan-para",plan.who));
+ var price=el("div","plan-prices");
+ var setup=el("div","plan-price");setup.appendChild(el("span","","Pago inicial · implementación"));setup.appendChild(el("strong","",plan.setup));
+ var monthly=el("div","plan-price");monthly.appendChild(el("span","",plan.offer?"Mensualidad · "+plan.offer:"Mensualidad"));monthly.appendChild(el("strong","",plan.monthly));
+ price.appendChild(setup);price.appendChild(monthly);card.appendChild(price);
+ var list=el("ul","plan-includes");plan.items.forEach(function(item){list.appendChild(el("li","",item));});card.appendChild(list);
+ card.appendChild(el("p","plan-deliverables","Entregables: reporte semanal, mensual, semestral y anual."));
+ card.appendChild(el("p","plan-excludes","No incluye licencias externas, infraestructura adicional ni trabajos fuera del alcance. La disponibilidad de indicadores depende de la calidad y suficiencia de tus datos."));
+ var choose=el("a","btn btn-l","Pedir diagnóstico");choose.href="#contacto";choose.dataset.plan=plan.name;card.appendChild(choose);
+ if(planHost)planHost.appendChild(card);
+ if(planSelect)planSelect.appendChild(el("option","",plan.name)).value=plan.name;
+});
+all("[data-plan]",function(link){link.addEventListener("click",function(){if(planSelect)planSelect.value=link.dataset.plan;});});
 
-menu.addEventListener("click",function(e){if(e.target.closest("a")&&menu.classList.contains("abierto"))abre(false)});
-doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("abierto")){abre(false);ab.focus()}});
-matchMedia("(min-width:1081px)").addEventListener("change",function(e){if(e.matches&&menu.classList.contains("abierto"))abre(false)});
-var ruta=$("ruta");
-function baja(){var total=doc.documentElement.scrollHeight-innerHeight,progress=total>0?Math.max(0,Math.min(100,scrollY/total*100)):0;if($("lecturaProgreso"))$("lecturaProgreso").style.width=progress+"%";$("cabecera").classList.toggle("baja",scrollY>8);
- if(!lento){var r=ruta.getBoundingClientRect(),p=(innerHeight*.86-r.top)/(innerHeight*.55);ruta.style.setProperty("--p",Math.max(0,Math.min(1,p)))}
- var act="inicio";["inicio","que-hacemos","soluciones","plataforma","como-funciona","empresas","nosotros","planes","privacidad","contacto"].forEach(function(i){if($(i).getBoundingClientRect().top<innerHeight*.4)act=i});
- todos("#menu a",function(a){if(a.hash==="#"+act)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
-addEventListener("scroll",baja,{passive:true});addEventListener("resize",baja);baja();
+/* Contacto por correo con alternativas para quien no tiene un programa configurado. */
+function makeMessage(){
+ var name=$("cNombre"),company=$("cEmpresa"),notice=$("cAviso");
+ var invalid=null;
+ [name,company].forEach(function(input){var bad=!input.value.trim();input.setAttribute("aria-invalid",bad?"true":"false");if(bad&&!invalid)invalid=input;});
+ if(invalid){notice.textContent="Escribe tu nombre y el de tu empresa para continuar.";invalid.focus();return null;}
+ if(!S.correo){notice.textContent="El correo de contacto todavía no está configurado.";return null;}
+ notice.textContent="";
+ return "Hola, soy "+name.value.trim()+", de "+company.value.trim()+" ("+$("cGiro").value+"). Quiero solicitar un diagnóstico inicial."+
+  ($("cPlan").value?" Me interesa el plan "+$("cPlan").value+".":"")+
+  ($("cPregunta").value.trim()?" Mi pregunta es: "+$("cPregunta").value.trim():"");
+}
+function copyText(value,status){
+ if(!value){status.textContent="No hay contenido para copiar.";return;}
+ function fallback(){
+  var area=el("textarea","copy-fallback");area.value=value;doc.body.appendChild(area);area.select();
+  var ok=false;try{ok=doc.execCommand("copy");}catch(e){}area.remove();
+  status.textContent=ok?"Copiado.":"No se pudo copiar automáticamente. Selecciona y copia el texto manualmente.";
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){status.textContent="Copiado.";}).catch(fallback);}
+ else fallback();
+}
+var form=$("formaContacto");
+if(form)form.addEventListener("submit",function(e){
+ e.preventDefault();var message=makeMessage();if(!message)return;
+ window.location.href="mailto:"+encodeURIComponent(S.correo)+"?subject="+encodeURIComponent("Diagnóstico inicial IE")+"&body="+encodeURIComponent(message);
+});
+if($("copiarMensaje"))$("copiarMensaje").addEventListener("click",function(){var message=makeMessage();if(message)copyText(message,$("contactCopyStatus"));});
+if($("copiarCorreo"))$("copiarCorreo").addEventListener("click",function(){copyText(S.correo,$("contactCopyStatus"));});
 
-/* ---- Acceso: todos los botones usan el inicio de sesión existente (#openLogin) ---- */
-var capa=$("loginLayer"),quien=null;
-todos("[data-login]",function(b){b.addEventListener("click",function(){quien=b;abre(false);$("openLogin").click()})});
-$("openLogin").addEventListener("click",function(e){if(e.isTrusted){quien=$("openLogin");if(menu.classList.contains("abierto")){abre(false);doc.body.style.overflow="hidden"}}});
-capa.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=capa.querySelectorAll("button,input"),a=f[0],z=f[f.length-1];
- if(e.shiftKey&&doc.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&doc.activeElement===z){e.preventDefault();a.focus()}});
-new MutationObserver(function(){if(!capa.classList.contains("open")&&quien){if($("clientPortal").hidden)quien.focus();quien=null}}).observe(capa,{attributes:true,attributeFilter:["class"]});
-new MutationObserver(function(){doc.body.classList.toggle("en-portal",!$("clientPortal").hidden)}).observe($("clientPortal"),{attributes:true,attributeFilter:["hidden"]});
-/* Aviso si el servidor tarda, y errores visibles cuando la ventana de acceso ya se cerró */
-var reloj;
-new MutationObserver(function(){var t=$("loginStatus").textContent,conecta=/^Conectando/.test(t);clearTimeout(reloj);$("loginEspera").hidden=true;
- if(conecta)reloj=setTimeout(function(){$("loginEspera").hidden=false},6000);
- else if(t&&!$("clientPortal").hidden){$("portalStatus").textContent=t+" Cierra sesión y vuelve a intentarlo.";$("portalStatus").className="portal-error"}
-}).observe($("loginStatus"),{childList:true,characterData:true,subtree:true});
-if(location.hash==="#acceso")$("openLogin").click();
-
-/* ---- Antes y después ---- */
-var R=[
- {a:["Punto de venta","03/11/26","cafe molido 1k","12",""],b:["Punto de venta","3 nov 2026","Café molido 1 kg","12","Validado"],c:"ok",k:12},
- {a:["Excel de caja","2026-11-03","CAFÉ MOLIDO 1KG","12",""],b:["Excel de caja","3 nov 2026","Café molido 1 kg","12","Repetido: no se suma"],c:"rep",k:12},
- {a:["Pedidos por WhatsApp","3-nov","cafe 1 kilo","8",""],b:["Pedidos por WhatsApp","3 nov 2026","Café molido 1 kg","8","Validado"],c:"ok",k:8},
- {a:["Libreta de mostrador","mar 3","Café M. kg","5",""],b:["Libreta de mostrador","3 nov 2026","Café molido 1 kg","5","Validado"],c:"ok",k:5},
- {a:["Libreta de mostrador","","café","?",""],b:["Libreta de mostrador","Sin fecha","Café molido 1 kg","","Falta la cantidad: se pide a mostrador"],c:"fal",k:0}];
-function regs(v){var h=$("regs");h.textContent="";var s=0;
- R.forEach(function(r){var tr=el("tr",v?r.c:""),d=v?r.b:r.a;d.forEach(function(t,i){var td=el("td",i===3?"n":i===4?"et":"");if(t)td.appendChild(el("span","",t));tr.appendChild(td)});h.appendChild(tr);if(!v||r.c==="ok")s+=r.k});
- $("suma").textContent=s+" kg";$("sumaN").textContent=v?"validados, con un registro por confirmar":"si se suman los archivos tal como llegan";
- todos("#demo .seg button",function(b){b.setAttribute("aria-pressed",(+b.dataset.v===v))})}
-todos("#demo .seg button",function(b){b.addEventListener("click",function(){regs(+b.dataset.v)})});regs(0);
-
-/* ---- Ventas por hora ---- */
-var HO=[14,22,31,38,52,74,68,29,24,35,47,40],max=Math.max.apply(0,HO),hh=$("horas");
-HO.forEach(function(v){var i=el("i");i.style.height=v/max*100+"%";hh.appendChild(i)});
-function hora(){var i=+$("hora").value,v=HO[i],p=Math.round((1-v/max)*100),h=9+i,flo=v<max*.45;
- Array.prototype.forEach.call(hh.children,function(e,j){e.className=j===i?"sel"+(flo?" baja":""):""});
- var t=h+":00 a "+(h+1)+":00: "+v+" cuentas. "+(p?p+" % menos que la hora más fuerte."+(flo?" Vale la pena revisarla.":""):"Es la hora más fuerte del día.");
- $("horaO").textContent=t;$("hora").setAttribute("aria-valuetext",t)}
-$("hora").addEventListener("input",hora);hora();
-
-/* ---- Portal de demostración (empresas y cifras ficticias) ---- */
-var M=["Jun","Jul","Ago","Sep","Oct","Nov"];
-var E=[
- {n:"Cafetería Demo",v:[182,176,190,204,198,221],f:[["Ventas",100],["Compras",96],["Gastos",91],["Nómina",40]],h:[["La tarde entre semana creció tres meses seguidos.","Con evidencia"],["Un insumo se compró dos veces la misma semana.","Por revisar"]]},
- {n:"Ferretería Demo",v:[340,352,361,338,322,309],f:[["Ventas",100],["Compras",72],["Gastos",95],["Nómina",100]],h:[["Las ventas bajan desde septiembre y la baja se concentra en una categoría.","Con evidencia"],["Hay compras sin proveedor identificado.","Falta información"]]},
- {n:"Distribuidora Demo",v:[510,498,535,561,549,583],f:[["Ventas",100],["Compras",98],["Gastos",97],["Nómina",96]],h:[["Dos rutas concentran los retrasos de entrega.","Con evidencia"],["Un gasto de octubre se sale de lo normal.","Por revisar"]]}];
-var cual=0;
-function graf(){var g=$("apG"),w=g.clientWidth,h=g.clientHeight;if(!w)return;var v=E[cual].v,lo=Math.min.apply(0,v),hi=Math.max.apply(0,v),x=function(i){return 22+i*(w-50)/5},y=function(n){return 34+(hi-n)/(hi-lo)*(h-84)},d="M"+x(0)+" "+y(v[0]),t="";
- for(var i=1;i<6;i++){var c=(x(i)-x(i-1))/2;d+="C"+(x(i-1)+c)+" "+y(v[i-1])+" "+(x(i)-c)+" "+y(v[i])+" "+x(i)+" "+y(v[i])}
- v.forEach(function(n,i){t+='<text x="'+x(i)+'" y="'+(h-4)+'" text-anchor="middle">'+M[i]+'</text><text'+(i===5?' class="u"':'')+' x="'+x(i)+'" y="'+(y(n)-15)+'" text-anchor="middle">'+n+'</text><circle cx="'+x(i)+'" cy="'+y(n)+'" r="'+(i===5?8:4.5)+'" fill="'+(i===5?'#e6a84d':'#17b8a6')+'"/>'});
- g.innerHTML='<svg role="img" aria-label="Ventas de junio a noviembre: '+v.join(", ")+' mil pesos"><path d="'+d+'" fill="none" stroke="#17b8a6" stroke-width="5" stroke-linecap="round"/>'+t+'</svg>'}
-function empresa(i){cual=i;var e=E[i],a=e.v[5],b=e.v[4],c=(a/b-1)*100,inc=e.f.filter(function(f){return f[1]<90}),pr=Math.round(e.f.reduce(function(s,f){return s+f[1]},0)/e.f.length),cs=(c>0?"+":"−")+Math.abs(c).toFixed(1)+" %";
- todos("#emp button",function(x,j){x.setAttribute("aria-pressed",j===i)});
- $("apN").textContent=e.n;
- $("apR").textContent="Las ventas de noviembre "+(c>0?"subieron ":"bajaron ")+Math.abs(c).toFixed(1)+" % contra octubre. "+(inc.length?"Todavía no se calcula la utilidad porque la información de "+inc[0][0].toLowerCase()+" está incompleta.":"La información alcanza para calcular la utilidad del mes.");
- var k=$("apK");k.textContent="";[["Ventas del mes","$"+a+" mil"],["Contra octubre",cs],["Información completa",pr+" %"],["Utilidad",inc.length?"Falta "+inc[0][0].toLowerCase():"Lista para calcular",inc.length]].forEach(function(q){var d=el("div",q[2]?"no":"");d.appendChild(el("span","",q[0]));d.appendChild(el("b","",q[1]));k.appendChild(d)});
- var s=$("apE");s.textContent="";e.f.forEach(function(f){var d=el("div",f[1]<90?"baj":"");d.appendChild(el("span","",f[0]));d.appendChild(el("span","",f[1]+" %"));var z=el("i");z.style.setProperty("--w",f[1]+"%");d.appendChild(z);s.appendChild(d)});
- var h=$("apH");h.textContent="";e.h.forEach(function(q){var l=el("li");l.appendChild(el("span","",q[0]));l.appendChild(el("em","",q[1]));h.appendChild(l)});graf()}
-E.forEach(function(e,i){var b=el("button","",e.n);b.type="button";b.addEventListener("click",function(){empresa(i)});$("emp").appendChild(b)});empresa(0);
-new ResizeObserver(graf).observe($("apG"));
-
-/* ---- Planes: los mismos precios y alcances del sitio anterior ---- */
-var PL=[
- ["Arranque Digital","$0 de implementación","Mensualidad $990, primer mes sin costo",["Diagnóstico de calidad de tus datos","1 tablero comercial validado","Capacitación básica"]],
- ["Control Empresarial","$19,900 a $29,900","Mensualidad $2,500 a $3,500",["Hasta 2 fuentes unificadas","2 tableros para tu operación","Limpieza inicial y soporte mensual limitado"]],
- ["Inteligencia Empresarial","$35,000 a $55,000","Mensualidad $5,000 a $8,000",["Hasta 5 fuentes en una base central","4 tableros con validaciones de calidad","Documentación y seguimiento mensual"]],
- ["Inteligencia Avanzada","Desde $70,000 hasta $130,000 o más","Mensualidad $10,000 a $18,000",["Sucursales e integraciones especializadas","Modelos de rentabilidad","Permisos por perfil e indicadores a la medida"]]];
-PL.forEach(function(p,i){var d=el("article","plan"+(i?"":" inicio"));d.appendChild(el("h3","",p[0]));d.appendChild(el("p","pr",p[1]));d.appendChild(el("p","me",p[2]));var u=el("ul");p[3].forEach(function(t){u.appendChild(el("li","",t))});d.appendChild(u);
- var a=el("a","btn","Me interesa");a.href="#contacto";a.setAttribute("aria-label","Me interesa "+p[0]);a.addEventListener("click",function(){$("cPlan").value=p[0]});d.appendChild(a);$("planesL").appendChild(d);$("cPlan").appendChild(el("option","",p[0]))});
-
-/* ---- Contacto ---- */
-todos("[data-correo]",function(e){e.hidden=!S.correo;e.textContent=S.correo||"";e.href="mailto:"+S.correo});
-function mensaje(){var mal=null;["cNombre","cEmpresa"].forEach(function(i){var v=!$(i).value.trim();$(i).setAttribute("aria-invalid",v);if(v&&!mal)mal=$(i)});
- $("cAviso").textContent=mal?"Escribe tu nombre y el de tu empresa para continuar.":"";if(mal){mal.focus();return null}
- return"Hola, soy "+$("cNombre").value.trim()+", de "+$("cEmpresa").value.trim()+" ("+$("cGiro").value+"). Quiero agendar un diagnóstico inicial."+($("cPlan").value?" Me interesa el plan "+$("cPlan").value+".":"")+($("cPregunta").value.trim()?" Me gustaría saber: "+$("cPregunta").value.trim():"")}
-$("formaContacto").addEventListener("submit",function(e){e.preventDefault();var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
-$("cCorreo").addEventListener("click",function(){var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
-
-/* ---- Entrada suave: el contenido siempre es visible, solo se desplaza ---- */
-if(!lento){var io=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add("ya");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
- todos(".demo,.pz,.app,.giros li,.prin li,.forma",function(e){e.classList.add("sube");io.observe(e)})}
+/* Consentimiento: analítica opcional solo tras aceptación explícita. */
+(function(){
+ var banner=$("cookieConsent"),key="ie_analytics_consent_v1",api=(window.IE_API_URL||"").replace(/\/$/,"");
+ function stored(){try{return localStorage.getItem(key)||"";}catch(e){return "";}}
+ function save(value){try{localStorage.setItem(key,value);}catch(e){}}
+ function cookie(name){var match=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));return match?decodeURIComponent(match[1]):"";}
+ function sessionId(){var id=cookie("ie_analytics_session");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):"ie"+Date.now().toString(36)+Math.random().toString(36).slice(2);document.cookie="ie_analytics_session="+encodeURIComponent(id)+"; Max-Age=15552000; Path=/; SameSite=Lax; Secure";}return id;}
+ function track(eventName){if(stored()!=="accepted"||!api)return;fetch(api+"/api/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sessionId(),event_name:eventName,page_path:location.pathname})}).catch(function(){});}
+ window.IETrack=track;
+ function setConsent(value){save(value);if(value!=="accepted")document.cookie="ie_analytics_session=; Max-Age=0; Path=/; SameSite=Lax; Secure";if(banner)banner.hidden=true;if(value==="accepted")track("page_view");}
+ if(banner){
+  banner.hidden=!!stored();
+  if($("acceptCookies"))$("acceptCookies").addEventListener("click",function(){setConsent("accepted");});
+  if($("rejectCookies"))$("rejectCookies").addEventListener("click",function(){setConsent("rejected");});
+  if($("cookiePreferences"))$("cookiePreferences").addEventListener("click",function(){banner.hidden=false;});
+ }
+ all("[data-login],#openLogin",function(node){node.addEventListener("click",function(){track("login_open");});});
+ all("#planesL [data-plan]",function(node){node.addEventListener("click",function(){track("plan_interest");});});
+ if(form)form.addEventListener("focusin",function(){track("contact_open");},{once:true});
+})();
 })();
