@@ -75,7 +75,12 @@ function endSession(message){
 function detailText(p){var d=p&&p.detail;if(d==="Not Found")return "Esta función todavía no está disponible en el servidor.";return typeof d==="string"?d:Array.isArray(d)?d.map(function(x){return x&&x.msg||"";}).filter(Boolean).join(". "):"";}
 var roleNames={owner:"Propietario",admin:"Administrador",viewer:"Consulta"};
 function roleName(role){return roleNames[role]||role;}
-function safeColor(value){return /^#[0-9a-f]{6}$/i.test(value||"")?value:"#78B9D0";}
+function safeColor(value){
+ if(!/^#[0-9a-f]{6}$/i.test(value||""))return "#168E86";
+ var n=parseInt(value.slice(1),16),rgb=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+ var luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+ return 1.05/(luminance+.05)>=3?value:"#168E86";
+}
 function safeLogo(value){return /^data:image\/(png|jpeg|webp);base64,[a-z0-9+\/=\s]+$/i.test(value||"")?value:"";}
 function applyBranding(branding){
  var root=$("clientPortal"),color=safeColor(branding&&branding.glass_color);
@@ -233,7 +238,11 @@ function renderDashboardWorkspace(){
  $("dashboardComingSoon").textContent="Próximamente: otros módulos, cuando sus datos y validaciones estén disponibles.";
  resetDashboardView();loadSalesDashboard();
 }
-$("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
+$("glassColor").addEventListener("input",function(){
+ var raw=$("glassColor").value,c=safeColor(raw).toUpperCase();
+ if(c!==raw.toUpperCase())$("brandingStatus").textContent="Ese color tiene poco contraste. Se usó un acento turquesa legible.";
+ $("glassColor").value=c;$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);
+});
 $("brandLogo").addEventListener("change",function(){
  var file=this.files&&this.files[0];if(!file)return;
  if(["image/png","image/jpeg","image/webp"].indexOf(file.type)<0){$("brandingStatus").textContent="Usa un logotipo PNG, JPG o WEBP.";this.value="";return;}
