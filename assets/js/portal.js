@@ -174,14 +174,11 @@ async function loadSalesDashboard(){
  var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(companyAtStart)+"/analytics/sales";
  try{
   var headers={Authorization:"Bearer "+accessToken};
-  var responses=await Promise.all([
-   authFetch(base+"/summary",{headers:headers}),authFetch(base+"/daily?days=30",{headers:headers}),
-   authFetch(base+"/products?limit=8",{headers:headers}),authFetch(base+"/categories?limit=8",{headers:headers})
-  ]);
-  var payloads=await Promise.all(responses.map(function(r){return r.json();}));
-  for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar la información de ventas.");
+  var summaryResponse=await authFetch(base+"/summary",{headers:headers});
+  var summary=await summaryResponse.json();
+  if(!summaryResponse.ok)throw new Error(detailText(summary)||"No se pudo consultar el resumen de ventas.");
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
-  var summary=payloads[0],ready=summary.status==="ready";
+  var ready=summary.status==="ready";
   var statusText=ready?"Datos disponibles":summary.status?"Sin datos disponibles":"Estado no confirmado";
   $("dashConnectionState").textContent=statusText;$("dashSalesModuleStatus").textContent=statusText;
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
@@ -193,19 +190,27 @@ async function loadSalesDashboard(){
    appendText(findings,"p","sales-pending","No se mostrarán hallazgos ni recomendaciones sin datos suficientes.");
    return;
   }
+  var responses=await Promise.all([
+   authFetch(base+"/daily?days=30",{headers:headers}),
+   authFetch(base+"/products?limit=8",{headers:headers}),
+   authFetch(base+"/categories?limit=8",{headers:headers})
+  ]);
+  var payloads=await Promise.all(responses.map(function(r){return r.json();}));
+  for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar el detalle de ventas.");
+  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   var sales=summary.sales||{},period=salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   renderKpi(kpis,"Ingresos registrados",salesMoney(sales.revenue_accounts),"Suma de los ingresos registrados en las cuentas de venta.","MXN",period,statusText);
   renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
   renderKpi(kpis,"Piezas",salesNumber(sales.pieces),"Cantidad de piezas registrada en las ventas.","Piezas",period,statusText);
   renderKpi(kpis,"Días con actividad",salesNumber(sales.days_with_activity),"Días del periodo con al menos una cuenta de venta.","Días",period,statusText);
-  var daily=payloads[1].items||[];renderSalesChart(chart,daily.slice(-14));
+  var daily=payloads[0].items||[];renderSalesChart(chart,daily.slice(-14));
   appendText(findings,"p","sales-quality-note",summary.quality_note||"Los ingresos registrados no equivalen a utilidad.");
   appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
   var detailHost=document.createElement("div");detailHost.id="salesDashboardData";detailHost.className="sales-dashboard-data";
   appendText(detailHost,"h4","","Detalle de ventas");
   var topLists=document.createElement("div");topLists.className="sales-top-grid";
-  renderTopList(topLists,"Productos con más ingresos",payloads[2].items||[],"producto");
-  renderTopList(topLists,"Categorías con más ingresos",payloads[3].items||[],"categoria");
+  renderTopList(topLists,"Productos con más ingresos",payloads[1].items||[],"producto");
+  renderTopList(topLists,"Categorías con más ingresos",payloads[2].items||[],"categoria");
   detailHost.appendChild(topLists);detail.appendChild(detailHost);
  }catch(error){
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
