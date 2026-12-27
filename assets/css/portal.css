@@ -572,3 +572,37 @@
 @media(max-width:600px){.portal .sales-top-grid{grid-template-columns:1fr}.portal .dash-period-meta{display:grid;gap:4px}.portal .company-logo,.portal .company-logo-fallback{width:58px;height:58px;flex-basis:58px}}
 @media(max-width:360px){.portal .dash-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.portal .dash-module,.portal .company-choice,.portal .btn{transition:none!important}}
+
+
+/* Tableau-like hover details: exact value, date and a compact trend preview. */
+.portal .sales-chart-wrap{position:relative;width:100%;min-width:0}
+.portal .sales-chart-wrap>svg{display:block;width:100%;height:auto;overflow:visible}
+.portal .sales-hover-card{
+ position:absolute;z-index:8;display:grid;gap:5px;min-width:190px;max-width:245px;
+ padding:12px 14px;border:1px solid rgba(185,224,241,.32);border-radius:13px;
+ color:#f3f8fc;background:rgba(7,18,30,.96);box-shadow:0 14px 34px rgba(0,0,0,.38);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);pointer-events:none;
+}
+.portal .sales-hover-card[hidden]{display:none}
+.portal .sales-point-tooltip{transform:translate(-50%,-100%)}
+.portal .sales-hover-title{font-size:.78rem;color:#b8d8e6}
+.portal .sales-hover-value{font-size:1.1rem;font-weight:750;font-variant-numeric:tabular-nums}
+.portal .sales-hover-meta,.portal .sales-hover-trend small{font-size:.72rem;color:#c0d0dc}
+.portal .sales-hover-trend{display:grid;gap:4px;margin-top:4px}
+.portal .sales-mini-sparkline{width:100%;height:34px;overflow:visible}
+.portal .sales-mini-sparkline-path{fill:none;stroke:var(--glass-accent,#a9d8e8);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.portal .sales-chart-caption{margin:12px 2px 0;padding:10px 12px;border-left:2px solid var(--glass-accent,#a9d8e8);background:rgba(120,185,208,.07);color:#c7d8e3;font-size:.78rem;line-height:1.55}
+.portal .sales-top-list{position:relative;min-width:0}
+.portal .sales-top-row{position:relative;display:grid;grid-template-columns:minmax(90px,1.2fr) minmax(65px,1fr) auto;align-items:center;gap:10px;cursor:default}
+.portal .sales-top-row:focus{outline:2px solid var(--glass-accent);outline-offset:2px;border-radius:7px}
+.portal .sales-top-name{overflow-wrap:anywhere}
+.portal .sales-top-track{display:block;height:7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12)}
+.portal .sales-top-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--glass-accent),#d3edf5)}
+.portal .sales-top-tooltip{right:8px;top:calc(100% - 3px)}
+.portal .sales-top-track-tooltip{height:8px}
+.portal .sales-data-meta{margin:6px 0 10px;color:#b7c8d4;font-size:.76rem;line-height:1.5}
+@media(max-width:600px){
+ .portal .sales-hover-card{min-width:160px;max-width:205px;padding:10px 11px}
+ .portal .sales-top-row{grid-template-columns:minmax(80px,1fr) minmax(50px,.8fr) auto;gap:7px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.portal .sales-hover-card{scroll-behavior:auto}}
