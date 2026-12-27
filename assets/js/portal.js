@@ -76,7 +76,7 @@ function detailText(p){var d=p&&p.detail;if(d==="Not Found")return "Esta funció
 var roleNames={owner:"Propietario",admin:"Administrador",viewer:"Consulta"};
 function roleName(role){return roleNames[role]||role;}
 function safeColor(value){return /^#[0-9a-f]{6}$/i.test(value||"")?value:"#78B9D0";}
-function safeLogo(value){return /^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-z0-9+\/=\s]+$/i.test(value||"")?value:"";}
+function safeLogo(value){return /^data:image\/(png|jpeg|webp);base64,[a-z0-9+\/=\s]+$/i.test(value||"")?value:"";}
 function applyBranding(branding){
  var root=$("clientPortal"),color=safeColor(branding&&branding.glass_color);
  root.style.setProperty("--glass-accent",color);
@@ -99,101 +99,123 @@ async function loadBranding(tenantId){
 
 function salesMoney(value){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value||0));}
 function salesNumber(value){return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value||0));}
-function salesBars(title,items,labelFn,valueFn){
- var section=document.createElement("section");section.className="sales-chart-card";
- var heading=document.createElement("h5");heading.textContent=title;section.appendChild(heading);
- if(!items.length){var empty=document.createElement("p");empty.textContent="Sin datos para este periodo.";section.appendChild(empty);return section;}
- var max=Math.max.apply(null,items.map(function(item){return Number(valueFn(item)||0)}));
- if(max<=0)max=1;
- items.forEach(function(item){
-  var value=Number(valueFn(item)||0),row=document.createElement("div");row.className="sales-chart-row";
-  var label=document.createElement("span");label.className="sales-chart-label";label.textContent=labelFn(item);
-  var track=document.createElement("span");track.className="sales-chart-track";
-  var fill=document.createElement("span");fill.className="sales-chart-fill";fill.style.width=Math.max(1,value/max*100)+"%";track.appendChild(fill);
-  var amount=document.createElement("strong");amount.className="sales-chart-value";amount.textContent=salesMoney(value);
-  row.appendChild(label);row.appendChild(track);row.appendChild(amount);section.appendChild(row);
+function salesDate(value){
+ if(!value)return "—";
+ var d=new Date(String(value).slice(0,10)+"T12:00:00");
+ return isNaN(d.getTime())?String(value):d.toLocaleDateString("es-MX",{day:"numeric",month:"short"}).replace(".","");
+}
+function salesDateTime(value){
+ if(!value)return "No informada por el servidor";
+ var d=new Date(value);return isNaN(d.getTime())?String(value):d.toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"});
+}
+function appendText(parent,tag,className,value){
+ var el=document.createElement(tag);if(className)el.className=className;el.textContent=value==null?"":String(value);parent.appendChild(el);return el;
+}
+function renderKpi(host,label,value,definition,unit,period,state){
+ var card=document.createElement("article");card.className="sales-kpi";
+ appendText(card,"span","sales-kpi-label",label);appendText(card,"strong","",value);appendText(card,"small","sales-kpi-period",period);
+ var details=document.createElement("details");details.className="sales-kpi-info";
+ appendText(details,"summary","","Cómo se calcula");appendText(details,"p","",definition);
+ appendText(details,"p","","Unidad: "+unit+" · Fuente: Ventas · Estado: "+state);
+ card.appendChild(details);host.appendChild(card);
+}
+function renderSalesChart(host,items){
+ host.textContent="";
+ if(!items.length){appendText(host,"p","sales-pending","No hay actividad diaria disponible para este periodo.");return;}
+ var values=items.map(function(x){return Number(x.ingreso_cuentas||0);});
+ var max=Math.max.apply(null,values.concat([1])),width=820,height=280,left=70,right=20,top=18,bottom=48;
+ var x=function(i){return left+(items.length<2?0:i*(width-left-right)/(items.length-1));};
+ var y=function(v){return top+(max-v)/max*(height-top-bottom);};
+ var ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("role","group");svg.setAttribute("aria-label","Ingresos registrados por día. Toca o enfoca un punto para ver su detalle.");
+ [0,.5,1].forEach(function(p){
+  var yy=top+p*(height-top-bottom),line=document.createElementNS(ns,"line");
+  line.setAttribute("x1",left);line.setAttribute("x2",width-right);line.setAttribute("y1",yy);line.setAttribute("y2",yy);line.setAttribute("class","sales-axis");svg.appendChild(line);
+  var label=document.createElementNS(ns,"text");label.setAttribute("x",left-10);label.setAttribute("y",yy+5);label.setAttribute("text-anchor","end");label.setAttribute("class","sales-axis-label");label.textContent=salesMoney(max*(1-p));svg.appendChild(label);
  });
- return section;
+ var path=document.createElementNS(ns,"path"),d="";
+ items.forEach(function(item,i){d+=(i?" L":"M")+x(i)+" "+y(values[i]);});
+ path.setAttribute("d",d);path.setAttribute("class","sales-line");svg.appendChild(path);
+ var detail=$("salesChartDetail");
+ items.forEach(function(item,i){
+  var group=document.createElementNS(ns,"g"),hit=document.createElementNS(ns,"circle"),dot=document.createElementNS(ns,"circle");
+  var date=salesDate(item.fecha),amount=salesMoney(values[i]),accounts=salesNumber(item.cuentas)+" cuentas";
+  hit.setAttribute("cx",x(i));hit.setAttribute("cy",y(values[i]));hit.setAttribute("r","22");hit.setAttribute("class","sales-hit");hit.setAttribute("tabindex","0");hit.setAttribute("role","button");hit.setAttribute("aria-label",date+": "+amount+", "+accounts);
+  dot.setAttribute("cx",x(i));dot.setAttribute("cy",y(values[i]));dot.setAttribute("r","5");dot.setAttribute("class","sales-dot");
+  function selectPoint(){detail.textContent=date+" · "+amount+" · "+accounts;}
+  hit.addEventListener("click",selectPoint);hit.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPoint();}});
+  group.appendChild(hit);group.appendChild(dot);svg.appendChild(group);
+  if(i===0||i===items.length-1||i%3===0){var label=document.createElementNS(ns,"text");label.setAttribute("x",x(i));label.setAttribute("y",height-12);label.setAttribute("text-anchor","middle");label.setAttribute("class","sales-axis-label");label.textContent=date;svg.appendChild(label);}
+ });
+ host.appendChild(svg);
+ if(detail)detail.textContent="Selecciona un punto de la gráfica para ver el ingreso y las cuentas de ese día.";
+ var fold=document.createElement("details");fold.className="sales-data-fold";appendText(fold,"summary","","Ver detalle de los últimos "+items.length+" días");
+ var table=document.createElement("table"),thead=document.createElement("thead"),trh=document.createElement("tr");
+ ["Fecha","Cuentas","Ingresos registrados"].forEach(function(t){appendText(trh,"th","",t);});thead.appendChild(trh);table.appendChild(thead);
+ var tbody=document.createElement("tbody");
+ items.slice().reverse().forEach(function(item){var tr=document.createElement("tr");appendText(tr,"td","",salesDate(item.fecha));appendText(tr,"td","",salesNumber(item.cuentas));appendText(tr,"td","",salesMoney(item.ingreso_cuentas));tbody.appendChild(tr);});
+ table.appendChild(tbody);fold.appendChild(table);host.appendChild(fold);
+}
+function renderTopList(host,title,items,nameField){
+ var section=document.createElement("section");section.className="sales-top-list";appendText(section,"h4","",title);
+ if(!items.length){appendText(section,"p","sales-pending","Sin datos para mostrar.");host.appendChild(section);return;}
+ items.slice(0,8).forEach(function(item){var row=document.createElement("div");row.className="sales-top-row";appendText(row,"span","",item[nameField]||"Sin nombre");appendText(row,"strong","",salesMoney(item.ingreso_pagado));section.appendChild(row);});
+ host.appendChild(section);
 }
 async function loadSalesDashboard(){
- var requestVersion=++salesLoadVersion;
- var detail=$("dashboardDetail");if(!detail||!selectedCompanyId||!accessToken)return;
+ var requestVersion=++salesLoadVersion,companyAtStart=selectedCompanyId;
+ var detail=$("dashboardDetail"),kpis=$("dashboardKpis"),chart=$("salesMainChart"),findings=$("salesFindings");
+ if(!detail||!companyAtStart||!accessToken)return;
  var old=$("salesDashboardData");if(old)old.remove();
- var host=document.createElement("section");host.id="salesDashboardData";host.className="sales-dashboard-data";
- var loading=document.createElement("p");loading.textContent="Consultando ventas verificadas…";host.appendChild(loading);
- detail.appendChild(host);
- var stale=detail.querySelector(".dash-empty");if(stale)stale.remove();
- var state=detail.querySelector(".dash-detail-head .dash-state");if(state)state.textContent="Consultando datos verificados…";
- var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(selectedCompanyId)+"/analytics/sales";
+ kpis.textContent="";chart.textContent="";findings.textContent="";
+ appendText(kpis,"p","sales-pending","Consultando los datos de ventas…");
+ $("dashConnectionState").textContent="Consultando datos de la empresa…";$("dashSalesModuleStatus").textContent="Consultando…";
+ $("dashPeriod").textContent="Consultando periodo…";$("dashUpdated").textContent="Consultando actualización…";
+ var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(companyAtStart)+"/analytics/sales";
  try{
   var headers={Authorization:"Bearer "+accessToken};
-  var results=await Promise.all([
-   authFetch(base+"/summary",{headers:headers}),
-   authFetch(base+"/daily?days=30",{headers:headers}),
-   authFetch(base+"/products?limit=8",{headers:headers}),
-   authFetch(base+"/categories?limit=8",{headers:headers})
+  var responses=await Promise.all([
+   authFetch(base+"/summary",{headers:headers}),authFetch(base+"/daily?days=30",{headers:headers}),
+   authFetch(base+"/products?limit=8",{headers:headers}),authFetch(base+"/categories?limit=8",{headers:headers})
   ]);
-  var payloads=await Promise.all(results.map(function(r){return r.json();}));
-  for(var i=0;i<results.length;i++)if(!results[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar la información comercial.");
-  if(requestVersion!==salesLoadVersion||selectedDashboard!=="ventas")return;
-  host.textContent="";
-  var summary=payloads[0];
-  if(summary.status!=="ready"){
-   var pending=document.createElement("p");pending.className="sales-pending";
-   pending.textContent=summary.message||"La información comercial está pendiente de carga y validación.";
-   host.appendChild(pending);return;
+  var payloads=await Promise.all(responses.map(function(r){return r.json();}));
+  for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar la información de ventas.");
+  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
+  var summary=payloads[0],ready=summary.status==="ready";
+  var statusText=ready?"Datos disponibles":summary.status?"Sin datos disponibles":"Estado no confirmado";
+  $("dashConnectionState").textContent=statusText;$("dashSalesModuleStatus").textContent=statusText;
+  $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
+  $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at);
+  kpis.textContent="";chart.textContent="";findings.textContent="";
+  if(!ready){
+   appendText(kpis,"p","sales-pending",summary.message||"El servidor no reporta datos de ventas disponibles para esta empresa.");
+   appendText(chart,"p","sales-pending","La gráfica aparecerá cuando el servidor entregue datos para el periodo.");
+   appendText(findings,"p","sales-pending","No se mostrarán hallazgos ni recomendaciones sin datos suficientes.");
+   return;
   }
-  var sales=summary.sales||{};
-  var meta=document.createElement("p");meta.className="sales-data-meta";
-  meta.textContent="Periodo fuente: "+(summary.period_start||"—")+" a "+(summary.period_end||"—")+
-   " · Último mes completo: "+(summary.latest_complete_month||"No disponible");
-  host.appendChild(meta);
-  var kpis=document.createElement("div");kpis.className="sales-kpis";
-  [["Ingresos registrados",salesMoney(sales.revenue_accounts)],["Cuentas",salesNumber(sales.accounts)],
-   ["Piezas",salesNumber(sales.pieces)],["Días con actividad",salesNumber(sales.days_with_activity)]].forEach(function(item){
-    var card=document.createElement("article");card.className="sales-kpi";
-    var label=document.createElement("span");label.textContent=item[0];
-    var value=document.createElement("strong");value.textContent=item[1];
-    card.appendChild(label);card.appendChild(value);kpis.appendChild(card);
-   });
-  host.appendChild(kpis);
-  var stateReady=detail.querySelector(".dash-detail-head .dash-state");if(stateReady)stateReady.textContent="Datos conectados · lote validado";
-  var connectionState=$("dashConnectionState");if(connectionState)connectionState.textContent="Datos conectados · validados";
-  var note=document.createElement("p");note.className="sales-quality-note";
-  note.textContent=summary.quality_note||"Los ingresos no equivalen a utilidad.";
-  host.appendChild(note);
-  var dailyTitle=document.createElement("h5");dailyTitle.textContent="Actividad diaria · últimos 30 días";host.appendChild(dailyTitle);
-  var daily=payloads[1].items||[];
-  host.appendChild(salesBars("Gráfica · ingresos diarios (últimos 14 días)",daily.slice(-14),function(x){return x.fecha;},function(x){return x.ingreso_cuentas;}));
-  if(!daily.length){var noDaily=document.createElement("p");noDaily.textContent="Sin registros diarios en el periodo.";host.appendChild(noDaily);}
-  else{
-   var table=document.createElement("div");table.className="sales-data-table";
-   daily.slice(-14).reverse().forEach(function(item){
-    var line=document.createElement("div");line.className="sales-data-row";
-    var day=document.createElement("span");day.textContent=item.fecha;
-    var accounts=document.createElement("span");accounts.textContent=salesNumber(item.cuentas)+" cuentas";
-    var amount=document.createElement("strong");amount.textContent=salesMoney(item.ingreso_cuentas);
-    line.appendChild(day);line.appendChild(accounts);line.appendChild(amount);table.appendChild(line);
-   });host.appendChild(table);
-  }
-  [["Productos principales · "+(payloads[2].period||""),payloads[2].items||[],function(x){return x.producto;},function(x){return salesMoney(x.ingreso_pagado);} ],
-   ["Categorías principales · "+(payloads[3].period||""),payloads[3].items||[],function(x){return x.categoria;},function(x){return salesMoney(x.ingreso_pagado);} ]].forEach(function(section){
-    var title=document.createElement("h5");title.textContent=section[0];host.appendChild(title);
-    if(!section[1].length){var empty=document.createElement("p");empty.textContent="Sin datos validados para mostrar.";host.appendChild(empty);return;}
-    var ranked=section[1].slice(0,8);
-    host.appendChild(salesBars(section[0],ranked,section[2],function(x){return x.ingreso_pagado;}));
-   });
+  var sales=summary.sales||{},period=salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
+  renderKpi(kpis,"Ingresos registrados",salesMoney(sales.revenue_accounts),"Suma de los ingresos registrados en las cuentas de venta.","MXN",period,statusText);
+  renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
+  renderKpi(kpis,"Piezas",salesNumber(sales.pieces),"Cantidad de piezas registrada en las ventas.","Piezas",period,statusText);
+  renderKpi(kpis,"Días con actividad",salesNumber(sales.days_with_activity),"Días del periodo con al menos una cuenta de venta.","Días",period,statusText);
+  var daily=payloads[1].items||[];renderSalesChart(chart,daily.slice(-14));
+  appendText(findings,"p","sales-quality-note",summary.quality_note||"Los ingresos registrados no equivalen a utilidad.");
+  appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
+  var detailHost=document.createElement("div");detailHost.id="salesDashboardData";detailHost.className="sales-dashboard-data";
+  appendText(detailHost,"h4","","Detalle de ventas");
+  var topLists=document.createElement("div");topLists.className="sales-top-grid";
+  renderTopList(topLists,"Productos con más ingresos",payloads[2].items||[],"producto");
+  renderTopList(topLists,"Categorías con más ingresos",payloads[3].items||[],"categoria");
+  detailHost.appendChild(topLists);detail.appendChild(detailHost);
  }catch(error){
-  if(requestVersion!==salesLoadVersion||selectedDashboard!=="ventas")return;
-  host.textContent="";
-  var message=document.createElement("p");message.className="sales-pending";
-  message.textContent=error.message||"No fue posible cargar las ventas.";
-  host.appendChild(message);
-  var failedState=detail.querySelector(".dash-detail-head .dash-state");if(failedState)failedState.textContent="Error al conectar ventas";
-  var failedConnection=$("dashConnectionState");if(failedConnection)failedConnection.textContent="Error de conexión de ventas";
+  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
+  kpis.textContent="";chart.textContent="";findings.textContent="";
+  $("dashConnectionState").textContent="Error al consultar ventas";$("dashSalesModuleStatus").textContent="Error de conexión";
+  appendText(kpis,"p","sales-pending",error.message||"No fue posible cargar los datos de ventas.");
+  appendText(chart,"p","sales-pending","La gráfica no está disponible por un error de conexión.");
+  appendText(findings,"p","sales-pending","No se generarán hallazgos mientras no se pueda consultar la fuente.");
  }
 }
-
 function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
  host.textContent="";tabs.textContent="";
