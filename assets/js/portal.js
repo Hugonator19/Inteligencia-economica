@@ -63,9 +63,10 @@ function resetDashboardView(){
  $("dashUpdated").textContent="Actualización pendiente";
  var moduleStatus=$("dashSalesModuleStatus");if(moduleStatus)moduleStatus.textContent="Sin datos";
  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Sin datos";
- $("dashboardDetailTitle").textContent="Detalle de ventas";
+ $("dashboardDetailTitle").textContent="Ventas";
  $("dashboardDetailText").textContent="Selecciona una empresa para consultar sus datos.";
- $("dashboardComingSoon").textContent="Otros módulos estarán disponibles cuando sus datos y validaciones estén listos.";
+ $("dashboardComingSoon").textContent="Los 18 módulos forman parte de la radiografía de IE. Se habilitan gradualmente conforme existan datos, validaciones y permisos.";
+ var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="Consultando disponibilidad de los módulos…";
 }
 function clearCompany(){
  vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;selectedDashboard="ventas";
@@ -205,6 +206,7 @@ async function loadSalesDashboard(){
   var statusText=ready?"Disponible":summary.status?"Sin datos":"Estado no confirmado";
   $("dashConnectionState").textContent=statusText==="Disponible"?"Datos disponibles":statusText==="Sin datos"?"Sin datos disponibles":statusText;
   $("dashSalesModuleStatus").textContent=statusText;
+  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent=ready?"1 módulo disponible · 17 en preparación":"0 disponibles · 1 sin datos · 17 en preparación";
   var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent=statusText;
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at);
@@ -241,6 +243,7 @@ async function loadSalesDashboard(){
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   kpis.textContent="";chart.textContent="";findings.textContent="";
   $("dashConnectionState").textContent="Error al consultar ventas";$("dashSalesModuleStatus").textContent="Error de conexión";
+  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="1 módulo con error · 17 en preparación";
   var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Error de conexión";
   appendText(kpis,"p","sales-pending",error.message||"No fue posible cargar los datos de ventas.");
   appendText(chart,"p","sales-pending","La gráfica no está disponible por un error de conexión.");
