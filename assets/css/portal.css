@@ -449,3 +449,67 @@
 @media(max-width:850px){.portal .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.portal .sales-top-grid{grid-template-columns:1fr}.portal .dash-period-meta{display:grid;gap:4px}.portal .company-initials{width:38px;height:38px;flex-basis:38px}.portal .dash-module{max-width:none}}
 @media(prefers-reduced-motion:reduce){.portal .sales-hit{scroll-behavior:auto}}
+
+/* Sistema visual IE compartido: sólidos, legibles y sin efectos de cristal. */
+.portal{background:var(--marino);background-image:none;color:#f5f3ee}
+.portal:before,.portal:after{display:none}
+.portal .portal-card,.portal .dash-detail,.portal .dash-chart-card,.portal .sales-findings-panel{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:14px;
+ box-shadow:0 10px 26px rgba(0,0,0,.12);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.portal-card h2,.portal-card h3,.portal-card h4,.portal .dash-detail h4,.portal .sales-findings-panel h4{color:var(--tinta)}
+.portal-card p,.portal-muted,.portal .dash-detail>p:not(.small),.portal .sales-quality-note,.portal .sales-evidence-note{color:var(--mute)}
+.portal .dash-heading h2,.portal .dash-title-row h3{color:#f5f3ee;text-shadow:none}
+.portal .dash-workspace{border-color:rgba(245,243,238,.2)}
+.portal .dash-state{color:#0b695e;background:#e0f1ed;border:1px solid #b9dcd5}
+.portal .dash-kpi,.portal .sales-kpi,.portal .dash-chart-card{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:14px;box-shadow:none;backdrop-filter:none
+}
+.portal .sales-kpi-label{color:#344b5a!important}
+.portal .sales-kpi strong{color:var(--tinta)}
+.portal .sales-kpi-period,.portal .sales-kpi-info{color:var(--mute)}
+.portal .sales-kpi-info p{color:var(--mute)}
+.portal .sales-main-chart-card h4{color:var(--tinta)}
+.portal .sales-axis{stroke:#dcd8cf}
+.portal .sales-axis-label{fill:#52606e}
+.portal .sales-line{stroke:var(--glass-accent)}
+.portal .sales-dot{stroke:#fff}
+.portal .sales-hit:focus{stroke:#0b695e}
+.portal .sales-chart-detail{color:#344b5a}
+.portal .sales-data-fold{color:var(--tinta)}
+.portal .sales-data-fold th,.portal .sales-data-fold td{border-color:#dcd8cf}
+.portal .sales-findings-panel{background:#fff}
+.portal .sales-quality-note,.portal .sales-evidence-note{color:#52606e}
+.portal .sales-top-row{border-color:#dcd8cf;color:#344b5a}
+.portal .sales-pending{color:#52606e;background:#f5f3ee;border-color:#dcd8cf}
+.portal .dash-module{
+ color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:12px;
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none
+}
+.portal .dash-module:before,.portal .dash-module:after{display:none}
+.portal .dash-module strong{color:var(--tinta)}
+.portal .dash-module-status{color:var(--mute)}
+.portal .dash-module[aria-current="page"]{border-color:var(--glass-accent);box-shadow:inset 0 0 0 1px var(--glass-accent)}
+.portal .dash-nav-hint{color:#dce7ee}
+.portal .company-choice{color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:12px;backdrop-filter:none;box-shadow:none}
+.portal .company-choice:hover{background:#f5fbf9;border-color:var(--turq-o);transform:none}
+.portal .alt,.portal .btn.alt{color:var(--tinta)!important;background:#fff!important;border:1px solid var(--linea)!important;border-radius:10px;box-shadow:none;backdrop-filter:none}
+.portal .alt:hover,.portal .btn.alt:hover{color:#fff!important;background:var(--marino)!important;border-color:var(--marino)!important;transform:none}
+.portal .btn{border-radius:10px;box-shadow:none;transition:background .15s,border-color .15s,color .15s}
+.portal input,.portal select{color:var(--tinta);background:#fff;border:1px solid #9aa8b1;border-radius:10px}
+.portal input::placeholder{color:#637482}
+.portal .dash-footnote{color:#d0dbe2}
+.portal .portal-error{color:#a1301c}
+.login-layer{background:rgba(8,20,30,.78);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-card{color:var(--tinta);background:#fff;border:1px solid var(--linea);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-card h2,.login-secondary-form h3{color:var(--tinta)}
+.login-card p,.login-card .small{color:var(--mute)}
+.login-card label{color:var(--tinta)}
+.login-card input{color:var(--tinta);background:#fff;border:1px solid #9aa8b1;border-radius:10px}
+.login-card input::placeholder{color:#637482}
+.login-close{color:var(--tinta);background:#edf0f2;border-radius:10px}
+.login-card .login-status{color:#8a4a0c}
+.login-card .login-submit{border-radius:10px;box-shadow:none}
+.portal button:focus-visible,.portal a:focus-visible,.login-card button:focus-visible,.login-card input:focus-visible{outline:3px solid #e6a84d;outline-offset:3px}
+.portal .dash-actions .btn,.portal .dash-module{min-height:44px}
+@media(prefers-reduced-motion:reduce){.portal .dash-module,.portal .company-choice,.portal .btn{transition:none!important}}
