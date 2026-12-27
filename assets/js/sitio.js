@@ -57,7 +57,7 @@ if(location.hash==="#acceso"&&$("openLogin"))$("openLogin").click();
 
 /* Planes: precios y alcances viven únicamente aquí. */
 var plans=[
- {name:"Arranque Digital",setup:"$0",monthly:"$1,490",who:"Para una pyme que quiere empezar por ventas y una sola fuente.",tag:"Punto de partida",items:["Acceso al portal IE y 1 tablero comercial","Integración de 1 fuente de datos","Diagnóstico inicial y controles básicos de calidad","Actualización mensual y soporte estándar","Base de datos de la empresa y entrega de SQL al cierre, según contrato"]},
+ {name:"Arranque Digital",setup:"$0",monthly:"$1,490",offer:"Primer mes sin costo",who:"Para una pyme que quiere empezar por ventas y una sola fuente.",tag:"Punto de partida",items:["Acceso al portal IE y 1 tablero comercial","Integración de 1 fuente de datos","Diagnóstico inicial y controles básicos de calidad","Actualización mensual y soporte estándar","Base de datos de la empresa y entrega de SQL al cierre, según contrato"]},
  {name:"Control Empresarial",setup:"$24,900 a $34,900",monthly:"Desde $3,500",who:"Para empresas que necesitan cruzar más de una fuente y consultar dos tableros.",items:["Todo lo incluido en Arranque Digital","Hasta 2 fuentes unificadas y 2 tableros","Limpieza, conciliación y trazabilidad de registros","Biblioteca digital e historial de entregables","Base de datos de la empresa y entrega de SQL al cierre, según contrato"]},
  {name:"Inteligencia Empresarial",setup:"$45,000 a $65,000",monthly:"Desde $7,500",who:"Para negocios con varias fuentes y seguimiento periódico de indicadores.",items:["Todo lo incluido en Control Empresarial","Hasta 5 fuentes y 4 tableros con validaciones","Indicadores financieros y operativos según disponibilidad","Reporte ejecutivo periódico y seguimiento mensual","Roles de usuario, bitácora y biblioteca documental"]},
  {name:"Inteligencia Avanzada",setup:"Desde $95,000; proyectos complejos desde $160,000",monthly:"Desde $15,000",who:"Para operaciones con varias sucursales o integraciones especializadas.",items:["Todo lo incluido en Inteligencia Empresarial","Múltiples sucursales e integraciones especializadas","Modelos de rentabilidad y escenarios, si los datos lo permiten","Indicadores a la medida y permisos avanzados","Acompañamiento ejecutivo y revisión de desempeño"]}
@@ -70,7 +70,7 @@ plans.forEach(function(plan,index){
  card.appendChild(el("p","plan-para",plan.who));
  var price=el("div","plan-prices");
  var setup=el("div","plan-price");setup.appendChild(el("span","","Pago inicial · implementación"));setup.appendChild(el("strong","",plan.setup));
- var monthly=el("div","plan-price");monthly.appendChild(el("span","","Mensualidad"));monthly.appendChild(el("strong","",plan.monthly));
+ var monthly=el("div","plan-price");monthly.appendChild(el("span","",plan.offer?"Mensualidad · "+plan.offer:"Mensualidad"));monthly.appendChild(el("strong","",plan.monthly));
  price.appendChild(setup);price.appendChild(monthly);card.appendChild(price);
  var list=el("ul","plan-includes");plan.items.forEach(function(item){list.appendChild(el("li","",item));});card.appendChild(list);
  card.appendChild(el("p","plan-excludes","No incluye licencias externas, infraestructura adicional ni trabajos fuera del alcance. La disponibilidad de indicadores depende de la calidad y suficiencia de tus datos."));
