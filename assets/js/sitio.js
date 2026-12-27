@@ -73,6 +73,7 @@ plans.forEach(function(plan,index){
  var monthly=el("div","plan-price");monthly.appendChild(el("span","",plan.offer?"Mensualidad · "+plan.offer:"Mensualidad"));monthly.appendChild(el("strong","",plan.monthly));
  price.appendChild(setup);price.appendChild(monthly);card.appendChild(price);
  var list=el("ul","plan-includes");plan.items.forEach(function(item){list.appendChild(el("li","",item));});card.appendChild(list);
+ card.appendChild(el("p","plan-deliverables","Entregables: reporte semanal, mensual, semestral y anual."));
  card.appendChild(el("p","plan-excludes","No incluye licencias externas, infraestructura adicional ni trabajos fuera del alcance. La disponibilidad de indicadores depende de la calidad y suficiencia de tus datos."));
  var choose=el("a","btn btn-l","Pedir diagnóstico");choose.href="#contacto";choose.dataset.plan=plan.name;card.appendChild(choose);
  if(planHost)planHost.appendChild(card);
