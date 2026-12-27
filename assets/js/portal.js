@@ -59,6 +59,7 @@ function resetDashboardView(){
  var old=document.getElementById("salesDashboardData");if(old)old.remove();
  ["dashboardKpis","salesMainChart","salesFindings","salesChartDetail"].forEach(function(id){var node=$(id);if(node)node.textContent="";});
  $("dashConnectionState").textContent="Sin empresa seleccionada";
+ var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="Esperando la información de esta empresa…";
  $("dashPeriod").textContent="Periodo pendiente";
  $("dashUpdated").textContent="Actualización pendiente";
  var moduleStatus=$("dashSalesModuleStatus");if(moduleStatus)moduleStatus.textContent="Sin datos";
