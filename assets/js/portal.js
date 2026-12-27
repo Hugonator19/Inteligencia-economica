@@ -203,14 +203,15 @@ async function loadSalesDashboard(){
   renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
   renderKpi(kpis,"Piezas",salesNumber(sales.pieces),"Cantidad de piezas registrada en las ventas.","Piezas",period,statusText);
   renderKpi(kpis,"Días con actividad",salesNumber(sales.days_with_activity),"Días del periodo con al menos una cuenta de venta.","Días",period,statusText);
-  var daily=payloads[0].items||[];renderSalesChart(chart,daily.slice(-14));
+  var daily=responses[0].ok?(payloads[0].items||[]):[];renderSalesChart(chart,daily.slice(-14));
   appendText(findings,"p","sales-quality-note",summary.quality_note||"Los ingresos registrados no equivalen a utilidad.");
   appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
+  if(responses.some(function(r){return !r.ok;}))appendText(findings,"p","sales-evidence-note","Parte del detalle no está disponible en este momento; los indicadores anteriores provienen del resumen del servidor.");
   var detailHost=document.createElement("div");detailHost.id="salesDashboardData";detailHost.className="sales-dashboard-data";
   appendText(detailHost,"h4","","Detalle de ventas");
   var topLists=document.createElement("div");topLists.className="sales-top-grid";
-  renderTopList(topLists,"Productos con más ingresos",payloads[1].items||[],"producto");
-  renderTopList(topLists,"Categorías con más ingresos",payloads[2].items||[],"categoria");
+  renderTopList(topLists,"Productos con más ingresos",responses[1].ok?(payloads[1].items||[]):[],"producto");
+  renderTopList(topLists,"Categorías con más ingresos",responses[2].ok?(payloads[2].items||[]):[],"categoria");
   detailHost.appendChild(topLists);detail.appendChild(detailHost);
  }catch(error){
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
@@ -224,7 +225,7 @@ async function loadSalesDashboard(){
 function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
  host.textContent="";tabs.textContent="";
- var button=document.createElement("button");button.type="button";button.className="dash-module";button.setAttribute("aria-pressed","true");
+ var button=document.createElement("div");button.className="dash-module";button.setAttribute("aria-current","page");
  appendText(button,"strong","","Ventas");appendText(button,"small","dash-module-status","Consultando disponibilidad").id="dashSalesModuleStatus";
  host.appendChild(button);
  $("dashboardDetailTitle").textContent="Detalle de ventas";
