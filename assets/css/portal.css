@@ -539,7 +539,3 @@
 @media(max-width:1050px){.portal .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.portal .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.portal .dash-module{min-height:126px;padding:12px}}
 @media(max-width:360px){.portal .dash-grid{grid-template-columns:1fr}}
-.validation-note{padding:14px 16px;margin:18px 0;background:#edf5f3;border-left:4px solid #0b695e;border-radius:8px;color:#203d3a}
-.founder-card{grid-column:1/-1;padding:18px;border:1px solid rgba(255,255,255,.25);border-radius:12px}
-.founder-card .eyebrow{margin-bottom:8px}
-.plan-deliverables{margin-top:12px;font-size:14px;color:var(--mute)}
