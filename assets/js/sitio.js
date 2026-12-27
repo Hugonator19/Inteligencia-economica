@@ -87,14 +87,14 @@ var PL=[
   "Actualización mensual y soporte estándar",
   "Base de datos propia de la empresa y entrega de SQL al finalizar"
  ]],
- ["Control Empresarial","$24,900 a $34,900","Mensualidad $3,500 a $4,900",[
+ ["Control Empresarial","$24,900 a $34,900","Mensualidad desde $3,500",[
   "Todo lo incluido en Arranque Digital",
   "Hasta 2 fuentes unificadas y 2 tableros",
   "Limpieza, conciliación y trazabilidad de registros",
   "Biblioteca digital e historial de entregables",
   "Base de datos propia de la empresa y entrega de SQL al finalizar"
  ]],
- ["Inteligencia Empresarial","$45,000 a $65,000","Mensualidad $7,500 a $11,000",[
+ ["Inteligencia Empresarial","$45,000 a $65,000","Mensualidad desde $7,500",[
   "Todo lo incluido en Control Empresarial",
   "Hasta 5 fuentes y 4 tableros con validaciones",
   "Indicadores financieros y operativos según disponibilidad",
@@ -102,7 +102,7 @@ var PL=[
   "Roles de usuario, bitácora y biblioteca documental",
   "Base de datos propia de la empresa y entrega de SQL al finalizar"
  ]],
- ["Inteligencia Avanzada","Desde $95,000 · proyectos complejos desde $160,000","Mensualidad $15,000 a $25,000+",[
+ ["Inteligencia Avanzada","Desde $95,000 · proyectos complejos desde $160,000","Mensualidad desde $15,000",[
   "Todo lo incluido en Inteligencia Empresarial",
   "Múltiples sucursales e integraciones especializadas",
   "Modelos de rentabilidad y simulación de escenarios",
