@@ -219,57 +219,18 @@ async function loadSalesDashboard(){
 function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
  host.textContent="";tabs.textContent="";
- var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
- var groups=[];
- dashboardCatalog.forEach(function(module){if(groups.indexOf(module.group)<0)groups.push(module.group)});
- groups.forEach(function(groupName){
-  var tab=document.createElement("button");tab.type="button";tab.className="dash-category";
-  tab.setAttribute("role","tab");tab.setAttribute("aria-selected",groupName===selected.group?"true":"false");
-  tab.textContent=groupName;tab.addEventListener("click",function(){
-   var first=dashboardCatalog.find(function(item){return item.group===groupName});
-   if(first){selectedDashboard=first.id;renderDashboardWorkspace();}
-  });tabs.appendChild(tab);
- });
- dashboardCatalog.filter(function(module){return module.group===selected.group}).forEach(function(module){
-  var button=document.createElement("button");button.type="button";button.className="dash-module";
-  button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
-  var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
-  var name=document.createElement("strong");name.textContent=module.name;
-  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"?"Disponible · datos SQL verificados":module.status;
-  button.appendChild(code);button.appendChild(name);button.appendChild(status);
-  button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();if(window.IETrack)window.IETrack("module_open");});
-  host.appendChild(button);
- });
- $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
- $("dashboardDetailText").textContent=selected.description;
- var detail=$("dashboardDetail");
- salesLoadVersion++;
- var previous=$("salesDashboardData");if(previous)previous.remove();
- var detailState=detail.querySelector(".dash-detail-head .dash-state");
- var empty=detail.querySelector(".dash-empty");
- if(selectedDashboard==="ventas"){
-  if(empty)empty.remove();
-  if(detailState)detailState.textContent="Consultando datos verificados…";
-  loadSalesDashboard();
- }else{
-  if(detailState)detailState.textContent=selected.status||"En desarrollo";
-  if(!empty){
-   empty=document.createElement("div");empty.className="dash-empty";
-   var icon=document.createElement("span");icon.className="dash-empty-icon";icon.setAttribute("aria-hidden","true");icon.textContent="◷";
-   var strong=document.createElement("strong");strong.textContent=selected.status||"En desarrollo";
-   var message=document.createElement("span");message.textContent="Este módulo todavía no está habilitado. Cuando termine su desarrollo y validación, aparecerá aquí su información.";
-   empty.appendChild(icon);empty.appendChild(strong);empty.appendChild(message);detail.appendChild(empty);
-  }else{
-   empty.querySelector("strong").textContent=selected.status||"En desarrollo";
-   empty.querySelector("span:last-child").textContent="Este módulo todavía no está habilitado. Cuando termine su desarrollo y validación, aparecerá aquí su información.";
-  }
-  var connectionState=$("dashConnectionState");if(connectionState)connectionState.textContent="Ventas disponibles · otros módulos en desarrollo";
- }
+ var button=document.createElement("button");button.type="button";button.className="dash-module";button.setAttribute("aria-pressed","true");
+ appendText(button,"strong","","Ventas");appendText(button,"small","dash-module-status","Consultando disponibilidad");
+ host.appendChild(button);
+ $("dashboardDetailTitle").textContent="Detalle de ventas";
+ $("dashboardDetailText").textContent="Productos y categorías con mayor ingreso registrado, cuando el servidor los entregue.";
+ $("dashboardComingSoon").textContent="Próximamente: otros módulos, cuando sus datos y validaciones estén disponibles.";
+ resetDashboardView();loadSalesDashboard();
 }
-
 $("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
 $("brandLogo").addEventListener("change",function(){
  var file=this.files&&this.files[0];if(!file)return;
+ if(["image/png","image/jpeg","image/webp"].indexOf(file.type)<0){$("brandingStatus").textContent="Usa un logotipo PNG, JPG o WEBP.";this.value="";return;}
  if(file.size>600*1024){$("brandingStatus").textContent="El archivo supera 600 KB. Reduce su tamaño e inténtalo de nuevo.";this.value="";return;}
  var reader=new FileReader();reader.onload=function(){var img=$("brandLogoPreview");img.src=reader.result;img.hidden=false;$("brandLogoEmpty").hidden=true;};reader.readAsDataURL(file);
 });
@@ -377,7 +338,8 @@ function renderPlatformCompanies(){
  loadAnalyticsSummary();
 }
 async function openPlatformCompany(company){
- var reason="Mantenimiento administrativo de plataforma";
+ var reason=window.prompt("Escribe el motivo concreto para abrir "+company.name+" como administrador:");
+ if(!reason||reason.trim().length<8){portalStatus("Escribe un motivo concreto de al menos 8 caracteres antes de abrir la empresa.",true);return;}
  clearCompany();
  portalStatus("Abriendo espacio de empresa con permisos globales…");
  try{
@@ -393,7 +355,7 @@ async function openPlatformCompany(company){
   await loadBranding(selectedCompanyId);
   $("platformDirectory").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Contexto de empresa";
-  $("companyName").textContent=payload.name;
+  $("companyName").textContent=payload.name;$("companyInitials").textContent=companyInitials(payload.name);
   $("companyRole").textContent="Administrador de plataforma · acceso auditado";
   $("portalMessage").textContent="Acceso administrativo registrado. Esta vista permite inspeccionar la estructura del portal; los indicadores solo estarán disponibles mediante autorización de datos específica.";
   $("changeCompany").hidden=false;
@@ -428,7 +390,7 @@ async function openCompany(companyId){
   await loadBranding(selectedCompanyId);
   $("companyPicker").hidden=true;$("companyHome").hidden=false;
   $("portalHeading").textContent="Panel de empresa";
-  $("companyName").textContent=company.name;
+  $("companyName").textContent=company.name;$("companyInitials").textContent=companyInitials(company.name);
   $("companyRole").textContent="Perfil autorizado: "+roleName(company.role);
   $("portalMessage").textContent="Acceso verificado. Selecciona un módulo para revisar su estado de conexión y validación.";
   $("changeCompany").hidden=authorizedCompanies.length<2;
@@ -545,6 +507,10 @@ $("libraryUploadForm").addEventListener("submit",async function(e){
  e.preventDefault();
  var file=$("libraryFileInput").files&&$("libraryFileInput").files[0];
  if(!file){$("libraryUploadStatus").textContent="Selecciona un archivo.";return;}
+ var allowedExtensions=[".pdf",".xlsx",".xls",".csv",".docx",".doc",".png",".jpg",".jpeg",".webp"];
+ var extension=(file.name.match(/\.[^.]+$/)||[""])[0].toLowerCase();
+ if(allowedExtensions.indexOf(extension)<0){$("libraryUploadStatus").textContent="Tipo de archivo no permitido. Usa PDF, Excel, CSV, Word o imagen.";return;}
+ if(file.size>20*1024*1024){$("libraryUploadStatus").textContent="El archivo supera el límite de 20 MB.";return;}
  var form=new FormData();
  form.append("file",file);form.append("title",$("libraryTitleInput").value.trim());
  form.append("category",$("libraryCategoryInput").value);
