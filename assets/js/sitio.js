@@ -7,29 +7,15 @@ doc.documentElement.classList.add("js");
 
 /* ---- Navegación ---- */
 var menu=$("menu"),ab=$("abrirMenu");
-function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);ab.setAttribute("aria-label",v?"Cerrar menú":"Abrir menú");doc.body.style.overflow=v?"hidden":""}
+function abre(v){menu.classList.toggle("abierto",v);ab.setAttribute("aria-expanded",v);doc.body.style.overflow=v?"hidden":""}
 ab.addEventListener("click",function(){abre(ab.getAttribute("aria-expanded")!=="true")});
-/* ---- Demostración sin fricción: abre una pestaña aislada y anima el acceso ---- */
-var demoLayer=$("demoLaunch"),demoStatus=$("demoLaunchStatus"),demoBusy=false;
-todos("[data-demo]",function(button){button.addEventListener("click",function(){
- if(demoBusy)return;
- demoBusy=true;
- var tab=window.open("./demo.html?boot=1","_blank");
- if(tab){try{tab.opener=null}catch(ignore){}}
- demoLayer.classList.add("open");demoLayer.setAttribute("aria-hidden","false");
- if(demoStatus)demoStatus.innerHTML="Preparando tablero ejecutivo<span>_</span>";
- if(!tab){demoStatus.textContent="El navegador bloqueó la pestaña. Abriendo la demostración aquí…";setTimeout(function(){location.href="./demo.html?boot=1"},650);return}
- if(!lento){setTimeout(function(){demoStatus.innerHTML="Acceso de demostración habilitado<span>_</span>"},520);setTimeout(function(){demoStatus.innerHTML="Tablero ejecutivo listo<span>_</span>"},1050)}
- setTimeout(function(){demoLayer.classList.remove("open");demoLayer.setAttribute("aria-hidden","true");demoBusy=false},lento?250:1850);
-})});
-
 menu.addEventListener("click",function(e){if(e.target.closest("a")&&menu.classList.contains("abierto"))abre(false)});
 doc.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("abierto")){abre(false);ab.focus()}});
-matchMedia("(min-width:1081px)").addEventListener("change",function(e){if(e.matches&&menu.classList.contains("abierto"))abre(false)});
+var menuWide=matchMedia("(min-width:1441px)");var menuWideChange=function(e){if(e.matches&&menu.classList.contains("abierto"))abre(false)};if(menuWide.addEventListener)menuWide.addEventListener("change",menuWideChange);else if(menuWide.addListener)menuWide.addListener(menuWideChange);
 var ruta=$("ruta");
-function baja(){var total=doc.documentElement.scrollHeight-innerHeight,progress=total>0?Math.max(0,Math.min(100,scrollY/total*100)):0;if($("lecturaProgreso"))$("lecturaProgreso").style.width=progress+"%";$("cabecera").classList.toggle("baja",scrollY>8);
+function baja(){$("cabecera").classList.toggle("baja",scrollY>8);
  if(!lento){var r=ruta.getBoundingClientRect(),p=(innerHeight*.86-r.top)/(innerHeight*.55);ruta.style.setProperty("--p",Math.max(0,Math.min(1,p)))}
- var act="inicio";["inicio","que-hacemos","soluciones","plataforma","como-funciona","empresas","nosotros","planes","privacidad","contacto"].forEach(function(i){if($(i).getBoundingClientRect().top<innerHeight*.4)act=i});
+ var act="inicio";["inicio","que-hacemos","soluciones","como-funciona","nosotros","contacto"].forEach(function(i){if($(i).getBoundingClientRect().top<innerHeight*.4)act=i});
  todos("#menu a",function(a){if(a.hash==="#"+act)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
 addEventListener("scroll",baja,{passive:true});addEventListener("resize",baja);baja();
 
@@ -37,7 +23,7 @@ addEventListener("scroll",baja,{passive:true});addEventListener("resize",baja);b
 var capa=$("loginLayer"),quien=null;
 todos("[data-login]",function(b){b.addEventListener("click",function(){quien=b;abre(false);$("openLogin").click()})});
 $("openLogin").addEventListener("click",function(e){if(e.isTrusted){quien=$("openLogin");if(menu.classList.contains("abierto")){abre(false);doc.body.style.overflow="hidden"}}});
-capa.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=capa.querySelectorAll("button,input"),a=f[0],z=f[f.length-1];
+capa.addEventListener("keydown",function(e){if(e.key!=="Tab")return;var f=Array.prototype.filter.call(capa.querySelectorAll("button,input"),function(e){return e.offsetParent!==null}),a=f[0],z=f[f.length-1];
  if(e.shiftKey&&doc.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&doc.activeElement===z){e.preventDefault();a.focus()}});
 new MutationObserver(function(){if(!capa.classList.contains("open")&&quien){if($("clientPortal").hidden)quien.focus();quien=null}}).observe(capa,{attributes:true,attributeFilter:["class"]});
 new MutationObserver(function(){doc.body.classList.toggle("en-portal",!$("clientPortal").hidden)}).observe($("clientPortal"),{attributes:true,attributeFilter:["hidden"]});
@@ -94,10 +80,36 @@ new ResizeObserver(graf).observe($("apG"));
 
 /* ---- Planes: los mismos precios y alcances del sitio anterior ---- */
 var PL=[
- ["Arranque Digital","$0 de implementación","Mensualidad $990, primer mes sin costo",["Diagnóstico de calidad de tus datos","1 tablero comercial validado","Capacitación básica"]],
- ["Control Empresarial","$19,900 a $29,900","Mensualidad $2,500 a $3,500",["Hasta 2 fuentes unificadas","2 tableros para tu operación","Limpieza inicial y soporte mensual limitado"]],
- ["Inteligencia Empresarial","$35,000 a $55,000","Mensualidad $5,000 a $8,000",["Hasta 5 fuentes en una base central","4 tableros con validaciones de calidad","Documentación y seguimiento mensual"]],
- ["Inteligencia Avanzada","Desde $70,000 hasta $130,000 o más","Mensualidad $10,000 a $18,000",["Sucursales e integraciones especializadas","Modelos de rentabilidad","Permisos por perfil e indicadores a la medida"]]];
+ ["Arranque Digital","$0 de implementación","Mensualidad $1,490 · primer mes sin costo",[
+  "Acceso al portal IE y 1 tablero comercial",
+  "Integración de 1 fuente de datos",
+  "Diagnóstico inicial y controles básicos de calidad",
+  "Actualización mensual y soporte estándar",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Control Empresarial","$24,900 a $34,900","Mensualidad $3,500 a $4,900",[
+  "Todo lo incluido en Arranque Digital",
+  "Hasta 2 fuentes unificadas y 2 tableros",
+  "Limpieza, conciliación y trazabilidad de registros",
+  "Biblioteca digital e historial de entregables",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Inteligencia Empresarial","$45,000 a $65,000","Mensualidad $7,500 a $11,000",[
+  "Todo lo incluido en Control Empresarial",
+  "Hasta 5 fuentes y 4 tableros con validaciones",
+  "Indicadores financieros y operativos según disponibilidad",
+  "Reporte ejecutivo periódico y seguimiento mensual",
+  "Roles de usuario, bitácora y biblioteca documental",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]],
+ ["Inteligencia Avanzada","Desde $95,000 · proyectos complejos desde $160,000","Mensualidad $15,000 a $25,000+",[
+  "Todo lo incluido en Inteligencia Empresarial",
+  "Múltiples sucursales e integraciones especializadas",
+  "Modelos de rentabilidad y simulación de escenarios",
+  "Indicadores a la medida y permisos avanzados",
+  "Acompañamiento ejecutivo y revisión de desempeño",
+  "Base de datos propia de la empresa y entrega de SQL al finalizar"
+ ]]];
 PL.forEach(function(p,i){var d=el("article","plan"+(i?"":" inicio"));d.appendChild(el("h3","",p[0]));d.appendChild(el("p","pr",p[1]));d.appendChild(el("p","me",p[2]));var u=el("ul");p[3].forEach(function(t){u.appendChild(el("li","",t))});d.appendChild(u);
  var a=el("a","btn","Me interesa");a.href="#contacto";a.setAttribute("aria-label","Me interesa "+p[0]);a.addEventListener("click",function(){$("cPlan").value=p[0]});d.appendChild(a);$("planesL").appendChild(d);$("cPlan").appendChild(el("option","",p[0]))});
 
@@ -107,9 +119,45 @@ function mensaje(){var mal=null;["cNombre","cEmpresa"].forEach(function(i){var v
  $("cAviso").textContent=mal?"Escribe tu nombre y el de tu empresa para continuar.":"";if(mal){mal.focus();return null}
  return"Hola, soy "+$("cNombre").value.trim()+", de "+$("cEmpresa").value.trim()+" ("+$("cGiro").value+"). Quiero agendar un diagnóstico inicial."+($("cPlan").value?" Me interesa el plan "+$("cPlan").value+".":"")+($("cPregunta").value.trim()?" Me gustaría saber: "+$("cPregunta").value.trim():"")}
 $("formaContacto").addEventListener("submit",function(e){e.preventDefault();var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
-$("cCorreo").addEventListener("click",function(){var t=mensaje();if(t)location.href="mailto:"+S.correo+"?subject="+encodeURIComponent("Diagnóstico inicial")+"&body="+encodeURIComponent(t)});
 
 /* ---- Entrada suave: el contenido siempre es visible, solo se desplaza ---- */
 if(!lento){var io=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.classList.add("ya");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
  todos(".demo,.pz,.app,.giros li,.prin li,.forma",function(e){e.classList.add("sube");io.observe(e)})}
+
+/* Analítica propia y opcional: solo se activa tras consentimiento afirmativo. */
+(function(){
+ var banner=document.getElementById("cookieConsent");
+ var consentKey="ie_analytics_consent_v1";
+ var api=(window.IE_API_URL||"").replace(/\/$/,"");
+ function readCookie(name){var match=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));return match?decodeURIComponent(match[1]):"";}
+ function writeCookie(name,value,days){document.cookie=name+"="+encodeURIComponent(value)+"; Max-Age="+(days*86400)+"; Path=/; SameSite=Lax; Secure";}
+ function sessionId(){
+  var id=readCookie("ie_analytics_session");
+  if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):("ie"+Date.now().toString(36)+Math.random().toString(36).slice(2));writeCookie("ie_analytics_session",id,180);}
+  return id;
+ }
+ function track(eventName){
+  if(localStorage.getItem(consentKey)!=="accepted"||!api)return;
+  var id=sessionId();
+  fetch(api+"/api/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:id,event_name:eventName,page_path:location.pathname})}).catch(function(){});
+ }
+ window.IETrack=track;
+ function setConsent(value){
+  localStorage.setItem(consentKey,value);
+  if(value!=="accepted"){document.cookie="ie_analytics_session=; Max-Age=0; Path=/; SameSite=Lax; Secure";}
+  if(banner)banner.hidden=true;
+  if(value==="accepted")track("page_view");
+ }
+ if(banner){
+  var saved=localStorage.getItem(consentKey);
+  banner.hidden=!!saved;
+  document.getElementById("acceptCookies").addEventListener("click",function(){setConsent("accepted");});
+  document.getElementById("rejectCookies").addEventListener("click",function(){setConsent("rejected");});
+  document.getElementById("cookiePreferences").addEventListener("click",function(){banner.hidden=false;});
+ }
+ document.querySelectorAll("[data-login],#openLogin").forEach(function(el){el.addEventListener("click",function(){track("login_open");});});
+ document.querySelectorAll("#planesL a").forEach(function(el){el.addEventListener("click",function(){track("plan_interest");});});
+ var contact=document.getElementById("formaContacto");
+ if(contact)contact.addEventListener("focusin",function(){track("contact_open");},{once:true});
+})();
 })();
