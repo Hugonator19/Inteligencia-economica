@@ -506,3 +506,9 @@ section:not(.hero){position:relative}
 #contenido p,#contenido li{line-height:1.55}
 #contenido .eyebrow{font-size:12px}
 #contenido label{font-size:15px}
+
+/* Transparencia de la etapa piloto, fundador y entregables comerciales. */
+.validation-note{padding:14px 16px;margin:18px 0;background:#edf5f3;border-left:4px solid #0b695e;border-radius:8px;color:#203d3a;font-size:15px;line-height:1.55}
+.founder-card{grid-column:1/-1;padding:18px;border:1px solid rgba(15,65,62,.2);border-radius:12px}
+.founder-card .eyebrow{margin-bottom:8px}
+.plan-deliverables{margin-top:12px;font-size:14px;color:#526574;line-height:1.5}
