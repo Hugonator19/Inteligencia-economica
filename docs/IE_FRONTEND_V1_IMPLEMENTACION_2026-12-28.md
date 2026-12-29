@@ -36,6 +36,18 @@ Fecha: 2026-12-28
 - No se reportaron checks automatizados para la rama/commit inspeccionado.
 - No se ejecutaron pruebas reales de navegador, consola, red, responsive ni autenticación contra el API. No se declara validación end-to-end.
 
+
+## Tercera ronda — verificación estructural de páginas (solo lectura)
+- `index.html`: 124 IDs declarados, sin duplicados; todos los destinos de etiquetas `label[for]` y enlaces internos `href="#..."` resuelven a un ID existente.
+- `demo.html`: 17 IDs, sin duplicados; etiquetas y anclas internas resuelven correctamente. La demo mantiene la indicación de datos ficticios.
+- `privacidad.html`: 4 IDs, sin duplicados; no se detectaron referencias rotas de etiquetas o anclas.
+- En las tres páginas inspeccionadas no se encontraron manejadores inline `on...`; los scripts se enlazan mediante archivos externos.
+- El catálogo estático contiene 18 módulos con IDs únicos. Esto confirma presencia estructural, no funcionalidad de los módulos.
+- Los dos selectores de portal que no existen en el HTML (`dashSalesModuleStatus` y `salesDashboardData`) son creados dinámicamente por el código; no se consideran referencias rotas.
+- El formulario de contacto se gestiona desde `sitio.js`, no desde `portal.js`; no se considera formulario sin manejador.
+- La analítica del sitio no realiza solicitudes de red desde `sitio.js` en esta versión. La aceptación/rechazo de analítica no debe interpretarse como medición activa.
+- Alcance de esta ronda: inspección estática del HTML y JavaScript obtenidos de la rama. No prueba ejecución DOM, carga real de recursos, comportamiento de formularios ni compatibilidad entre navegadores.
+
 ## Bloqueos que requieren backend o validación de servidor
 1. **Analítica multiempresa:** el backend inspeccionado mantiene acoplamiento a un tenant/esquema concreto; necesita resolución de fuente por tenant.
 2. **Contrato de calidad:** la API debe distinguir sin datos, cero real, faltantes, cobertura parcial y datos no conciliados; no debe convertir ausencia en cero.
