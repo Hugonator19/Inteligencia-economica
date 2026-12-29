@@ -135,3 +135,9 @@ La rama contiene correcciones frontend parciales y una matriz de QA reproducible
 - Ahora el estado de la fuente/resumen se conserva como “Disponible”, mientras que el estado del módulo se muestra como “Disponible parcialmente”; el contador de módulos también lo refleja. Los fallos de detalle siguen indicándose por separado.
 - Se ajustó el estado inicial del HTML para que no contradiga el estado dinámico al cargar el portal.
 - Comprobación estática: el código separa `statusText` (estado del resumen/fuente) de `moduleStatusText` (alcance parcial del módulo), y el HTML inicial muestra el mismo estado parcial.
+
+## Octava ronda — integridad de recursos y preparación responsive (estática)
+- Se recorrieron las referencias locales `src` y `href` de `index.html`, `demo.html` y `privacidad.html` contra el árbol Git de la rama. No se encontraron archivos locales faltantes; el árbol no reportó truncamiento.
+- La política CSP de `index.html` limita scripts a origen propio, imágenes a origen propio/data/blob, fuentes a origen propio y conexiones a origen propio + API IE; no se encontraron enlaces con `target=_blank` que omitieran `rel=noopener` porque no hay enlaces externos en pestaña nueva.
+- Las hojas CSS conservan breakpoints para móvil, tablet y escritorio, reglas `:focus-visible` y soporte `prefers-reduced-motion: reduce`.
+- **Límite:** esta inspección confirma referencias y reglas declaradas, no demuestra que el layout se vea correctamente a 360 px, tablet o escritorio. No se ejecutó navegador, screenshot, pruebas de toque ni lector de pantalla.
