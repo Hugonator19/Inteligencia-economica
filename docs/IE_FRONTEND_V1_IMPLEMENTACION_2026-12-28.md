@@ -36,7 +36,7 @@ Fecha: 2026-12-28
 - Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
 - Verificaciones estáticas de precisión monetaria, exclusión de importes faltantes, fallback de fecha, tolerancia a fallos parciales, supresión de analítica en contexto de plataforma, manejo 401, formulario de correo, ausencia de llamadas a rutas de analítica no implementadas y gestión de foco: pasaron.
 - Los usos de `innerHTML` inspeccionados construyen cadenas constantes o datos locales explícitamente ficticios de la demo; no se identificó interpolación de datos de clientes en esa revisión.
-- La comparación GitHub confirma 17 commits adelante, 0 atrás y cinco rutas modificadas.
+- La comparación GitHub confirma que la rama se mantiene basada en `portal-integration-v1` y concentra los cambios en cinco rutas; el conteo de commits se consulta dinámicamente para evitar cifras obsoletas.
 - No se reportaron checks automatizados para la rama/commit inspeccionado.
 - No se ejecutaron pruebas reales de navegador, consola, red, responsive ni autenticación contra el API. No se declara validación end-to-end.
 
@@ -55,7 +55,7 @@ Fecha: 2026-12-28
 ## Bloqueos que requieren backend o validación de servidor
 1. **Analítica multiempresa:** el backend inspeccionado mantiene acoplamiento a un tenant/esquema concreto; necesita resolución de fuente por tenant.
 2. **Contrato de calidad:** la API debe distinguir sin datos, cero real, faltantes, cobertura parcial y datos no conciliados; no debe convertir ausencia en cero.
-3. **Acceso de plataforma:** el acceso administrativo auditado a una empresa no equivale a membresía; el backend debe definir explícitamente cómo autoriza la lectura analítica de plataforma.
+3. **Acceso de plataforma:** el acceso administrativo auditado a una empresa no equivale a membresía ni a permiso de datos. En el código inspeccionado, `PlatformAdmin` tiene bypass global para documentos y branding (lectura y escritura); el backend debe sustituirlo por permisos granulares, auditados y de alcance limitado.
 4. **Administración:** faltan endpoints de analítica del sitio, directorio detallado de usuarios/membresías, bitácora consultable y salud de fuentes.
 5. **Sesiones:** se requiere estrategia consistente de revocación/expiración y política tras cambio o restablecimiento de contraseña.
 6. **Archivos:** el servidor debe inspeccionar firma y contenido real del archivo, no confiar solo en extensión o MIME declarado.
