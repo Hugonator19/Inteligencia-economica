@@ -134,8 +134,8 @@ async function loadBranding(tenantId){
  }catch(error){applyBranding({glass_color:"#78B9D0",logo_data_url:null});}
 }
 
-function salesMoney(value){if(value===null||value===undefined||value==="")return "No disponible";return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value));}
-function salesNumber(value){if(value===null||value===undefined||value==="")return "No disponible";return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value));}
+function salesMoney(value){if(value===null||value===undefined||value===""||!Number.isFinite(Number(value)))return "No disponible";return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value));}
+function salesNumber(value){if(value===null||value===undefined||value===""||!Number.isFinite(Number(value)))return "No disponible";return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value));}
 function salesDate(value){
  if(!value)return "—";
  var d=new Date(String(value).slice(0,10)+"T12:00:00");
@@ -223,13 +223,16 @@ function renderSalesChart(host,items,periodLabel){
 }
 function renderTopList(host,title,items,nameField,periodLabel){
  var section=document.createElement("section");section.className="sales-top-list";appendText(section,"h4","",title);
- appendText(section,"p","sales-data-meta","Ordenado por ingresos pagados, no por unidades vendidas. Alcance temporal: agregado que devuelve el servidor; la consulta actual no aplica filtros mensuales ni anuales. Periodo general del módulo: "+periodLabel+".");
+ appendText(section,"p","sales-data-meta","Ordenado por ingresos pagados, no por unidades vendidas. La API usa por defecto el último mes completo para esta clasificación; el portal no aplica un filtro distinto. Periodo general del módulo: "+periodLabel+". Fuente: API de ventas. Los importes faltantes no se convierten en cero.");
  if(!items.length){appendText(section,"p","sales-pending","Sin datos para mostrar.");host.appendChild(section);return;}
- var sorted=items.slice().sort(function(a,b){return Number(b.ingreso_pagado||0)-Number(a.ingreso_pagado||0);}).slice(0,8);
- var max=Math.max.apply(null,sorted.map(function(item){return Number(item.ingreso_pagado||0);}).concat([1]));
+ var validItems=items.filter(function(item){return item.ingreso_pagado!==null&&item.ingreso_pagado!==undefined&&item.ingreso_pagado!==""&&Number.isFinite(Number(item.ingreso_pagado));});
+ var missingItems=items.length-validItems.length;
+ if(!validItems.length){appendText(section,"p","sales-pending","El servidor no entregó importes válidos para construir esta clasificación.");host.appendChild(section);return;}
+ var sorted=validItems.slice().sort(function(a,b){return Number(b.ingreso_pagado)-Number(a.ingreso_pagado);}).slice(0,8);
+ var max=Math.max.apply(null,sorted.map(function(item){return Number(item.ingreso_pagado);}).concat([1]));
  sorted.forEach(function(item,index){
   var row=document.createElement("div");row.className="sales-top-row";row.tabIndex=0;row.setAttribute("role","group");
-  var name=item[nameField]||"Sin nombre",amount=Number(item.ingreso_pagado||0),share=max?amount/max*100:0;
+  var name=item[nameField]||"Sin nombre",amount=Number(item.ingreso_pagado),share=max?amount/max*100:0;
   row.setAttribute("aria-label",(index+1)+". "+name+": "+salesMoney(amount)+" de ingresos pagados.");
   appendText(row,"span","sales-top-name",(index+1)+". "+name);
   var track=document.createElement("span");track.className="sales-top-track";
@@ -244,6 +247,7 @@ function renderTopList(host,title,items,nameField,periodLabel){
   row.addEventListener("pointerenter",show);row.addEventListener("pointerleave",hide);row.addEventListener("focus",show);row.addEventListener("blur",function(){tip.hidden=true;});
   section.appendChild(row);
  });
+ if(missingItems)appendText(section,"p","sales-data-meta",missingItems+" registro(s) omitido(s) por importe faltante o no numérico; no se interpretaron como cero.");
  host.appendChild(section);
 }
 async function loadSalesDashboard(){
@@ -269,7 +273,7 @@ async function loadSalesDashboard(){
   var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent=ready?"1 módulo disponible · 17 en preparación":"0 disponibles · 1 sin datos · 17 en preparación";
   var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent=statusText;
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
-  $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at);
+  $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at||summary.loaded_at);
   kpis.textContent="";chart.textContent="";findings.textContent="";
   if(!ready){
    appendText(kpis,"p","sales-pending",summary.message||"El servidor no reporta datos de ventas disponibles para esta empresa.");
@@ -649,7 +653,7 @@ $("changePasswordForm").addEventListener("submit",async function(e){
  if(newPassword!==confirmPassword){status.textContent="La confirmación no coincide.";return;}
  status.textContent="Actualizando contraseña…";
  try{
-  var response=await request(API_BASE+"/api/v1/auth/change-password",{
+  var response=await authFetch(API_BASE+"/api/v1/auth/change-password",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
    body:JSON.stringify({current_password:currentPassword,new_password:newPassword})
