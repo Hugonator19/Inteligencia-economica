@@ -5,60 +5,81 @@ Fecha: 2026-12-28
 - Repositorio: `Hugonator19/Inteligencia-economica`.
 - Rama base: `portal-integration-v1`.
 - Rama de trabajo: `audit-frontend-v1-implementation-2026-12-28`.
-- Alcance ejecutado: cambios exclusivamente en frontend.
+- Alcance ejecutado: cambios exclusivamente en frontend y documentación de auditoría.
 - Sin cambios en backend, motor IE, bases de datos, credenciales, infraestructura, rama `main` ni despliegues.
 - Sin merge ni creación de pull request.
+- Comparación verificada contra la rama base: 17 commits por delante y 0 por detrás.
+- Archivos modificados: `assets/js/portal.js`, `assets/js/sitio.js`, `index.html`, `privacidad.html` y este documento.
 
 ## Correcciones implementadas
 1. Formato de importes: el portal conserva dos decimales MXN y muestra como no disponible cualquier valor nulo, vacío o no numérico.
 2. Rankings de productos/categorías: se excluyen importes faltantes del ordenamiento; no se convierten a cero. Se informa cuántos registros fueron omitidos.
-3. Periodo del ranking: el texto ahora indica el comportamiento predeterminado de la API (último mes completo), en lugar de describirlo como agregado sin filtro temporal.
+3. Periodo del ranking: el texto indica el comportamiento predeterminado de la API (último mes completo), en lugar de describirlo como agregado sin filtro temporal.
 4. Actualización del resumen: usa `updated_at` y, como alternativa, `loaded_at`.
 5. Gráfica diaria: el tooltip identifica fuente y estado; la leyenda muestra rango visible, periodo general, estado y cobertura informada por el servidor (`source_rows`, `partial_month_rows`). No presenta ingresos como utilidad.
 6. Autenticación: el formulario identifica el correo electrónico, que es el identificador aceptado por el endpoint de login.
 7. Sesión: el cambio de contraseña pasa por el manejador autenticado; las descargas detectan HTTP 401 y limpian la sesión.
 8. Analítica del sitio: se desactivó el envío de eventos a una ruta que no existe en el backend inspeccionado. El panel administrativo informa que la analítica no está disponible, sin inventar métricas ni mostrar ceros.
-9. Privacidad: el texto de consentimiento explica que la analítica aún no está habilitada.
+9. Privacidad: el consentimiento y la página de privacidad aclaran que la analítica aún no está habilitada.
+10. Fallos parciales: un error en el detalle diario, productos o categorías ya no descarta los KPI recibidos correctamente en el resumen. Cada bloque informa su propia indisponibilidad.
+11. Rankings: los tooltips incluyen el periodo efectivo y la fuente.
+12. Contexto de plataforma: al abrir una empresa desde el directorio global, el frontend no intenta consultar analítica de tenant. Informa que el acceso administrativo auditado no concede por sí mismo permiso a los datos. El contexto se limpia al salir y no altera la autorización del servidor.
+13. Configuración: se eliminó un separador duplicado en el formulario de ajustes.
+14. Accesibilidad del acceso: el diálogo de login contiene el foco con Tab/Mayús+Tab, se cierra con Escape, devuelve el foco al disparador al cerrarse y mueve el foco al encabezado del portal después del login; al cerrar sesión devuelve el foco al acceso.
 
-## Validación realizada
-- Comparación GitHub contra `portal-integration-v1`: 7 commits por delante, 0 por detrás.
-- Archivos modificados: `assets/js/portal.js`, `assets/js/sitio.js`, `index.html`.
-- Verificación estática posterior: confirmados los cambios de importes, filtros de faltantes, fallback de fecha, metadatos de gráfica, manejo 401 y ausencia de llamadas frontend a los endpoints de analítica no disponibles.
-- Estado de checks del último commit: no se reportan checks automatizados.
+## Validación estática realizada
+- Se inspeccionaron los cinco scripts JavaScript del frontend.
+- Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
+- Verificaciones estáticas de precisión monetaria, exclusión de importes faltantes, fallback de fecha, tolerancia a fallos parciales, supresión de analítica en contexto de plataforma, manejo 401, formulario de correo, ausencia de llamadas a rutas de analítica no implementadas y gestión de foco: pasaron.
+- Los usos de `innerHTML` inspeccionados construyen cadenas constantes o datos locales explícitamente ficticios de la demo; no se identificó interpolación de datos de clientes en esa revisión.
+- La comparación GitHub confirma 17 commits adelante, 0 atrás y cinco rutas modificadas.
+- No se reportaron checks automatizados para la rama/commit inspeccionado.
 - No se ejecutaron pruebas reales de navegador, consola, red, responsive ni autenticación contra el API. No se declara validación end-to-end.
 
 ## Bloqueos que requieren backend o validación de servidor
-1. Analítica multiempresa: el backend inspeccionado mantiene acoplamiento a un tenant/esquema concreto; necesita resolución de fuente por tenant.
-2. Contrato de calidad: la API debe distinguir sin datos, cero real, faltantes, cobertura parcial y datos no conciliados; no debe convertir ausencia en cero.
-3. Acceso de plataforma: el acceso administrativo auditado a una empresa no equivale a membresía; el backend debe definir explícitamente cómo autoriza la lectura analítica de plataforma.
-4. Administración: faltan endpoints de analítica del sitio, directorio detallado de usuarios/membresías, bitácora consultable y salud de fuentes.
-5. Sesiones: se requiere estrategia de revocación/expiración consistente y política tras cambio o restablecimiento de contraseña.
-6. Archivos: el servidor debe inspeccionar firma y contenido real del archivo, no confiar solo en extensión o MIME declarado.
-7. Rankings: conviene devolver periodo efectivo y metadatos de fuente en la respuesta para evitar depender de supuestos del frontend.
+1. **Analítica multiempresa:** el backend inspeccionado mantiene acoplamiento a un tenant/esquema concreto; necesita resolución de fuente por tenant.
+2. **Contrato de calidad:** la API debe distinguir sin datos, cero real, faltantes, cobertura parcial y datos no conciliados; no debe convertir ausencia en cero.
+3. **Acceso de plataforma:** el acceso administrativo auditado a una empresa no equivale a membresía; el backend debe definir explícitamente cómo autoriza la lectura analítica de plataforma.
+4. **Administración:** faltan endpoints de analítica del sitio, directorio detallado de usuarios/membresías, bitácora consultable y salud de fuentes.
+5. **Sesiones:** se requiere estrategia consistente de revocación/expiración y política tras cambio o restablecimiento de contraseña.
+6. **Archivos:** el servidor debe inspeccionar firma y contenido real del archivo, no confiar solo en extensión o MIME declarado.
+7. **Rankings:** conviene devolver periodo efectivo y metadatos de fuente en la respuesta para evitar depender de supuestos del frontend.
 
-## Pendiente de validación manual
-- Login con correo válido e inválido; usuario sin empresas; una y varias empresas.
-- Acceso de administrador de plataforma y lectura de analítica autorizada.
-- Cambio y recuperación de contraseña, expiración 401 y descarga de documentos.
-- Navegación por las 18 tarjetas y confirmación de estados reales.
-- Tooltips con ratón, teclado y pantalla táctil; rangos y metadatos.
-- Viewports móviles, tablet y escritorio; consola y pestaña Network.
-- Verificación del despliegue de GitHub Pages y del API en un navegador real.
+## Matriz de pruebas manuales — pendiente
+Los casos siguientes son un guion de QA; **ninguno se marca como aprobado** porque no se ha ejecutado en navegador contra un entorno controlado.
 
-## Segunda ronda de correcciones
-10. Fallos parciales de endpoints: un error en el detalle diario, productos o categorías ya no descarta los KPI que sí llegaron correctamente en el resumen. Cada bloque informa su propia indisponibilidad.
-11. Rankings: los tooltips incluyen el periodo efectivo y la fuente.
-12. Contexto de plataforma: al abrir una empresa desde el directorio global, el frontend no intenta consultar analítica de tenant. Informa que el acceso administrativo auditado no concede por sí mismo permiso a los datos. El contexto se limpia al salir y no altera la autorización del servidor.
-13. Privacidad: el aviso de cookies y la página de privacidad aclaran que la analítica no está activa actualmente y que una eventual activación futura requerirá aceptación.
-14. Configuración: se eliminó un separador duplicado en el formulario de ajustes.
+| ID | Área | Escenario | Resultado esperado | Estado |
+|---|---|---|---|---|
+| AUTH-01 | Login | Correo y contraseña válidos | Sesión iniciada; empresa única abre directamente | Pendiente |
+| AUTH-02 | Login | Contraseña incorrecta | Error comprensible; no revela si existe el correo | Pendiente |
+| AUTH-03 | Login | Usuario sin empresas activas | Acceso denegado con estado explicativo; sin datos de tenant | Pendiente |
+| AUTH-04 | Empresas | Usuario con varias membresías activas | Selector muestra solo empresas autorizadas | Pendiente |
+| AUTH-05 | Autorización | Intentar abrir tenant no autorizado manipulando URL/estado | Backend rechaza; frontend no basta como control | Backend + navegador |
+| AUTH-06 | Sesión | API devuelve 401 durante una operación | Token en memoria descartado y regreso al acceso | Pendiente |
+| AUTH-07 | Contraseña | Cambio correcto/incorrecto | Mensaje fiel al servidor; comprobar invalidación de sesiones antiguas | Backend + navegador |
+| AUTH-08 | Recuperación | Token vencido, reutilizado o inválido | Rechazo seguro; token de un solo uso | Backend |
+| PLAT-01 | Plataforma | Admin abre empresa desde directorio | Acceso queda auditado; no implica permiso analítico automático | Backend + navegador |
+| PLAT-02 | Plataforma | Admin intenta consultar analítica sin permiso explícito | API deniega y UI muestra indisponibilidad, nunca datos de otro tenant | Backend + navegador |
+| DATA-01 | Resumen | Respuesta válida con importes decimales | Se conservan centavos y moneda | Pendiente |
+| DATA-02 | Resumen | Campo nulo, vacío o no numérico | Se muestra no disponible, no cero | Pendiente |
+| DATA-03 | Resumen | Resumen correcto y endpoint secundario falla | KPI disponibles permanecen; solo el bloque fallido indica error | Pendiente |
+| DATA-04 | Rankings | Ingresos faltantes y ceros reales mezclados | Faltantes excluidos; cero real permanece como cero | Pendiente |
+| DATA-05 | Rankings | API cambia periodo efectivo | UI identifica periodo y fuente reales | Backend + navegador |
+| DATA-06 | Cobertura | Datos parciales o meses incompletos | Se distinguen cobertura, validación y confianza | Backend + navegador |
+| DOC-01 | Documentos | Descarga autorizada | Archivo correcto y nombre/tipo coherentes | Pendiente |
+| DOC-02 | Documentos | Descarga con sesión vencida | Manejo 401 y cierre de sesión | Pendiente |
+| NAV-01 | Módulos | Abrir cada una de las 18 tarjetas | Cada módulo declara claramente funcional, parcial, bloqueado o no implementado | Pendiente |
+| A11Y-01 | Accesibilidad | Login con teclado | Foco contenido, Escape, retorno de foco y orden lógico | Pendiente |
+| A11Y-02 | Gráficas | Tooltip con ratón, teclado y toque | Valor, unidad, periodo, fuente, estado y cobertura legibles | Pendiente |
+| RESP-01 | Responsive | 360 px, móvil grande, tablet y escritorio | Sin desbordamiento ni controles inaccesibles | Pendiente |
+| SEC-01 | Navegador | Revisar consola y Network | Sin secretos, errores inesperados ni solicitudes a rutas inexistentes | Pendiente |
+| DEP-01 | Publicación | Abrir GitHub Pages y verificar commit servido | La versión publicada corresponde al commit aprobado | Pendiente |
 
-15. Accesibilidad del acceso: el diálogo de login contiene el foco con Tab/Mayús+Tab, se cierra con Escape, devuelve el foco al disparador al cerrarse y mueve el foco al encabezado del portal después del login; al cerrar sesión devuelve el foco al acceso.
-## Revisión estática adicional
-- Se inspeccionaron los cinco scripts JavaScript del frontend.
-- Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
-- Verificaciones de presencia: precisión monetaria a dos decimales; exclusión de importes faltantes; tolerancia a fallos parciales de detalle; supresión de analítica en contexto de plataforma; manejo 401 en descargas; formulario de correo; ausencia de llamadas a rutas de analítica no implementadas. Todas las comprobaciones estáticas definidas pasaron.
-- Los usos de `innerHTML` encontrados construyen cadenas constantes o datos locales explícitamente ficticios de la demo; no se identificó en esa inspección una interpolación de datos de clientes en HTML.
-- La analítica opcional del sitio permanece desactivada en el frontend; no se envían eventos a la API.
+### Orden recomendado de ejecución
+1. **P0 — Seguridad y acceso:** AUTH-01 a AUTH-08 y PLAT-01/02. No probar con datos reales de clientes hasta contar con entorno y cuentas de prueba autorizadas.
+2. **P1 — Integridad:** DATA-01 a DATA-06 y DOC-01/02. Usar fixtures sintéticos para nulos, ceros, parciales y fallos de red.
+3. **P2 — Experiencia:** NAV-01, A11Y-01/02 y RESP-01.
+4. **P3 — Operación:** SEC-01 y DEP-01. La verificación de Pages es solo lectura; no publicar ni modificar configuración durante QA.
 
 ## Estado de cierre
-Implementación frontend parcial aplicada en rama aislada. La segunda ronda conserva KPI de resumen cuando fallan endpoints secundarios y evita consultas analíticas desde el contexto de acceso administrativo global. No está lista para publicarse ni puede considerarse V1 terminada hasta resolver los bloqueos de backend y completar las pruebas manuales. La rama base permanece intacta.
+La rama contiene correcciones frontend parciales y una matriz de QA reproducible. **No está lista para publicarse ni puede considerarse V1 terminada** hasta resolver los bloqueos de backend y completar las pruebas manuales. La rama base permanece intacta. No se ha creado PR, hecho merge ni realizado despliegue.
