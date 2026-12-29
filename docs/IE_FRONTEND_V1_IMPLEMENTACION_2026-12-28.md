@@ -129,3 +129,9 @@ La rama contiene correcciones frontend parciales y una matriz de QA reproducible
 - Se actualizó el texto legal del pie de página para indicar que precio, alcance, calendario y condiciones se formalizan después del diagnóstico.
 - Comprobación estática: no permanecen en `sitio.js` los importes anteriores ni el texto de primer mes sin costo; el bloque de propuesta y el pie de página contienen el mensaje posterior al diagnóstico. Se confirmó que el nombre del piloto no aparece en el HTML público.
 - Esta corrección se limita a la presentación pública de precios; no modifica contratos, propuestas enviadas, precios internos ni el alcance operativo de los planes.
+
+## Séptima ronda — estado real de implementación de Ventas
+- La API puede confirmar que el resumen de ventas está disponible, aunque los detalles diarios o los rankings fallen por separado. Antes, el portal elevaba ese resultado a “módulo disponible”.
+- Ahora el estado de la fuente/resumen se conserva como “Disponible”, mientras que el estado del módulo se muestra como “Disponible parcialmente”; el contador de módulos también lo refleja. Los fallos de detalle siguen indicándose por separado.
+- Se ajustó el estado inicial del HTML para que no contradiga el estado dinámico al cargar el portal.
+- Comprobación estática: el código separa `statusText` (estado del resumen/fuente) de `moduleStatusText` (alcance parcial del módulo), y el HTML inicial muestra el mismo estado parcial.
