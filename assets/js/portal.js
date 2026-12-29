@@ -569,6 +569,7 @@ function renderLibraryDocuments(){
    download.disabled=true;download.textContent="Preparando…";
    try{
     var response=await request(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
+    if(response.status===401){endSession("Tu sesión terminó. Vuelve a entrar.");return;}
     if(!response.ok){var payload=await response.json().catch(function(){return {};});throw new Error(detailText(payload)||"No se pudo preparar la descarga.");}
     var blob=await response.blob();var objectUrl=URL.createObjectURL(blob);
     var link=document.createElement("a");link.href=objectUrl;link.download=doc.original_filename;document.body.appendChild(link);link.click();link.remove();
