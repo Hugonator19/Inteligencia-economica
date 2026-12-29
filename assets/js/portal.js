@@ -4,12 +4,22 @@
 var $=function(i){return document.getElementById(i)};
 /* ---- Acceso de clientes: API IE ---- */
 var layer=$("loginLayer");
-function showLogin(){if(typeof loginMode==="function")loginMode("login");layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
-function hideLogin(){layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";$("loginStatus").textContent="";$("loginPassword").value=""}
+var loginReturnFocus=null;
+function showLogin(){loginReturnFocus=document.activeElement;if(typeof loginMode==="function")loginMode("login");layer.classList.add("open");layer.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("loginUser").focus()}
+function hideLogin(){layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";$("loginStatus").textContent="";$("loginPassword").value="";if(loginReturnFocus&&typeof loginReturnFocus.focus==="function")loginReturnFocus.focus();loginReturnFocus=null}
 $("openLogin").addEventListener("click",showLogin);
 $("closeLogin").addEventListener("click",hideLogin);
 layer.addEventListener("click",function(e){if(e.target===layer)hideLogin()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&layer.classList.contains("open"))hideLogin()});
+document.addEventListener("keydown",function(e){
+ if(!layer.classList.contains("open"))return;
+ if(e.key==="Escape"){hideLogin();return;}
+ if(e.key!=="Tab")return;
+ var focusable=Array.prototype.slice.call(layer.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(function(node){return node.getClientRects().length>0;});
+ if(!focusable.length){e.preventDefault();return;}
+ var first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&(document.activeElement===first||!layer.contains(document.activeElement))){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(document.activeElement===last||!layer.contains(document.activeElement))){e.preventDefault();first.focus();}
+});
 var API_BASE=(window.IE_API_URL||"").replace(/\/$/,"");
 var accessToken=null;
 var authorizedCompanies=[];
