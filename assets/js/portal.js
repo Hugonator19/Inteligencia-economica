@@ -451,6 +451,7 @@ async function loadPlatformDirectory(){
 }
 function renderPlatformCompanies(){
  var host=$("platformCompanyChoices");host.textContent="";
+ platformCompanies.forEach(function(company){
   var button=document.createElement("button");
   button.type="button";button.className="company-choice";
   button.textContent=company.name+" · "+(company.is_active?"Activa":"Inactiva")+" · "+company.member_count+" usuario(s) · Fuente de datos: "+(company.data_source_status||"sin configurar");
