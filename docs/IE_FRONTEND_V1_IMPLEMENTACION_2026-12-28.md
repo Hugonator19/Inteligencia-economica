@@ -8,7 +8,7 @@ Fecha: 2026-12-28
 - Alcance ejecutado: cambios exclusivamente en frontend y documentación de auditoría.
 - Sin cambios en backend, motor IE, bases de datos, credenciales, infraestructura, rama `main` ni despliegues.
 - Sin merge ni creación de pull request.
-- Comparación verificada contra la rama base: 17 commits por delante y 0 por detrás.
+- La rama de trabajo se mantiene basada directamente en `portal-integration-v1`; el conteo de commits puede cambiar con cada corrección y debe consultarse en GitHub.
 - Archivos modificados: `assets/js/portal.js`, `assets/js/sitio.js`, `index.html`, `privacidad.html` y este documento.
 
 ## Correcciones implementadas
