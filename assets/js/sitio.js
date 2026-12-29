@@ -118,7 +118,7 @@ if($("copiarCorreo"))$("copiarCorreo").addEventListener("click",function(){copyT
  function save(value){try{localStorage.setItem(key,value);}catch(e){}}
  function cookie(name){var match=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));return match?decodeURIComponent(match[1]):"";}
  function sessionId(){var id=cookie("ie_analytics_session");if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):"ie"+Date.now().toString(36)+Math.random().toString(36).slice(2);document.cookie="ie_analytics_session="+encodeURIComponent(id)+"; Max-Age=15552000; Path=/; SameSite=Lax; Secure";}return id;}
- function track(eventName){if(stored()!=="accepted"||!api)return;fetch(api+"/api/v1/analytics/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sessionId(),event_name:eventName,page_path:location.pathname})}).catch(function(){});}
+ function track(){/* La API actual no ofrece recepción de eventos; no se envían solicitudes fallidas ni se simula analítica. */}
  window.IETrack=track;
  function setConsent(value){save(value);if(value!=="accepted")document.cookie="ie_analytics_session=; Max-Age=0; Path=/; SameSite=Lax; Secure";if(banner)banner.hidden=true;if(value==="accepted")track("page_view");}
  if(banner){
