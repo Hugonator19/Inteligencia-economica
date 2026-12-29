@@ -193,7 +193,7 @@ function renderSalesChart(host,items,periodLabel,validationLabel,sourceRows,part
    tooltip.textContent="";
    appendText(tooltip,"strong","sales-hover-title",date);
    appendText(tooltip,"span","sales-hover-value",amount);
-   appendText(tooltip,"span","sales-hover-meta",accounts+" · Ingresos registrados · Fuente: API de ventas · Estado: "+validationLabel);
+   appendText(tooltip,"span","sales-hover-meta",accounts+" · Ingresos registrados · Periodo: "+periodLabel+" · Fuente: API de ventas · Estado: "+validationLabel);
    var trend=document.createElement("div");trend.className="sales-hover-trend";
    appendText(trend,"small","","Tendencia · hasta 7 fechas con actividad");
    renderMiniSparkline(trend,values.slice(Math.max(0,i-6),i+1));tooltip.appendChild(trend);
@@ -221,10 +221,10 @@ function renderSalesChart(host,items,periodLabel,validationLabel,sourceRows,part
  items.slice().reverse().forEach(function(item){var tr=document.createElement("tr");appendText(tr,"td","",salesDate(item.fecha));appendText(tr,"td","",salesNumber(item.cuentas));appendText(tr,"td","",salesMoney(item.ingreso_cuentas));tbody.appendChild(tr);});
  table.appendChild(tbody);fold.appendChild(table);host.appendChild(fold);
 }
-function renderTopList(host,title,items,nameField,periodLabel){
+function renderTopList(host,title,items,nameField,periodLabel,errorMessage){
  var section=document.createElement("section");section.className="sales-top-list";appendText(section,"h4","",title);
  appendText(section,"p","sales-data-meta","Ordenado por ingresos pagados, no por unidades vendidas. La API usa por defecto el último mes completo para esta clasificación; el portal no aplica un filtro distinto. Periodo general del módulo: "+periodLabel+". Fuente: API de ventas. Los importes faltantes no se convierten en cero.");
- if(!items.length){appendText(section,"p","sales-pending","Sin datos para mostrar.");host.appendChild(section);return;}
+ if(!items.length){appendText(section,"p","sales-pending",errorMessage?"No disponible: "+errorMessage:"Sin datos para mostrar.");host.appendChild(section);return;}
  var validItems=items.filter(function(item){return item.ingreso_pagado!==null&&item.ingreso_pagado!==undefined&&item.ingreso_pagado!==""&&Number.isFinite(Number(item.ingreso_pagado));});
  var missingItems=items.length-validItems.length;
  if(!validItems.length){appendText(section,"p","sales-pending","El servidor no entregó importes válidos para construir esta clasificación.");host.appendChild(section);return;}
@@ -241,7 +241,7 @@ function renderTopList(host,title,items,nameField,periodLabel){
   var tip=document.createElement("span");tip.className="sales-hover-card sales-top-tooltip";tip.hidden=true;
   appendText(tip,"strong","sales-hover-title",name);
   appendText(tip,"span","sales-hover-value",salesMoney(amount));
-  appendText(tip,"span","sales-hover-meta","Ingreso pagado · Posición "+(index+1)+" de "+sorted.length);
+  appendText(tip,"span","sales-hover-meta","Ingreso pagado · Periodo: "+periodLabel+" · Fuente: API de ventas · Posición "+(index+1)+" de "+sorted.length);
   var micro=document.createElement("span");micro.className="sales-hover-trend";appendText(micro,"small","","Índice frente al producto líder");var mini=document.createElement("span");mini.className="sales-top-track sales-top-track-tooltip";var miniFill=document.createElement("span");miniFill.className="sales-top-fill";miniFill.style.width=Math.max(0,Math.min(100,share))+"%";mini.appendChild(miniFill);micro.appendChild(mini);tip.appendChild(micro);row.appendChild(tip);
   function show(){tip.hidden=false;}function hide(){if(document.activeElement!==row)tip.hidden=true;}
   row.addEventListener("pointerenter",show);row.addEventListener("pointerleave",hide);row.addEventListener("focus",show);row.addEventListener("blur",function(){tip.hidden=true;});
@@ -286,22 +286,23 @@ async function loadSalesDashboard(){
    authFetch(base+"/products?limit=8",{headers:headers}),
    authFetch(base+"/categories?limit=8",{headers:headers})
   ]);
-  var payloads=await Promise.all(responses.map(function(r){return r.json();}));
-  for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar el detalle de ventas.");
+  var payloads=await Promise.all(responses.map(function(r){return r.json().catch(function(){return {};});}));
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   var sales=summary.sales||{},period=salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   renderKpi(kpis,"Ingresos registrados",salesMoney(sales.revenue_accounts),"Suma de los ingresos registrados en las cuentas de venta.","MXN",period,statusText);
   renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
   renderKpi(kpis,"Piezas",salesNumber(sales.pieces),"Cantidad de piezas registrada en las ventas.","Piezas",period,statusText);
   renderKpi(kpis,"Días con actividad",salesNumber(sales.days_with_activity),"Días del periodo con al menos una cuenta de venta.","Días",period,statusText);
-  var daily=responses[0].ok?(payloads[0].items||[]):[];renderSalesChart(chart,daily.slice(-14),period,statusText,summary.source_rows,summary.partial_month_rows);
+  var daily=responses[0].ok&&Array.isArray(payloads[0].items)?payloads[0].items:[];
+  if(responses[0].ok)renderSalesChart(chart,daily.slice(-14),period,statusText,summary.source_rows,summary.partial_month_rows);
+  else appendText(chart,"p","sales-pending","Gráfica no disponible: "+(detailText(payloads[0])||"el servidor no entregó el detalle diario."));
   appendText(findings,"p","sales-quality-note",summary.quality_note||"Los ingresos registrados no equivalen a utilidad.");
   appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
-  if(responses.some(function(r){return !r.ok;}))appendText(findings,"p","sales-evidence-note","Parte del detalle no está disponible en este momento; los indicadores anteriores provienen del resumen del servidor.");
+  responses.forEach(function(response,index){if(!response.ok){var names=["detalle diario","ranking de productos","ranking de categorías"];appendText(findings,"p","sales-evidence-note","No disponible: "+names[index]+". "+(detailText(payloads[index])||"El servidor no entregó este detalle."));}});
   var detailHost=document.createElement("div");detailHost.id="salesDashboardData";detailHost.className="sales-dashboard-data";
   var topLists=document.createElement("div");topLists.className="sales-top-grid";
-  renderTopList(topLists,"Productos con más ingresos registrados",responses[1].ok?(payloads[1].items||[]):[],"producto",period);
-  renderTopList(topLists,"Categorías con más ingresos registrados",responses[2].ok?(payloads[2].items||[]):[],"categoria",period);
+  renderTopList(topLists,"Productos con más ingresos registrados",responses[1].ok&&Array.isArray(payloads[1].items)?payloads[1].items:[],"producto",period,responses[1].ok?null:(detailText(payloads[1])||"el servidor no entregó el ranking de productos."));
+  renderTopList(topLists,"Categorías con más ingresos registrados",responses[2].ok&&Array.isArray(payloads[2].items)?payloads[2].items:[],"categoria",period,responses[2].ok?null:(detailText(payloads[2])||"el servidor no entregó el ranking de categorías."));
   detailHost.appendChild(topLists);detail.appendChild(detailHost);
  }catch(error){
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
