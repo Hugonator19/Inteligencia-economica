@@ -498,7 +498,10 @@ async function openPlatformCompany(company){
   $("changeCompany").hidden=false;
   selectedDashboard="ventas";renderDashboardWorkspace();
   portalStatus("");
- }catch(error){portalStatus(error.message||"Error al abrir la empresa.",true)}
+ }catch(error){
+  $("platformDirectory").hidden=false;$("companyPicker").hidden=true;$("companyHome").hidden=true;$("portalHeading").textContent="Administración de IE";
+  portalStatus(error.message||"Error al abrir la empresa.",true);
+ }
 }
 function renderCompanyChoices(){
  var host=$("companyChoices");host.textContent="";
@@ -533,7 +536,11 @@ async function openCompany(companyId){
   $("changeCompany").hidden=authorizedCompanies.length<2;
   selectedDashboard="ventas";renderDashboardWorkspace();
   portalStatus("");
- }catch(error){portalStatus(error.message||"Error al consultar la empresa.",true)}
+ }catch(error){
+  selectedCompanyId=null;isPlatformContext=false;canManageLibrary=false;
+  if(isPlatformAdmin)renderPlatformCompanies();else renderCompanyChoices();
+  portalStatus(error.message||"Error al consultar la empresa.",true);
+ }
 }
 
 function formatFileSize(bytes){
@@ -610,11 +617,15 @@ function renderLibraryDocuments(){
   var download=document.createElement("button");download.type="button";download.className="btn alt";download.textContent="Descargar";
   download.addEventListener("click",async function(){
    download.disabled=true;download.textContent="Preparando…";
+   var downloadView=vista,downloadTenant=selectedCompanyId;
    try{
-    var response=await request(API_BASE+"/api/v1/companies/"+encodeURIComponent(selectedCompanyId)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
+    var response=await request(API_BASE+"/api/v1/companies/"+encodeURIComponent(downloadTenant)+"/documents/"+encodeURIComponent(doc.id)+"/download",{headers:{Authorization:"Bearer "+accessToken}});
     if(response.status===401){endSession("Tu sesión terminó. Vuelve a entrar.");return;}
+    if(downloadView!==vista||downloadTenant!==selectedCompanyId)return;
     if(!response.ok){var payload=await response.json().catch(function(){return {};});throw new Error(detailText(payload)||"No se pudo preparar la descarga.");}
-    var blob=await response.blob();var objectUrl=URL.createObjectURL(blob);
+    var blob=await response.blob();
+    if(downloadView!==vista||downloadTenant!==selectedCompanyId)return;
+    var objectUrl=URL.createObjectURL(blob);
     var link=document.createElement("a");link.href=objectUrl;link.download=doc.original_filename;document.body.appendChild(link);link.click();link.remove();
     setTimeout(function(){URL.revokeObjectURL(objectUrl);},1000);
    }catch(error){$("libraryUploadStatus").textContent=error.message||"Error al descargar.";}
