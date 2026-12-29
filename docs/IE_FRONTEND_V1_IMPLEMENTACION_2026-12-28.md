@@ -97,5 +97,11 @@ Los casos siguientes son un guion de QA; **ninguno se marca como aprobado** porq
 3. **P2 — Experiencia:** NAV-01, A11Y-01/02 y RESP-01.
 4. **P3 — Operación:** SEC-01 y DEP-01. La verificación de Pages es solo lectura; no publicar ni modificar configuración durante QA.
 
+## Hallazgos de seguridad pendientes de backend
+- El frontend retira el parámetro `reset_token` de la barra de direcciones mediante `history.replaceState` tan pronto como carga el documento. Aun así, el token llega inicialmente en la URL de navegación y puede quedar en registros de acceso del hosting/proxy antes de ejecutar JavaScript. Evaluar en backend un mecanismo de enlace que evite tokens sensibles en query strings, con expiración corta, uso único y protección contra reutilización.
+- La interfaz no puede confirmar si el backend invalida JWT/sesiones existentes después de cambiar o restablecer contraseña. Debe verificarse y definirse en backend; cerrar sesión local no revoca otras sesiones.
+- No se ha validado con backend que los tokens de recuperación sean de un solo uso, tengan expiración efectiva, no permitan enumeración de correos y se entreguen por un canal configurado.
+- La recuperación y el cambio de contraseña ahora bloquean envíos duplicados y reactivan el botón al terminar; esto mejora la interacción, pero no sustituye controles del servidor ni pruebas end-to-end.
+
 ## Estado de cierre
 La rama contiene correcciones frontend parciales y una matriz de QA reproducible. **No está lista para publicarse ni puede considerarse V1 terminada** hasta resolver los bloqueos de backend y completar las pruebas manuales. La rama base permanece intacta. No se ha creado PR, hecho merge ni realizado despliegue.
