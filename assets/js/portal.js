@@ -404,29 +404,15 @@ function showClientPortal(){
  $("loginPassword").value="";$("loginStatus").textContent="";
  window.scrollTo(0,0);
 }
-async function loadAnalyticsSummary(){
+function loadAnalyticsSummary(){
  var kpis=$("analyticsKpis"),pages=$("analyticsPages"),events=$("analyticsEvents");
- if(!kpis||!accessToken)return;
- kpis.textContent="Consultando actividad…";
- try{
-  var response=await authFetch(API_BASE+"/api/v1/analytics/summary?days=30",{headers:{Authorization:"Bearer "+accessToken}});
-  var data=await response.json().catch(function(){return {};});
-  if(!response.ok)throw new Error(detailText(data)||"No se pudo consultar la analítica.");
-  kpis.textContent="";
-  [["Sesiones únicas",data.unique_sessions],["Vistas de página",data.page_views],["Eventos registrados",data.events_total]].forEach(function(item){
-   var card=document.createElement("div");card.className="analytics-kpi";
-   var label=document.createElement("span");label.textContent=item[0];
-   var value=document.createElement("strong");value.textContent=String(item[1]||0);
-   card.appendChild(label);card.appendChild(value);kpis.appendChild(card);
-  });
-  pages.textContent="";
-  (data.top_pages||[]).forEach(function(item){var li=document.createElement("li");li.textContent=item.path+" · "+item.views;pages.appendChild(li);});
-  if(!pages.children.length){var empty=document.createElement("li");empty.textContent="Sin visitas consentidas todavía.";pages.appendChild(empty);}
-  events.textContent="";
-  (data.events||[]).forEach(function(item){var li=document.createElement("li");li.textContent=item.name.replace(/_/g," ")+" · "+item.count;events.appendChild(li);});
-  if(!events.children.length){var emptyEvent=document.createElement("li");emptyEvent.textContent="Sin eventos todavía.";events.appendChild(emptyEvent);}
-  $("analyticsPrivacyNote").textContent=data.privacy_note||"Datos agregados de navegación.";
- }catch(error){kpis.textContent=error.message||"No se pudo cargar la analítica.";}
+ if(!kpis)return;
+ kpis.textContent="No disponible: la API actual no expone un endpoint de resumen de analítica.";
+ pages.textContent="";
+ events.textContent="";
+ var p=document.createElement("li");p.textContent="La consulta de páginas más visitadas requiere soporte del servidor.";pages.appendChild(p);
+ var e=document.createElement("li");e.textContent="El registro y consulta de eventos requieren soporte del servidor.";events.appendChild(e);
+ $("analyticsPrivacyNote").textContent="No se muestran cifras simuladas. La analítica del sitio está pendiente de integración con la API.";
 }
 function renderPlatformCompanies(){
  var host=$("platformCompanyChoices");host.textContent="";
