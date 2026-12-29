@@ -360,7 +360,7 @@ $("removeBrandLogo").addEventListener("click",function(){
  $("brandLogo").value="";$("brandLogoPreview").removeAttribute("src");$("brandLogoPreview").hidden=true;$("brandLogoEmpty").hidden=false;
 });
 $("brandingForm").addEventListener("submit",async function(e){
- e.preventDefault();if(!selectedCompanyId)return;
+ e.preventDefault();if(isPlatformContext||!canManageLibrary||!selectedCompanyId){$("brandingStatus").textContent="No tienes permiso para modificar la identidad visual de esta empresa.";return;}
  var logo=$("brandLogoPreview").hidden?null:$("brandLogoPreview").src;
  $("brandingStatus").textContent="Guardando identidad visual…";
  try{
