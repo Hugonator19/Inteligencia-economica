@@ -280,10 +280,10 @@ async function loadSalesDashboard(){
   if(!summaryResponse.ok)throw new Error(detailText(summary)||"No se pudo consultar el resumen de ventas.");
   if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
   var ready=summary.status==="ready";
-  var statusText=ready?"Disponible":summary.status?"Sin datos":"Estado no confirmado";
+  var statusText=ready?"Disponible":summary.status==="pending_data"?"Pendiente de datos":summary.status?"Estado no reconocido: "+String(summary.status):"Estado no confirmado";
   $("dashConnectionState").textContent=statusText==="Disponible"?"Datos disponibles":statusText==="Sin datos"?"Sin datos disponibles":statusText;
   $("dashSalesModuleStatus").textContent=statusText;
-  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent=ready?"1 módulo disponible · 17 en preparación":"0 disponibles · 1 sin datos · 17 en preparación";
+  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent=ready?"1 módulo disponible · 17 en preparación":statusText+" · 17 en preparación";
   var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent=statusText;
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at||summary.loaded_at);
