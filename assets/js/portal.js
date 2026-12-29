@@ -15,6 +15,7 @@ var accessToken=null;
 var authorizedCompanies=[];
 var platformCompanies=[];
 var isPlatformAdmin=false;
+var isPlatformContext=false;
 var selectedCompanyId=null;
 var libraryDocuments=[];
 var canManageLibrary=false;
@@ -70,7 +71,7 @@ function resetDashboardView(){
  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="Consultando disponibilidad de los módulos…";
 }
 function clearCompany(){
- vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;selectedDashboard="ventas";
+ vista++;selectedCompanyId=null;isPlatformContext=false;libraryDocuments=[];canManageLibrary=false;selectedDashboard="ventas";
  $("libraryDocuments").textContent="";$("libraryCount").textContent="";$("libraryUploadStatus").textContent="";
  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryFilter").value="";
  $("libraryWorkspace").hidden=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=true;
@@ -254,6 +255,7 @@ async function loadSalesDashboard(){
  var requestVersion=++salesLoadVersion,companyAtStart=selectedCompanyId;
  var detail=$("dashboardDetail"),kpis=$("dashboardKpis"),chart=$("salesMainChart"),findings=$("salesFindings");
  if(!detail||!companyAtStart||!accessToken)return;
+ if(isPlatformContext){kpis.textContent="";chart.textContent="";findings.textContent="";$("dashConnectionState").textContent="Contexto administrativo";$("dashSalesModuleStatus").textContent="Datos no autorizados";$("dashSelectedModuleStatus").textContent="Datos no autorizados";$("dashPeriod").textContent="Periodo no consultado";$("dashUpdated").textContent="Actualización no consultada";appendText(kpis,"p","sales-pending","El acceso administrativo permite abrir el contexto de la empresa y queda auditado, pero no concede por sí mismo permiso para consultar sus datos analíticos.");appendText(chart,"p","sales-pending","Consulta de ventas no ejecutada: se requiere autorización de datos específica en el servidor.");appendText(findings,"p","sales-pending","No se consultaron datos ni se generaron hallazgos en este contexto administrativo.");return;}
  var old=$("salesDashboardData");if(old)old.remove();
  kpis.textContent="";chart.textContent="";findings.textContent="";
  appendText(kpis,"p","sales-pending","Consultando los datos de ventas…");
@@ -444,7 +446,7 @@ async function openPlatformCompany(company){
   });
   var payload=await response.json().catch(function(){return {}});
   if(!response.ok)throw new Error(detailText(payload)||"No fue posible registrar el acceso.");
-  selectedCompanyId=payload.id;
+  selectedCompanyId=payload.id;isPlatformContext=true;
   $("brandingForm").hidden=false;$("brandingPermissionNotice").hidden=true;
   canManageLibrary=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=false;
   await loadBranding(selectedCompanyId);
@@ -479,7 +481,7 @@ async function openCompany(companyId){
   });
   if(!response.ok){if(response.status===404)throw new Error("No tienes acceso a esa empresa.");throw new Error("No se pudo verificar la empresa (HTTP "+response.status+").")}
   var company=await response.json();
-  selectedCompanyId=company.id;
+  selectedCompanyId=company.id;isPlatformContext=false;
   var canBrand=["owner","admin"].includes(company.role);$("brandingForm").hidden=!canBrand;$("brandingPermissionNotice").hidden=canBrand;
   canManageLibrary=canBrand;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=!canBrand;
   await loadBranding(selectedCompanyId);
