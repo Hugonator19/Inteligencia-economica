@@ -385,19 +385,26 @@ function loginMode(mode){
 $("showForgotPassword").addEventListener("click",function(){ $("forgotEmail").value=$("loginUser").value.includes("@")?$("loginUser").value:"";loginMode("forgot");});
 $("backToLogin").addEventListener("click",function(){loginMode("login");});
 $("forgotPasswordForm").addEventListener("submit",async function(e){
- e.preventDefault();$("forgotStatus").textContent="Solicitando enlace…";
+ e.preventDefault();
+ var submit=this.querySelector('[type="submit"]');if(submit.disabled)return;
+ if(!$("forgotEmail").checkValidity()){$("forgotEmail").reportValidity();return;}
+ submit.disabled=true;$("forgotStatus").textContent="Solicitando enlace…";
  try{
   var response=await request(API_BASE+"/api/v1/auth/forgot-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("forgotEmail").value.trim()})});
   var payload=await response.json().catch(function(){return {}});
   if(!response.ok)throw new Error(detailText(payload)||"No se pudo solicitar la recuperación.");
   $("forgotStatus").textContent=payload.message||"Si el correo está registrado, recibirás instrucciones.";
  }catch(error){$("forgotStatus").textContent=error.message||"No se pudo solicitar la recuperación.";}
+ finally{submit.disabled=false;}
 });
 $("resetPasswordForm").addEventListener("submit",async function(e){
- e.preventDefault();var a=$("resetNewPassword").value,b=$("resetConfirmPassword").value;
+ e.preventDefault();
+ var submit=this.querySelector('[type="submit"]');if(submit.disabled)return;
+ var a=$("resetNewPassword").value,b=$("resetConfirmPassword").value;
+ if(!resetToken){$("resetStatus").textContent="Este enlace no contiene un token de recuperación. Solicita uno nuevo.";return;}
  if(a.length<12){$("resetStatus").textContent="Usa al menos 12 caracteres.";return;}
  if(a!==b){$("resetStatus").textContent="Las contraseñas no coinciden.";return;}
- $("resetStatus").textContent="Actualizando contraseña…";
+ submit.disabled=true;$("resetStatus").textContent="Actualizando contraseña…";
  try{
   var response=await request(API_BASE+"/api/v1/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:resetToken,new_password:a})});
   var payload=await response.json().catch(function(){return {}});
@@ -406,6 +413,7 @@ $("resetPasswordForm").addEventListener("submit",async function(e){
   resetToken=null;$("resetPasswordForm").reset();
   setTimeout(function(){loginMode("login");},1800);
  }catch(error){$("resetStatus").textContent=error.message||"No se pudo cambiar la contraseña.";}
+ finally{submit.disabled=false;}
 });
 /* El token no se queda en la barra de direcciones ni en el historial. */
 if(resetToken){history.replaceState(null,"",window.location.pathname);showLogin();loginMode("reset");$("resetNewPassword").focus();}
@@ -667,13 +675,14 @@ $("openSettings").addEventListener("click",function(){$("companyHome").hidden=tr
 $("closeSettings").addEventListener("click",function(){$("settingsCard").hidden=true;$("companyHome").hidden=false;$("changePasswordForm").reset();$("passwordStatus").textContent="";});
 $("changePasswordForm").addEventListener("submit",async function(e){
  e.preventDefault();
+ var submit=this.querySelector('[type="submit"]');if(submit.disabled)return;
  var currentPassword=$("currentPassword").value;
  var newPassword=$("newPassword").value;
  var confirmPassword=$("confirmPassword").value;
  var status=$("passwordStatus");
  if(newPassword.length<12){status.textContent="La nueva contraseña debe tener al menos 12 caracteres.";return;}
  if(newPassword!==confirmPassword){status.textContent="La confirmación no coincide.";return;}
- status.textContent="Actualizando contraseña…";
+ submit.disabled=true;status.textContent="Actualizando contraseña…";
  try{
   var response=await authFetch(API_BASE+"/api/v1/auth/change-password",{
    method:"POST",
@@ -685,6 +694,7 @@ $("changePasswordForm").addEventListener("submit",async function(e){
   $("changePasswordForm").reset();
   status.textContent="Contraseña actualizada correctamente.";
  }catch(error){status.textContent=error.message||"No fue posible cambiar la contraseña.";}
+ finally{submit.disabled=false;}
 });
 $("refreshAnalytics").addEventListener("click",loadAnalyticsSummary);
 $("portalLogout").addEventListener("click",function(){endSession("");});
