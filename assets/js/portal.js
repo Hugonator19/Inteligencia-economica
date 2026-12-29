@@ -101,6 +101,7 @@ function endSession(message){
  $("loginUser").value="";$("loginPassword").value="";
  window.scrollTo(0,0);
  if(message){showLogin();$("loginStatus").textContent=message;}
+ else if($("openLogin"))$("openLogin").focus();
 }
 /* Cuando falla una validación, «detail» puede venir como lista: se convierte a texto. */
 function detailText(p){var d=p&&p.detail;if(d==="Not Found")return "Esta función todavía no está disponible en el servidor.";return typeof d==="string"?d:Array.isArray(d)?d.map(function(x){return x&&x.msg||"";}).filter(Boolean).join(". "):"";}
@@ -414,7 +415,9 @@ function showClientPortal(){
  $("clientPortal").hidden=false;
  document.querySelector("main").hidden=true;
  layer.classList.remove("open");layer.setAttribute("aria-hidden","true");document.body.style.overflow="";
+ loginReturnFocus=null;
  $("loginPassword").value="";$("loginStatus").textContent="";
+ var heading=$("portalHeading");if(heading){heading.setAttribute("tabindex","-1");heading.focus();}
  window.scrollTo(0,0);
 }
 function loadAnalyticsSummary(){
