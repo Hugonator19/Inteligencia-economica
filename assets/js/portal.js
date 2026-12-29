@@ -164,7 +164,7 @@ function renderMiniSparkline(host,values){
  var d=values.map(function(v,i){var x=values.length<2?60:i*120/(values.length-1),y=27-(v-min)/range*22;return(i?"L":"M")+x+" "+y;}).join(" ");
  var path=document.createElementNS(ns,"path");path.setAttribute("d",d);path.setAttribute("class","sales-mini-sparkline-path");svg.appendChild(path);host.appendChild(svg);
 }
-function renderSalesChart(host,items,periodLabel){
+function renderSalesChart(host,items,periodLabel,validationLabel,sourceRows,partialRows){
  host.textContent="";items=items.filter(function(item){return item.ingreso_cuentas!==null&&item.ingreso_cuentas!==undefined&&item.ingreso_cuentas!==""&&isFinite(Number(item.ingreso_cuentas));});
  if(!items.length){appendText(host,"p","sales-pending","No hay actividad diaria disponible para este periodo.");return;}
  var values=items.map(function(x){return Number(x.ingreso_cuentas||0);});
@@ -193,7 +193,7 @@ function renderSalesChart(host,items,periodLabel){
    tooltip.textContent="";
    appendText(tooltip,"strong","sales-hover-title",date);
    appendText(tooltip,"span","sales-hover-value",amount);
-   appendText(tooltip,"span","sales-hover-meta",accounts+" · Ingresos registrados");
+   appendText(tooltip,"span","sales-hover-meta",accounts+" · Ingresos registrados · Fuente: API de ventas · Estado: "+validationLabel);
    var trend=document.createElement("div");trend.className="sales-hover-trend";
    appendText(trend,"small","","Tendencia · hasta 7 fechas con actividad");
    renderMiniSparkline(trend,values.slice(Math.max(0,i-6),i+1));tooltip.appendChild(trend);
@@ -212,7 +212,7 @@ function renderSalesChart(host,items,periodLabel){
  });
  host.appendChild(wrap);
  var first=salesDate(items[0].fecha),last=salesDate(items[items.length-1].fecha);
- appendText(host,"p","sales-chart-caption","Ingresos registrados por fecha (MXN) · hasta 14 fechas más recientes con actividad, consultadas dentro de los últimos 30 días. Rango mostrado: "+first+" a "+last+". Periodo general del módulo: "+periodLabel+". Fuente: ventas. No representa utilidad.");
+ appendText(host,"p","sales-chart-caption","Ingresos registrados por fecha (MXN) · hasta 14 fechas más recientes con actividad, consultadas dentro de los últimos 30 días. Rango mostrado: "+first+" a "+last+". Periodo general del módulo: "+periodLabel+". Fuente: API de ventas. Estado: "+validationLabel+". Registros fuente informados: "+(sourceRows===null||sourceRows===undefined?"No informado":salesNumber(sourceRows))+". Registros de mes parcial informados: "+(partialRows===null||partialRows===undefined?"No informado":salesNumber(partialRows))+". No representa utilidad.");
  if(detail)detail.textContent="Pasa el cursor sobre un punto o selecciónalo con el teclado para consultar el valor y su tendencia reciente.";
  var fold=document.createElement("details");fold.className="sales-data-fold";appendText(fold,"summary","","Ver detalle de las "+items.length+" fechas con actividad");
  var table=document.createElement("table"),thead=document.createElement("thead"),trh=document.createElement("tr");
@@ -294,7 +294,7 @@ async function loadSalesDashboard(){
   renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
   renderKpi(kpis,"Piezas",salesNumber(sales.pieces),"Cantidad de piezas registrada en las ventas.","Piezas",period,statusText);
   renderKpi(kpis,"Días con actividad",salesNumber(sales.days_with_activity),"Días del periodo con al menos una cuenta de venta.","Días",period,statusText);
-  var daily=responses[0].ok?(payloads[0].items||[]):[];renderSalesChart(chart,daily.slice(-14),period);
+  var daily=responses[0].ok?(payloads[0].items||[]):[];renderSalesChart(chart,daily.slice(-14),period,statusText,summary.source_rows,summary.partial_month_rows);
   appendText(findings,"p","sales-quality-note",summary.quality_note||"Los ingresos registrados no equivalen a utilidad.");
   appendText(findings,"p","sales-evidence-note","El servidor no entregó hallazgos de negocio con evidencia para este periodo. No se infieren causas ni recomendaciones.");
   if(responses.some(function(r){return !r.ok;}))appendText(findings,"p","sales-evidence-note","Parte del detalle no está disponible en este momento; los indicadores anteriores provienen del resumen del servidor.");
