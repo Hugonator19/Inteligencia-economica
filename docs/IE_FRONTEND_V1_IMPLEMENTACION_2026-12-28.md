@@ -123,3 +123,9 @@ La rama contiene correcciones frontend parciales y una matriz de QA reproducible
 - Estados de resumen: el portal distingue explícitamente `ready` y `pending_data`. Cualquier estado distinto y no reconocido se muestra como estado no reconocido, no como ausencia de datos. Esto evita etiquetar futuras respuestas parciales/no disponibles como “Sin datos”.
 - Comprobaciones estáticas: se verificó la restauración del selector/directorio en los catches de apertura, el guard de contexto de descargas y el mapeo de estado no reconocido. También se revisaron los 124 IDs de `index.html` (sin duplicados), todos los selectores por ID usados en `portal.js` (sin referencias inexistentes en el HTML) y los botones de portal; los controles públicos se atienden desde `sitio.js`.
 - Limitaciones: no se ejecutó un navegador ni se simuló latencia/cambio de tenant; el control de descargas se validó por inspección estática. El comportamiento de permisos sigue dependiendo del backend.
+
+## Sexta ronda — coherencia de propuesta comercial pública
+- Se retiraron del catálogo público los importes fijos, mensualidades y la promoción de primer mes sin costo. Las tarjetas conservan los nombres y alcances de cada nivel, pero muestran que el precio y la fecha de inicio se confirman después del diagnóstico.
+- Se actualizó el texto legal del pie de página para indicar que precio, alcance, calendario y condiciones se formalizan después del diagnóstico.
+- Comprobación estática: no permanecen en `sitio.js` los importes anteriores ni el texto de primer mes sin costo; el bloque de propuesta y el pie de página contienen el mensaje posterior al diagnóstico. Se confirmó que el nombre del piloto no aparece en el HTML público.
+- Esta corrección se limita a la presentación pública de precios; no modifica contratos, propuestas enviadas, precios internos ni el alcance operativo de los planes.
