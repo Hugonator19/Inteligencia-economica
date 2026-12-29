@@ -45,5 +45,19 @@ Fecha: 2026-12-28
 - Viewports móviles, tablet y escritorio; consola y pestaña Network.
 - Verificación del despliegue de GitHub Pages y del API en un navegador real.
 
+## Segunda ronda de correcciones
+10. Fallos parciales de endpoints: un error en el detalle diario, productos o categorías ya no descarta los KPI que sí llegaron correctamente en el resumen. Cada bloque informa su propia indisponibilidad.
+11. Rankings: los tooltips incluyen el periodo efectivo y la fuente.
+12. Contexto de plataforma: al abrir una empresa desde el directorio global, el frontend no intenta consultar analítica de tenant. Informa que el acceso administrativo auditado no concede por sí mismo permiso a los datos. El contexto se limpia al salir y no altera la autorización del servidor.
+13. Privacidad: el aviso de cookies y la página de privacidad aclaran que la analítica no está activa actualmente y que una eventual activación futura requerirá aceptación.
+14. Configuración: se eliminó un separador duplicado en el formulario de ajustes.
+
+## Revisión estática adicional
+- Se inspeccionaron los cinco scripts JavaScript del frontend.
+- Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
+- Verificaciones de presencia: precisión monetaria a dos decimales; exclusión de importes faltantes; tolerancia a fallos parciales de detalle; supresión de analítica en contexto de plataforma; manejo 401 en descargas; formulario de correo; ausencia de llamadas a rutas de analítica no implementadas. Todas las comprobaciones estáticas definidas pasaron.
+- Los usos de `innerHTML` encontrados construyen cadenas constantes o datos locales explícitamente ficticios de la demo; no se identificó en esa inspección una interpolación de datos de clientes en HTML.
+- La analítica opcional del sitio permanece desactivada en el frontend; no se envían eventos a la API.
+
 ## Estado de cierre
-Implementación frontend parcial aplicada en rama aislada. No está lista para publicarse ni puede considerarse V1 terminada hasta resolver los bloqueos de backend y completar las pruebas manuales. La rama base permanece intacta.
+Implementación frontend parcial aplicada en rama aislada. La segunda ronda conserva KPI de resumen cuando fallan endpoints secundarios y evita consultas analíticas desde el contexto de acceso administrativo global. No está lista para publicarse ni puede considerarse V1 terminada hasta resolver los bloqueos de backend y completar las pruebas manuales. La rama base permanece intacta.
