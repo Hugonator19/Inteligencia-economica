@@ -52,6 +52,7 @@ Fecha: 2026-12-28
 13. Privacidad: el aviso de cookies y la página de privacidad aclaran que la analítica no está activa actualmente y que una eventual activación futura requerirá aceptación.
 14. Configuración: se eliminó un separador duplicado en el formulario de ajustes.
 
+15. Accesibilidad del acceso: el diálogo de login contiene el foco con Tab/Mayús+Tab, se cierra con Escape, devuelve el foco al disparador al cerrarse y mueve el foco al encabezado del portal después del login; al cerrar sesión devuelve el foco al acceso.
 ## Revisión estática adicional
 - Se inspeccionaron los cinco scripts JavaScript del frontend.
 - Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
