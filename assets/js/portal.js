@@ -430,9 +430,27 @@ function loadAnalyticsSummary(){
  var e=document.createElement("li");e.textContent="El registro y consulta de eventos requieren soporte del servidor.";events.appendChild(e);
  $("analyticsPrivacyNote").textContent="No se muestran cifras simuladas. La analítica del sitio está pendiente de integración con la API.";
 }
+async function loadPlatformDirectory(){
+ var host=$("platformCompanyChoices");
+ host.textContent="Cargando directorio de empresas…";
+ $("platformDirectory").hidden=false;$("companyPicker").hidden=true;$("companyHome").hidden=true;
+ $("portalHeading").textContent="Administración de IE";
+ try{
+  var response=await authFetch(API_BASE+"/api/v1/platform/companies",{headers:{Authorization:"Bearer "+accessToken}});
+  var payload=await response.json().catch(function(){return []});
+  if(!response.ok)throw new Error("No fue posible cargar el directorio global.");
+  platformCompanies=payload;
+  renderPlatformCompanies();
+ }catch(error){
+  host.textContent="";
+  var message=document.createElement("p");message.className="portal-error";message.textContent=error.message||"No fue posible cargar el directorio.";
+  var retry=document.createElement("button");retry.type="button";retry.className="btn alt";retry.textContent="Reintentar";retry.addEventListener("click",loadPlatformDirectory);
+  host.appendChild(message);host.appendChild(retry);
+  portalStatus("La sesión sigue activa. Puedes reintentar la carga del directorio.",true);
+ }
+}
 function renderPlatformCompanies(){
  var host=$("platformCompanyChoices");host.textContent="";
- platformCompanies.forEach(function(company){
   var button=document.createElement("button");
   button.type="button";button.className="company-choice";
   button.textContent=company.name+" · "+(company.is_active?"Activa":"Inactiva")+" · "+company.member_count+" usuario(s) · Fuente de datos: "+(company.data_source_status||"sin configurar");
@@ -682,7 +700,6 @@ $("loginPreview").addEventListener("submit",async function(e){
    body:JSON.stringify({email:email,password:password})
   });
   var payload=await response.json().catch(function(){return {}});
-  enviar.disabled=false;
   if(!response.ok)throw new Error(detailText(payload)||"No fue posible iniciar sesión (HTTP "+response.status+").");
   if(!payload.access_token)throw new Error("El servidor no entregó una sesión válida.");
   vista++;
@@ -696,11 +713,7 @@ $("loginPreview").addEventListener("submit",async function(e){
   isPlatformAdmin=!!platformPayload.is_platform_admin;
   showClientPortal();
   if(isPlatformAdmin){
-   var directoryResponse=await authFetch(API_BASE+"/api/v1/platform/companies",{headers:{Authorization:"Bearer "+accessToken}});
-   var directoryPayload=await directoryResponse.json().catch(function(){return []});
-   if(!directoryResponse.ok)throw new Error("No fue posible cargar el directorio global.");
-   platformCompanies=directoryPayload;
-   renderPlatformCompanies();
+   await loadPlatformDirectory();
   }else{
    var companiesResponse=await authFetch(API_BASE+"/api/v1/companies",{headers:{Authorization:"Bearer "+accessToken}});
    var companiesPayload=await companiesResponse.json().catch(function(){return []});
@@ -713,7 +726,11 @@ $("loginPreview").addEventListener("submit",async function(e){
  }catch(error){
   var aviso=error.message||"No fue posible conectar con el servidor.";
   /* Si el portal ya se había abierto, se cierra para que el aviso se vea. */
-  if(!$("clientPortal").hidden)endSession(aviso);
+  if(isPlatformAdmin&&accessToken){
+   $("clientPortal").hidden=false;document.querySelector("main").hidden=true;
+   $("platformDirectory").hidden=false;$("companyHome").hidden=true;
+   portalStatus(aviso,true);
+  }else if(!$("clientPortal").hidden)endSession(aviso);
   else{accessToken=null;$("loginStatus").textContent=aviso;}
  }finally{enviar.disabled=false;$("loginPassword").value=""}
 });
