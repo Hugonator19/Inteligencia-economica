@@ -29,6 +29,9 @@ Fecha: 2026-12-28
 
 ## Validación estática realizada
 - Se inspeccionaron los cinco scripts JavaScript del frontend.
+- Revisión adicional de login: se eliminó la reapertura anticipada del botón de envío después de recibir el token; permanece deshabilitado hasta terminar la verificación de permisos y la carga de empresas, evitando envíos duplicados durante esa fase.
+- Directorio de plataforma: su carga ahora conserva la sesión administrativa ante un fallo recuperable y ofrece un control de reintento; un error al consultar el directorio ya no cierra automáticamente una sesión válida. Corrección por inspección estática, no incidencia reproducida en navegador.
+- El estado inicial del panel de analítica coincide ahora con la integración real: no disponible hasta que exista endpoint y servicio activos.
 - Comprobación estructural de delimitadores en los cinco scripts: balance correcto. Esto no sustituye un parser/compilador de JavaScript ni una ejecución en navegador.
 - Verificaciones estáticas de precisión monetaria, exclusión de importes faltantes, fallback de fecha, tolerancia a fallos parciales, supresión de analítica en contexto de plataforma, manejo 401, formulario de correo, ausencia de llamadas a rutas de analítica no implementadas y gestión de foco: pasaron.
 - Los usos de `innerHTML` inspeccionados construyen cadenas constantes o datos locales explícitamente ficticios de la demo; no se identificó interpolación de datos de clientes en esa revisión.
