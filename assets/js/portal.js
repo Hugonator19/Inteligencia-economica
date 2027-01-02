@@ -20,6 +20,8 @@ var libraryDocuments=[];
 var canManageLibrary=false;
 var selectedDashboard="ventas";
 var salesLoadVersion=0;
+var liveModuleStates={ventas:"unqueried",calidad:"unqueried"};
+var liveModuleLabels={ventas:"Por consultar",calidad:"Por consultar"};
 var dashboardCatalog=[
  {id:"tomografia",group:"Visión general",name:"Radiografía general",status:"En preparación",description:"Lectura ejecutiva del negocio y relación entre sus principales indicadores."},
  {id:"radiografias",group:"Visión general",name:"Indicadores por área",status:"En preparación",description:"Ficha de cada indicador con definición, periodo, unidad, fuente y estado."},
@@ -38,7 +40,7 @@ var dashboardCatalog=[
  {id:"escenarios",group:"Inteligencia económica",name:"Pronósticos y escenarios",status:"En preparación",description:"Proyecciones con supuestos y límites explícitos."},
  {id:"comparativos",group:"Inteligencia económica",name:"Comparativos y referencias",status:"En preparación",description:"Comparación con el historial propio del negocio."},
  {id:"reportes",group:"Entregables",name:"Reportes ejecutivos",status:"En preparación",description:"Reportes semanales, mensuales, semestrales y anuales."},
- {id:"calidad",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"En preparación",description:"Origen, consistencia, faltantes y confiabilidad de cada fuente."}
+ {id:"calidad",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Por consultar",description:"Origen, consistencia, faltantes y confiabilidad de cada fuente."}
 ];
 /* Si no hay conexión o el navegador bloquea la petición, el aviso sale en español. */
 function request(url,options){
@@ -56,13 +58,15 @@ async function authFetch(url,options){
 }
 function resetDashboardView(){
  salesLoadVersion++;
- var old=document.getElementById("salesDashboardData");if(old)old.remove();
+ ["salesDashboardData","qualityDashboardData"].forEach(function(id){var old=$(id);if(old)old.remove();});
+ var workspace=$("dashboardWorkspace");if(workspace)workspace.classList.remove("quality-selected");
+ $("dashTitle").textContent="Vista general";
  ["dashboardKpis","salesMainChart","salesFindings","salesChartDetail"].forEach(function(id){var node=$(id);if(node)node.textContent="";});
  $("dashConnectionState").textContent="Sin empresa seleccionada";
  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="Esperando la información de esta empresa…";
  $("dashPeriod").textContent="Periodo pendiente";
  $("dashUpdated").textContent="Actualización pendiente";
- var moduleStatus=$("dashSalesModuleStatus");if(moduleStatus)moduleStatus.textContent="Sin datos";
+
  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Sin datos";
  $("dashboardDetailTitle").textContent="Ventas";
  $("dashboardDetailText").textContent="Selecciona una empresa para consultar sus datos.";
@@ -71,6 +75,7 @@ function resetDashboardView(){
 }
 function clearCompany(){
  vista++;selectedCompanyId=null;libraryDocuments=[];canManageLibrary=false;selectedDashboard="ventas";
+ liveModuleStates={ventas:"unqueried",calidad:"unqueried"};liveModuleLabels={ventas:"Por consultar",calidad:"Por consultar"};
  $("libraryDocuments").textContent="";$("libraryCount").textContent="";$("libraryUploadStatus").textContent="";
  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryFilter").value="";
  $("libraryWorkspace").hidden=true;$("libraryUploadPanel").hidden=true;$("openLibraryUpload").hidden=true;
@@ -246,6 +251,53 @@ function renderTopList(host,title,items,nameField,periodLabel){
  });
  host.appendChild(section);
 }
+function updateLiveModuleStatus(id,state,label){
+ liveModuleStates[id]=state;liveModuleLabels[id]=label;
+ var status=$(id==="ventas"?"dashSalesModuleStatus":"dashQualityModuleStatus");
+ if(status){status.textContent=label;status.setAttribute("data-source-status",state);}
+ var selectedStatus=$("dashSelectedModuleStatus");
+ if(selectedStatus&&selectedDashboard===id)selectedStatus.textContent=label;
+ var states=Object.values(liveModuleStates);
+ var parts=[states.filter(function(x){return x==="ready";}).length+" disponibles"];
+ var counts=[["pending","sin datos"],["error","con error"],["loading","consultando"],["unqueried","por consultar"]];
+ counts.forEach(function(pair){var n=states.filter(function(x){return x===pair[0];}).length;if(n)parts.push(n+" "+pair[1]);});
+ parts.push((dashboardCatalog.length-states.length)+" en preparación");
+ var nav=$("dashNavStatus");if(nav)nav.textContent=parts.join(" · ");
+}
+function isCurrentLiveRequest(version,company,id){
+ return !!accessToken&&selectedCompanyId===company&&salesLoadVersion===version&&selectedDashboard===id;
+}
+async function loadQualityDashboard(){
+ var requestVersion=++salesLoadVersion,companyAtStart=selectedCompanyId,detail=$("dashboardDetail");
+ if(!detail||!companyAtStart||!accessToken)return;
+ var host=document.createElement("section");host.id="qualityDashboardData";host.className="quality-dashboard-data";detail.appendChild(host);
+ appendText(host,"p","sales-pending","Consultando cobertura mensual autorizada…");
+ $("dashConnectionState").textContent="Consultando cobertura…";$("dashPeriod").textContent="Consultando periodo…";$("dashUpdated").textContent="Consultando actualización…";
+ updateLiveModuleStatus("calidad","loading","Consultando…");
+ try{
+  if(!window.IEQuality)throw new Error("El módulo de cobertura no está disponible. Actualiza la página.");
+  var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(companyAtStart)+"/analytics/publication/";
+  var headers={Authorization:"Bearer "+accessToken};
+  var responses=await Promise.all(window.IEQuality.SOURCES.map(function(spec){return authFetch(base+spec.id+"?limit=1000",{headers:headers,cache:"no-store"});}));
+  var payloads=await Promise.all(responses.map(function(r){return r.json();}));
+  if(!isCurrentLiveRequest(requestVersion,companyAtStart,"calidad")||!host.isConnected)return;
+  for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No hay acceso autorizado a esta fuente.");
+  var model=window.IEQuality.buildModel(payloads);
+  window.IEQuality.render(host,model);
+  var hasMonths=model.months.length>0;
+  $("dashConnectionState").textContent=hasMonths?"Cobertura parcial · lote validado":"Sin datos disponibles";
+  $("dashPeriod").textContent=hasMonths?"Periodo: "+model.months[0]+" – "+model.months[model.months.length-1]:"Periodo no disponible";
+  $("dashUpdated").textContent="Última actualización: "+salesDateTime(model.lastUpdate);
+  updateLiveModuleStatus("calidad",hasMonths?"ready":"pending",hasMonths?"Disponible · cobertura parcial":"Sin datos");
+ }catch(error){
+  if(!isCurrentLiveRequest(requestVersion,companyAtStart,"calidad")||!host.isConnected)return;
+  host.textContent="";
+  appendText(host,"p","sales-pending",error.message||"No fue posible consultar la cobertura.");
+  $("dashConnectionState").textContent="Cobertura no disponible";
+  $("dashPeriod").textContent="Periodo no disponible";$("dashUpdated").textContent="Actualización no disponible";
+  updateLiveModuleStatus("calidad","error","Error de consulta");
+ }
+}
 async function loadSalesDashboard(){
  var requestVersion=++salesLoadVersion,companyAtStart=selectedCompanyId;
  var detail=$("dashboardDetail"),kpis=$("dashboardKpis"),chart=$("salesMainChart"),findings=$("salesFindings");
@@ -253,7 +305,7 @@ async function loadSalesDashboard(){
  var old=$("salesDashboardData");if(old)old.remove();
  kpis.textContent="";chart.textContent="";findings.textContent="";
  appendText(kpis,"p","sales-pending","Consultando los datos de ventas…");
- $("dashConnectionState").textContent="Consultando datos de la empresa…";$("dashSalesModuleStatus").textContent="Consultando…";
+ $("dashConnectionState").textContent="Consultando datos de la empresa…";updateLiveModuleStatus("ventas","loading","Consultando…");
  $("dashPeriod").textContent="Consultando periodo…";$("dashUpdated").textContent="Consultando actualización…";
  var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(companyAtStart)+"/analytics/sales";
  try{
@@ -261,13 +313,11 @@ async function loadSalesDashboard(){
   var summaryResponse=await authFetch(base+"/summary",{headers:headers});
   var summary=await summaryResponse.json();
   if(!summaryResponse.ok)throw new Error(detailText(summary)||"No se pudo consultar el resumen de ventas.");
-  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
+  if(!isCurrentLiveRequest(requestVersion,companyAtStart,"ventas"))return;
   var ready=summary.status==="ready";
   var statusText=ready?"Disponible":summary.status?"Sin datos":"Estado no confirmado";
   $("dashConnectionState").textContent=statusText==="Disponible"?"Datos disponibles":statusText==="Sin datos"?"Sin datos disponibles":statusText;
-  $("dashSalesModuleStatus").textContent=statusText;
-  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent=ready?"1 módulo disponible · 17 en preparación":"0 disponibles · 1 sin datos · 17 en preparación";
-  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent=statusText;
+  updateLiveModuleStatus("ventas",ready?"ready":"pending",statusText);
   $("dashPeriod").textContent="Periodo: "+salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   $("dashUpdated").textContent="Última actualización: "+salesDateTime(summary.updated_at);
   kpis.textContent="";chart.textContent="";findings.textContent="";
@@ -284,7 +334,7 @@ async function loadSalesDashboard(){
   ]);
   var payloads=await Promise.all(responses.map(function(r){return r.json();}));
   for(var i=0;i<responses.length;i++)if(!responses[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar el detalle de ventas.");
-  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
+  if(!isCurrentLiveRequest(requestVersion,companyAtStart,"ventas"))return;
   var sales=summary.sales||{},period=salesDate(summary.period_start)+" – "+salesDate(summary.period_end);
   renderKpi(kpis,"Ingresos registrados",salesMoney(sales.revenue_accounts),"Suma de los ingresos registrados en las cuentas de venta.","MXN",period,statusText);
   renderKpi(kpis,"Cuentas",salesNumber(sales.accounts),"Número de cuentas de venta registradas.","Cuentas",period,statusText);
@@ -300,32 +350,47 @@ async function loadSalesDashboard(){
   renderTopList(topLists,"Categorías con más ingresos registrados",responses[2].ok?(payloads[2].items||[]):[],"categoria",period);
   detailHost.appendChild(topLists);detail.appendChild(detailHost);
  }catch(error){
-  if(requestVersion!==salesLoadVersion||selectedCompanyId!==companyAtStart)return;
+  if(!isCurrentLiveRequest(requestVersion,companyAtStart,"ventas"))return;
   kpis.textContent="";chart.textContent="";findings.textContent="";
-  $("dashConnectionState").textContent="Error al consultar ventas";$("dashSalesModuleStatus").textContent="Error de conexión";
-  var navStatus=$("dashNavStatus");if(navStatus)navStatus.textContent="1 módulo con error · 17 en preparación";
-  var selectedStatus=$("dashSelectedModuleStatus");if(selectedStatus)selectedStatus.textContent="Error de conexión";
+  $("dashConnectionState").textContent="Error al consultar ventas";updateLiveModuleStatus("ventas","error","Error de conexión");
   appendText(kpis,"p","sales-pending",error.message||"No fue posible cargar los datos de ventas.");
   appendText(chart,"p","sales-pending","La gráfica no está disponible por un error de conexión.");
   appendText(findings,"p","sales-pending","No se generarán hallazgos mientras no se pueda consultar la fuente.");
  }
 }
+function selectLiveDashboard(id){
+ if((id!=="ventas"&&id!=="calidad")||!selectedCompanyId||!accessToken)return;
+ resetDashboardView();selectedDashboard=id;
+ var quality=id==="calidad",workspace=$("dashboardWorkspace");
+ if(workspace)workspace.classList.toggle("quality-selected",quality);
+ $("dashTitle").textContent=quality?"Calidad de información":"Vista general";
+ $("dashboardDetailTitle").textContent=quality?"Calidad y trazabilidad de datos":"Ventas";
+ $("dashboardDetailText").textContent=quality?"Matriz mensual de la evidencia incorporada, con faltantes y limitaciones de las fuentes.":"Ingresos registrados y actividad comercial. Los datos se muestran cuando el servidor confirma su disponibilidad.";
+ ["ventas","calidad"].forEach(function(module){
+  var card=$("dashLiveModule-"+module);if(!card)return;
+  card.setAttribute("aria-pressed",module===id?"true":"false");
+  if(module===id)card.setAttribute("aria-current","true");else card.removeAttribute("aria-current");
+ });
+ if(quality)return loadQualityDashboard();
+ return loadSalesDashboard();
+}
 function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host)return;
  host.textContent="";if(tabs){tabs.textContent="";tabs.hidden=true;}
  dashboardCatalog.forEach(function(module){
-  var card=document.createElement("article");card.className="dash-module"+(module.id==="ventas"?" dash-module-live":"");
-  if(module.id==="ventas")card.setAttribute("aria-current","true");
+  var live=module.id==="ventas"||module.id==="calidad";
+  var card=document.createElement(live?"button":"article");card.className="dash-module"+(live?" dash-module-live":"");
+  if(live){
+   card.type="button";card.id="dashLiveModule-"+module.id;card.setAttribute("aria-pressed","false");
+   card.addEventListener("click",function(){selectLiveDashboard(module.id);var detail=$("dashboardDetail");if(detail)detail.scrollIntoView({block:"start",behavior:"auto"});});
+  }
   appendText(card,"span","dash-module-group",module.group);
   appendText(card,"strong","",module.name);
-  var status=appendText(card,"small","dash-module-status",module.status);
-  if(module.id==="ventas")status.id="dashSalesModuleStatus";
+  var status=appendText(card,"small","dash-module-status",live?liveModuleLabels[module.id]:module.status);
+  if(live){status.id=module.id==="ventas"?"dashSalesModuleStatus":"dashQualityModuleStatus";status.setAttribute("data-source-status",liveModuleStates[module.id]);}
   host.appendChild(card);
  });
- $("dashboardDetailTitle").textContent="Ventas";
- $("dashboardDetailText").textContent="Ingresos registrados y actividad comercial. Los datos se muestran cuando el servidor confirma su disponibilidad.";
- $("dashboardComingSoon").textContent="Los 18 módulos forman parte de la radiografía de IE. Se habilitan gradualmente conforme existan datos, validaciones y permisos.";
- resetDashboardView();loadSalesDashboard();
+ return selectLiveDashboard("ventas");
 }
 $("glassColor").addEventListener("input",function(){
  var raw=$("glassColor").value,c=safeColor(raw).toUpperCase();
@@ -712,3 +777,4 @@ $("loginPreview").addEventListener("submit",async function(e){
 });
 
 })();
+
