@@ -368,3 +368,37 @@
 .sales-chart-fill{display:block;height:100%;border-radius:99px;background:var(--glass-accent,#78B9D0)}
 .sales-chart-value{font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.sales-chart-row{grid-template-columns:minmax(74px,1fr) minmax(54px,1.3fr) minmax(78px,.8fr);gap:.4rem}.sales-chart-label,.sales-chart-value{font-size:.72rem}}
+
+
+/* Matriz de cobertura mensual dentro del portal autenticado. */
+.quality-dashboard-data{margin-top:20px;display:grid;gap:14px;min-width:0}
+.quality-dashboard-data h5{margin:8px 0 0;font-size:1rem}
+.quality-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quality-toolbar label{margin:0;font-size:.82rem;color:#d5e3ea}
+.quality-toolbar select{max-width:230px;min-width:150px;color:#eaf3f8;background:#192d3a;border:1px solid #617787;border-radius:8px;padding:9px 12px}
+.quality-legend{display:flex;flex-wrap:wrap;gap:6px}
+.quality-scroll{max-width:100%;min-width:0;overflow-x:auto;border:1px solid rgba(180,212,231,.24);border-radius:12px;background:#152632;overscroll-behavior-x:contain}
+.quality-scroll:focus-visible,.quality-year:focus-visible{outline:2px solid #9bd9f3;outline-offset:3px}
+.quality-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:.78rem;color:#eef6fb}
+.quality-table-caption{text-align:left;padding:12px 14px;color:#ccdce6;font-size:.77rem}
+.quality-table th,.quality-table td{padding:8px 7px;text-align:center;border-bottom:1px solid rgba(190,216,231,.15);border-right:1px solid rgba(190,216,231,.1);min-width:108px}
+.quality-table thead th{font-variant-numeric:tabular-nums;background:#263d4c;font-weight:700}
+.quality-table th:first-child{position:sticky;left:0;z-index:1;min-width:152px;max-width:182px;width:182px;white-space:normal;text-align:left;background:#203543;box-shadow:3px 0 6px rgba(0,0,0,.19)}
+.quality-table thead th:first-child{z-index:2}
+.quality-table tbody th{line-height:1.4}
+.quality-source{display:block;color:#c3d2de;font-size:.68rem;font-weight:400;margin-top:4px}
+.quality-cell{display:inline-flex;justify-content:center;align-items:center;min-height:32px;padding:4px 7px;border:1px solid transparent;border-radius:6px;font-size:.7rem;font-weight:600;line-height:1.25;text-align:center;white-space:normal}
+.quality-table .quality-cell{width:100%}
+.quality-complete{background:#123e35;color:#c0f5d8;border-color:#4f9e78}
+.quality-partial{background:#493715;color:#ffdf92;border-color:#b6893d}
+.quality-present{background:#173c55;color:#c4e9ff;border-color:#507f9e}
+.quality-candidate{background:#3b2e58;color:#e3d0ff;border-color:#917ab5}
+.quality-absent{background:#482e36;color:#ffd6dc;border-color:#a86c78}
+.quality-unknown{background:#2d3a44;color:#d5e0e8;border-color:#71818d}
+.quality-review{background:#4b301c;color:#ffdab9;border-color:#c58450}
+.quality-sources{display:grid;gap:7px;margin:0;padding-left:1.25rem;font-size:.78rem;color:#d3e0e8;overflow-wrap:anywhere}
+@media(max-width:600px){.quality-table th:first-child{min-width:118px;width:118px;max-width:118px}.quality-table th,.quality-table td{padding:7px 5px}.quality-cell{font-size:.68rem}.quality-table-caption{max-width:300px}}
+
+/* Avoid disconnected overview placeholders when a live module is selected. */
+.dashboard-connected-module .dash-kpis,.dashboard-connected-module .dash-chart-grid,.dashboard-connected-module #dashNotice,.dash-empty[hidden]{display:none!important}
+.portal .dash-detail,.portal .dash-workspace{min-width:0}
