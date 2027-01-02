@@ -36,7 +36,7 @@ var dashboardCatalog=[
  {id:"escenarios",code:"13",group:"Inteligencia económica",name:"Pronósticos y simulador de escenarios",status:"Planeado",description:"Escenarios con supuestos explícitos."},
  {id:"comparativos",code:"14",group:"Inteligencia económica",name:"Comparativos y referencias",status:"Planeado",description:"Comparación contra tu propio historial."},
  {id:"reportes",code:"15",group:"Entregables",name:"Reportes ejecutivos",status:"En desarrollo",description:"Reportes periódicos."},
- {id:"calidad",code:"16",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Motor en construcción",description:"Qué tan confiable es cada fuente."}
+ {id:"calidad",code:"16",group:"Entregables",name:"Calidad y trazabilidad de datos",status:"Consulta autorizada",description:"Cobertura mensual y trazabilidad de las fuentes incorporadas."}
 ];
 /* Si no hay conexión o el navegador bloquea la petición, el aviso sale en español. */
 function request(url,options){
@@ -53,7 +53,7 @@ async function authFetch(url,options){
  return {ok:response.ok,status:response.status,json:async function(){if(body===null)throw new Error("El servidor respondió algo que no se pudo leer.");return body;}};
 }
 function clearCompany(){
- vista++;selectedCompanyId=null;libraryDocuments=[];
+ vista++;selectedCompanyId=null;libraryDocuments=[];resetDashboardContent();
  $("libraryDocuments").textContent="";$("libraryCount").textContent="";$("libraryUploadStatus").textContent="";
  $("libraryUploadForm").reset();$("librarySeriesId").value="";$("libraryFilter").value="";
  $("libraryWorkspace").hidden=true;$("dashboardWorkspace").hidden=false;$("settingsCard").hidden=true;$("companyHome").hidden=true;
@@ -97,31 +97,74 @@ async function loadBranding(tenantId){
  }catch(error){applyBranding({glass_color:"#78B9D0",logo_data_url:null});}
 }
 
-function salesMoney(value){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value||0));}
-function salesNumber(value){return new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value||0));}
+function salesValueAvailable(value){return value!==null&&value!==undefined&&value!==""&&Number.isFinite(Number(value));}
+function salesMoney(value){return salesValueAvailable(value)?new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0}).format(Number(value)):"No disponible";}
+function salesNumber(value){return salesValueAvailable(value)?new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(Number(value)):"No disponible";}
 function salesBars(title,items,labelFn,valueFn){
  var section=document.createElement("section");section.className="sales-chart-card";
  var heading=document.createElement("h5");heading.textContent=title;section.appendChild(heading);
  if(!items.length){var empty=document.createElement("p");empty.textContent="Sin datos para este periodo.";section.appendChild(empty);return section;}
- var max=Math.max.apply(null,items.map(function(item){return Number(valueFn(item)||0)}));
+ var max=Math.max.apply(null,items.map(function(item){var v=valueFn(item);return salesValueAvailable(v)?Number(v):0;}));
  if(max<=0)max=1;
  items.forEach(function(item){
-  var value=Number(valueFn(item)||0),row=document.createElement("div");row.className="sales-chart-row";
+  var value=valueFn(item),row=document.createElement("div");row.className="sales-chart-row";
   var label=document.createElement("span");label.className="sales-chart-label";label.textContent=labelFn(item);
   var track=document.createElement("span");track.className="sales-chart-track";
-  var fill=document.createElement("span");fill.className="sales-chart-fill";fill.style.width=Math.max(1,value/max*100)+"%";track.appendChild(fill);
+  var fill=document.createElement("span");fill.className="sales-chart-fill";fill.style.width=(salesValueAvailable(value)?Math.max(0,Number(value)/max*100):0)+"%";track.appendChild(fill);
   var amount=document.createElement("strong");amount.className="sales-chart-value";amount.textContent=salesMoney(value);
   row.appendChild(label);row.appendChild(track);row.appendChild(amount);section.appendChild(row);
  });
  return section;
 }
+/* Dashboard data belongs only to the current company and mounted module. */
+function resetDashboardContent(){
+ var detail=$("dashboardDetail");if(!detail)return;
+ ["salesDashboardData","qualityDashboardData"].forEach(function(id){var old=$(id);if(old)old.remove();});
+ var placeholder=detail.querySelector(".dash-empty");if(placeholder)placeholder.hidden=false;
+ setDashboardState("Pendiente de conexión");
+}
+function setDashboardState(message){
+ var detail=$("dashboardDetail"),state=detail&&detail.querySelector(".dash-detail-head .dash-state");
+ if(state)state.textContent=message;
+ var overall=$("dashConnectionState");if(overall)overall.textContent=message;
+}
+function currentDashboard(host,company,requestView,module){
+ return host.isConnected&&vista===requestView&&selectedCompanyId===company&&selectedDashboard===module&&!!accessToken;
+}
+async function loadQualityDashboard(){
+ var detail=$("dashboardDetail");if(!detail||!selectedCompanyId||!accessToken)return;
+ var company=selectedCompanyId,requestView=vista;
+ var host=document.createElement("section");host.id="qualityDashboardData";host.className="quality-dashboard-data";
+ var loading=document.createElement("p");loading.textContent="Consultando cobertura mensual autorizada…";host.appendChild(loading);detail.appendChild(host);
+ var placeholder=detail.querySelector(".dash-empty");if(placeholder)placeholder.hidden=true;
+ setDashboardState("Consultando cobertura…");
+ try{
+  if(!window.IEQuality)throw new Error("El módulo de cobertura no está disponible. Actualiza la página.");
+  var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(company)+"/analytics/publication/";
+  var headers={Authorization:"Bearer "+accessToken};
+  var results=await Promise.all(window.IEQuality.SOURCES.map(function(spec){return authFetch(base+spec.id+"?limit=1000",{headers:headers,cache:"no-store"});}));
+  var payloads=await Promise.all(results.map(function(r){return r.json();}));
+  if(!currentDashboard(host,company,requestView,"calidad"))return;
+  for(var i=0;i<results.length;i++)if(!results[i].ok)throw new Error(detailText(payloads[i])||"No hay acceso autorizado a esta fuente.");
+  var model=window.IEQuality.buildModel(payloads);
+  window.IEQuality.render(host,model);
+  setDashboardState(model.months.length?"Cobertura parcial · lote validado":"Sin datos autorizados disponibles");
+ }catch(error){
+  if(!currentDashboard(host,company,requestView,"calidad"))return;
+  host.textContent="";
+  var message=document.createElement("p");message.className="sales-pending";
+  message.textContent=error.message||"No fue posible consultar la cobertura.";
+  host.appendChild(message);setDashboardState("Cobertura no disponible");
+ }
+}
 async function loadSalesDashboard(){
  var detail=$("dashboardDetail");if(!detail||!selectedCompanyId||!accessToken)return;
+ var company=selectedCompanyId,requestView=vista;
  var old=$("salesDashboardData");if(old)old.remove();
  var host=document.createElement("section");host.id="salesDashboardData";host.className="sales-dashboard-data";
  var loading=document.createElement("p");loading.textContent="Consultando ventas verificadas…";host.appendChild(loading);
  detail.appendChild(host);
- var stale=detail.querySelector(".dash-empty");if(stale)stale.remove();
+ var stale=detail.querySelector(".dash-empty");if(stale)stale.hidden=true;
  var state=detail.querySelector(".dash-detail-head .dash-state");if(state)state.textContent="Consultando datos verificados…";
  var base=API_BASE+"/api/v1/tenants/"+encodeURIComponent(selectedCompanyId)+"/analytics/sales";
  try{
@@ -133,13 +176,14 @@ async function loadSalesDashboard(){
    authFetch(base+"/categories?limit=8",{headers:headers})
   ]);
   var payloads=await Promise.all(results.map(function(r){return r.json();}));
+  if(!currentDashboard(host,company,requestView,"ventas"))return;
   for(var i=0;i<results.length;i++)if(!results[i].ok)throw new Error(detailText(payloads[i])||"No se pudo consultar la información comercial.");
   host.textContent="";
   var summary=payloads[0];
   if(summary.status!=="ready"){
    var pending=document.createElement("p");pending.className="sales-pending";
    pending.textContent=summary.message||"La información comercial está pendiente de carga y validación.";
-   host.appendChild(pending);return;
+   host.appendChild(pending);setDashboardState("Ventas pendientes de datos");return;
   }
   var sales=summary.sales||{};
   var meta=document.createElement("p");meta.className="sales-data-meta";
@@ -182,6 +226,7 @@ async function loadSalesDashboard(){
     host.appendChild(salesBars(section[0],ranked,section[2],function(x){return x.ingreso_pagado;}));
    });
  }catch(error){
+  if(!currentDashboard(host,company,requestView,"ventas"))return;
   host.textContent="";
   var message=document.createElement("p");message.className="sales-pending";
   message.textContent=error.message||"No fue posible cargar las ventas.";
@@ -193,6 +238,7 @@ async function loadSalesDashboard(){
 
 function renderDashboardWorkspace(){
  var host=$("dashboardModules"),tabs=$("dashCategories");if(!host||!tabs)return;
+ resetDashboardContent();
  host.textContent="";tabs.textContent="";
  var selected=dashboardCatalog.find(function(item){return item.id===selectedDashboard})||dashboardCatalog[0];
  var groups=[];
@@ -210,14 +256,18 @@ function renderDashboardWorkspace(){
   button.setAttribute("aria-pressed",module.id===selectedDashboard?"true":"false");
   var code=document.createElement("span");code.className="dash-module-code";code.textContent=module.code;
   var name=document.createElement("strong");name.textContent=module.name;
-  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"?"Disponible · datos SQL verificados":"Pendiente de conexión";
+  var status=document.createElement("small");status.className="dash-module-status";status.textContent=module.id==="ventas"||module.id==="calidad"?"Consulta autorizada · según fuente":"Pendiente de conexión";
   button.appendChild(code);button.appendChild(name);button.appendChild(status);
   button.addEventListener("click",function(){selectedDashboard=module.id;renderDashboardWorkspace();if(window.IETrack)window.IETrack("module_open");});
   host.appendChild(button);
  });
  $("dashboardDetailTitle").textContent=selected.code+" · "+selected.name;
  $("dashboardDetailText").textContent=selected.description;
+ var connected=selectedDashboard==="ventas"||selectedDashboard==="calidad";
+ var workspace=$("dashboardWorkspace");
+ if(workspace)workspace.classList.toggle("dashboard-connected-module",connected);
  if(selectedDashboard==="ventas")loadSalesDashboard();
+ else if(selectedDashboard==="calidad")loadQualityDashboard();
 }
 
 $("glassColor").addEventListener("input",function(){var c=$("glassColor").value.toUpperCase();$("glassColorValue").textContent=c;$("clientPortal").style.setProperty("--glass-accent",c);});
@@ -592,3 +642,4 @@ $("loginPreview").addEventListener("submit",async function(e){
 });
 
 })();
+
